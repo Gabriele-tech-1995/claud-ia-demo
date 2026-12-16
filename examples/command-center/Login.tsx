@@ -1,13 +1,15 @@
-/** Accesso dimostrativo: nessun backend, qualsiasi credenziale apre il Command Center. */
+/**
+ * Accesso dimostrativo: nessun backend. Il profilo NON si sceglie: deriva dall'account simulato
+ * (vedi signIn in shared-ui/data.ts). Nella versione reale credenziali e permessi li verifica il backend.
+ */
 import { useState, type FormEvent } from 'react';
 import { CLAUDIA_FALLBACK_SRC } from '../../src/config/bundled';
-import { Icon, LeafMark, OliveBranch, Wordmark } from './brand';
-import { PROFILES, nameFromLogin, type Profile, type Session } from './data';
+import { Icon, LeafMark, OliveBranch, Wordmark } from '../shared-ui/brand';
+import { GUEST, signIn, type Session } from '../shared-ui/data';
 
 export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; leaving: boolean }) {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
-  const [profile, setProfile] = useState<Profile>('cliente');
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
 
@@ -16,7 +18,12 @@ export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; lea
     if (busy) return;
     setBusy(true);
     // simula la verifica: breve attesa, poi ingresso con qualsiasi credenziale
-    setTimeout(() => onEnter({ name: nameFromLogin(login, profile), profile }), 950);
+    setTimeout(() => onEnter(signIn(login)), 950);
+  };
+  const guest = () => {
+    if (busy) return;
+    setBusy(true);
+    setTimeout(() => onEnter(GUEST), 500);
   };
 
   return (
@@ -39,11 +46,11 @@ export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; lea
           <div className="lg-arch-floor" />
         </div>
         <div className="lg-orbit">
-          <span style={{ ['--a' as string]: '-52deg' }}>Prodotti</span>
-          <span style={{ ['--a' as string]: '-26deg' }}>Ingredienti</span>
-          <span style={{ ['--a' as string]: '0deg' }}>Ordini</span>
-          <span style={{ ['--a' as string]: '26deg' }}>Spedizioni</span>
-          <span style={{ ['--a' as string]: '52deg' }}>Assistenza</span>
+          <span style={{ ['--a' as string]: '-52deg' }}>Ascolta</span>
+          <span style={{ ['--a' as string]: '-26deg' }}>Comprende</span>
+          <span style={{ ['--a' as string]: '0deg' }}>Compone</span>
+          <span style={{ ['--a' as string]: '26deg' }}>Accompagna</span>
+          <span style={{ ['--a' as string]: '52deg' }}>Affida</span>
         </div>
       </section>
 
@@ -56,12 +63,12 @@ export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; lea
             CLAUD<span>-</span>IA
           </h1>
           <p className="lg-intro">
-            L’assistente virtuale di Evergreen Life. Prodotti, ordini e assistenza in un unico spazio intelligente.
+            L’assistente virtuale di Evergreen Life. Uno spazio che prende forma da quello che le chiedi.
           </p>
 
           <label className="fld">
             <input value={login} onChange={(e) => setLogin(e.target.value)} placeholder=" " autoComplete="username" />
-            <span>Email o nome utente</span>
+            <span>Email</span>
           </label>
           <label className="fld">
             <input
@@ -77,25 +84,6 @@ export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; lea
             </button>
           </label>
 
-          <fieldset className="lg-profile">
-            <legend>Entra come</legend>
-            <div className="seg" role="radiogroup">
-              {PROFILES.map((p) => (
-                <button
-                  type="button"
-                  key={p.id}
-                  role="radio"
-                  aria-checked={profile === p.id}
-                  className={profile === p.id ? 'on' : ''}
-                  onClick={() => setProfile(p.id)}
-                >
-                  <strong>{p.label}</strong>
-                  <small>{p.hint}</small>
-                </button>
-              ))}
-              <span className="seg-thumb" style={{ ['--i' as string]: PROFILES.findIndex((p) => p.id === profile) }} />
-            </div>
-          </fieldset>
 
           <button className={`lg-go${busy ? ' busy' : ''}`} type="submit" disabled={busy}>
             {busy ? (
@@ -109,8 +97,12 @@ export function Login({ onEnter, leaving }: { onEnter: (s: Session) => void; lea
             )}
           </button>
 
+          <button type="button" className="lg-guest" onClick={guest} disabled={busy}>
+            Entra come ospite
+          </button>
+
           <p className="lg-note">
-            <Icon name="shield" size={14} /> Ambiente dimostrativo: qualsiasi credenziale è accettata, nessun dato viene inviato.
+            <Icon name="shield" size={14} /> Accesso simulato: nessun dato viene inviato. Ciò che vedrai dipende dall’account, non da una scelta in pagina.
           </p>
         </form>
       </main>

@@ -1,17 +1,15 @@
-# CLAUD-IA — Command Center (prototipo 1)
+# CLAUD-IA — Command Center (proposta A)
 
-Concept navigabile: **accesso dimostrativo → esperienza immersiva** senza sidebar. Il personaggio animato è il componente
-`<ClaudiaAvatar>` di questo pacchetto; attorno a lei l'orbita delle capacità, a destra il palcoscenico delle risposte,
-in basso la barra comandi.
+Luce, avorio, editoriale. Claudia a sinistra, in uno spazio vuoto e luminoso; a destra la conversazione e la
+**composizione** che nasce da ogni richiesta, impaginata in una griglia a moduli. Quando entra uno specialista,
+Claudia fa un passo di lato e la sua presenza compare accanto a lei; poi riprende la parola.
 
-- **Login**: qualsiasi credenziale funziona (nessun backend). Profili demo: Pubblico, Cliente, IV (incaricato di vendita).
-- **Scenario principale**: «Dov’è il mio ordine 45821?» → tracking, stato ordine, consegna stimata, ultimo aggiornamento, contatto umano, anteprima del prodotto nell'ordine.
-- **Mondo prodotto**: «Cosa contiene OLife?» / «Come si usa OLife?» / «Da quali fonti…?» → scheda con ingredienti, modalità d'uso e fonti.
-- **Altro**: contatto con un operatore (con riepilogo), multilingua (roadmap), domanda fuori ambito (non risponde senza fonte).
-- Il profilo si cambia dal badge in alto a destra; il pulsante di uscita fa salutare il personaggio e torna al login.
+Paradigma, account dimostrativi ed esempi di richieste: vedi [`../shared-ui/README.md`](../shared-ui/README.md).
+Controlli presenti: voce, cronologia, nuova conversazione, lingua, account (con impostazioni ed Esci). Nessuna domanda
+suggerita, nessun pulsante che simula una domanda.
 
 ## Dati
-`data.ts`. Ordini, tracking, nomi e codici sono **fittizi**. Gli ingredienti di OLife sono quelli dell'etichetta secondo la
+`../shared-ui/data.ts`. Ordini, tracking, nomi e codici sono **fittizi**. Gli ingredienti di OLife sono quelli dell'etichetta secondo la
 scheda pubblica Open Food Facts (EAN 8032668660007) e vanno **validati** con la scheda ufficiale. Modalità d'uso, prezzi
 e indicazioni salutistiche **non** sono inventati: la demo mostra dove collegare i testi ufficiali.
 Il marchio è una firma tipografica con una foglia d'olivo originale: nessun logo ufficiale è riprodotto.

@@ -12,7 +12,7 @@ export default defineConfig({
     emptyOutDir: true,
     assetsInlineLimit: 0,
     // pagina principale = esempio con chat; banco/ = comandi manuali delle animazioni
-    rollupOptions: { input: { chat: resolve(__dirname, 'demo/index.html'), banco: resolve(__dirname, 'demo/banco/index.html'), processo: resolve(__dirname, 'demo/processo/index.html'), command: resolve(__dirname, 'demo/command-center/index.html') } },
+    rollupOptions: { input: { chat: resolve(__dirname, 'demo/index.html'), banco: resolve(__dirname, 'demo/banco/index.html'), processo: resolve(__dirname, 'demo/processo/index.html'), command: resolve(__dirname, 'demo/command-center/index.html'), aura: resolve(__dirname, 'demo/aura/index.html') } },
   },
   server: { fs: { allow: ['..'] } },
 });

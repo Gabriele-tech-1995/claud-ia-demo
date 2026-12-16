@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import { useAvatarController } from '../../src/index';
 import { claudiaBundledConfig } from '../../src/config/bundled';
+import type { Session } from '../shared-ui/data';
 import { CommandCenter } from './CommandCenter';
 import { Login } from './Login';
-import type { Profile, Session } from './data';
 
-const KEY = 'claudia-cc-session';
+const KEY = 'claudia-cc-session-v2';
 const load = (): Session | null => {
   try {
     return JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
@@ -41,13 +41,5 @@ export function App() {
   };
 
   if (!session) return <Login onEnter={enter} leaving={leaving} />;
-  return (
-    <CommandCenter
-      key={session.profile}
-      avatar={avatar}
-      session={session}
-      onProfile={(p: Profile) => save({ ...session, profile: p })}
-      onExit={exit}
-    />
-  );
+  return <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} onExit={exit} />;
 }

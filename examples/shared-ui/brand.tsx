@@ -48,7 +48,7 @@ export function OliveBranch(p: SVGProps<SVGSVGElement>) {
   );
 }
 
-type IconName = 'arrow' | 'box' | 'truck' | 'clock' | 'person' | 'leaf' | 'shield' | 'globe' | 'mic' | 'logout' | 'check' | 'spark' | 'doc' | 'flask' | 'drop' | 'route';
+type IconName = 'arrow' | 'box' | 'truck' | 'clock' | 'person' | 'leaf' | 'shield' | 'globe' | 'mic' | 'logout' | 'check' | 'spark' | 'doc' | 'flask' | 'drop' | 'route' | 'history' | 'plus' | 'sound' | 'mute' | 'sliders' | 'close';
 const PATHS: Record<IconName, string> = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   box: 'M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4 7.5l8 4.5 8-4.5M12 12v9',
@@ -65,6 +65,12 @@ const PATHS: Record<IconName, string> = {
   doc: 'M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.5 12h6M9.5 15.5h6',
   flask: 'M9.5 3.5h5M10.5 3.5v5.2L5.6 17.4A2 2 0 0 0 7.3 20.5h9.4a2 2 0 0 0 1.7-3.1l-4.9-8.7V3.5M8 14.5h8',
   drop: 'M12 3.5c3 3.8 5.5 7.1 5.5 10a5.5 5.5 0 0 1-11 0c0-2.9 2.5-6.2 5.5-10Z',
+  history: 'M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8M12 8v4.2l2.8 1.8',
+  plus: 'M12 5v14M5 12h14',
+  sound: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  mute: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 10l5 5M21 10l-5 5',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',
+  close: 'M6 6l12 12M18 6 6 18',
   route: 'M6 18.5a2 2 0 1 0 0-.01M18 5.5a2 2 0 1 0 0-.01M6 16.5V12a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3',
 };
 

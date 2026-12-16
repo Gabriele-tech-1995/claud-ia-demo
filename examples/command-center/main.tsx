@@ -5,6 +5,7 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import '@fontsource-variable/inter';
 import { App } from './App';
+import '../shared-ui/blocks.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
