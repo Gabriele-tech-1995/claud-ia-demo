@@ -15,7 +15,7 @@ export interface BlockEnv {
   /** "Accedi" dai permessi: torna alla schermata di accesso */
   onSignIn: () => void;
   /** tema dei componenti, serve anche ai pannelli che si aprono sopra la scena */
-  scope: 'light' | 'dark';
+  scope: 'light' | 'dark' | 'orbit';
 }
 const Env = createContext<BlockEnv>({ profile: 'pubblico', name: '', onSignIn: () => {}, scope: 'light' });
 export const BlockEnvProvider = Env.Provider;
@@ -282,7 +282,7 @@ export function Bottle({ small = false }: { small?: boolean }) {
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect x="47" y="8" width="26" height="22" rx="4" fill="#C8A96B" />
+      <rect x="47" y="8" width="26" height="22" rx="4" style={{ fill: 'var(--b-cap, #C8A96B)' }} />
       <path d="M50 30h20v18c0 6 18 14 18 34v138a12 12 0 0 1-12 12H44a12 12 0 0 1-12-12V82c0-20 18-28 18-34Z" fill="url(#bGlass)" />
       <rect x="40" y="70" width="8" height="150" rx="4" fill="url(#bShine)" />
       <rect x="38" y="118" width="44" height="64" rx="6" fill="#F7F3EA" />
@@ -441,7 +441,7 @@ function Catalog({ i }: { i: number }) {
 function Jar() {
   return (
     <svg viewBox="0 0 120 120" className="jar" aria-hidden>
-      <rect x="26" y="30" width="68" height="16" rx="5" fill="#C8A96B" />
+      <rect x="26" y="30" width="68" height="16" rx="5" style={{ fill: 'var(--b-cap, #C8A96B)' }} />
       <rect x="20" y="44" width="80" height="58" rx="16" fill="#F7F3EA" stroke="#D9C397" />
       <path d="M48 82c3-12 10-18 24-21-3 12-10 18-24 21Z" fill="#8DA68A" />
     </svg>

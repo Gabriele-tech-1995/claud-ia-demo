@@ -1,18 +1,19 @@
 /**
- * Proposta A — CLAUD-IA Command Center (luce, avorio, editoriale).
- * All'ingresso c'è solo Claudia in uno spazio vuoto: nessun pannello, menu o domanda suggerita.
- * Ogni richiesta in linguaggio naturale compone una disposizione diversa di moduli controllati (Generative UI).
+ * CLAUD-IA Command Center — «In orbita».
+ * È la vista interna dello stesso mondo dell'ingresso: la scena (spazio, pianeta, foglia, Claudia) resta
+ * dietro, qui c'è solo la conversazione. All'inizio nessun pannello, menu o domanda suggerita: ogni richiesta
+ * in linguaggio naturale compone una disposizione diversa di moduli controllati (Generative UI).
  * Riconoscimento delle richieste SIMULATO: vedi shared-ui/brain.ts.
  */
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ClaudiaAvatar, type AvatarController } from '../../src/index';
-import { CLAUDIA_FALLBACK_SRC } from '../../src/config/bundled';
-import { Icon, LeafMark, OliveBranch, Wordmark } from '../shared-ui/brand';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { AvatarController } from '../../src/index';
+import { Icon } from '../shared-ui/brand';
 import { BlockEnvProvider, RenderBlock } from '../shared-ui/blocks';
 import type { Block } from '../shared-ui/brain';
 import { LANGUAGES, PROFILE_LABEL, type Session } from '../shared-ui/data';
 import { SpecialistPresence, speakerName } from '../shared-ui/Specialist';
 import { useConversation, type Turn } from '../shared-ui/useConversation';
+import { ClaudiaMark } from './entrance/Mark';
 
 const SPAN = { xl: 6, l: 4, m: 3, s: 2 } as const;
 
@@ -40,14 +41,14 @@ function pack(blocks: (Block & { key: string })[]) {
 export function CommandCenter({
   avatar,
   session,
+  setScene,
   onExit,
-  figure,
 }: {
   avatar: AvatarController;
   session: Session;
+  /** stato della vista → attributi data-* sulla radice del mondo: così la scena reagisce (pensiero, specialista) */
+  setScene: (attrs: Record<string, string | number>) => void;
   onExit: () => void;
-  /** il personaggio già in scena, consegnato dalla soglia d'ingresso (stesso canvas, nessuna ricreazione) */
-  figure?: ReactNode;
 }) {
   const c = useConversation(avatar, session);
   const [input, setInput] = useState('');
@@ -60,6 +61,25 @@ export function CommandCenter({
   const live = !viewing;
   const busy = c.phase !== 'idle' && c.phase !== 'done';
   const specialistOn = live && c.speaker !== 'claudia';
+  const box = useRef<HTMLDivElement>(null);
+
+  // la scena reagisce alla conversazione: gli impulsi della foglia accelerano quando Claudia pensa,
+  // e lei fa un passo indietro quando parla uno specialista
+  useEffect(() => {
+    setScene({ crossing: 0, kb: 0, inside: 1, busy: busy ? 1 : 0, speaker: specialistOn ? 'specialist' : 'claudia', leaving: c.leaving ? 1 : 0 });
+  }, [setScene, busy, specialistOn, c.leaving]);
+  useEffect(() => () => setScene({ busy: 0, speaker: 'claudia', leaving: 0 }), [setScene]);
+
+  // su smartphone la tastiera copre il fondo dello schermo: la vista occupa solo l'altezza davvero visibile,
+  // così la barra per scrivere resta sempre sopra la tastiera
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => box.current?.style.setProperty('--vvh', `${vv.height}px`);
+    fit();
+    vv.addEventListener('resize', fit);
+    return () => vv.removeEventListener('resize', fit);
+  }, []);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -73,36 +93,16 @@ export function CommandCenter({
     setMenu(null);
     void c.exit(onExit);
   };
-  const env = useMemo(() => ({ profile: session.profile, name: session.name, onSignIn: exit, scope: 'light' as const }), [session]); // eslint-disable-line react-hooks/exhaustive-deps
+  const env = useMemo(() => ({ profile: session.profile, name: session.name, onSignIn: exit, scope: 'orbit' as const }), [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const topic = shown?.reply.topic ?? [];
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
-    <div
-      className={`cc blk-scope blk-scope--light${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}`}
-      data-phase={live ? c.phase : 'done'}
-      data-turn={shown ? '1' : '0'}
-      data-present={c.present ? '1' : '0'}
-      data-speaker={specialistOn ? 'specialist' : 'claudia'}
-    >
-      <div className="cc-grain" aria-hidden />
-      <div className="cc-light" aria-hidden />
-      <OliveBranch className="cc-branch" />
-
-      <header className="cc-top">
-        <Wordmark sub="CLAUD-IA · Command Center" />
-        <nav className="crumbs" aria-label="Contesto della conversazione">
-          <span>{shown ? 'Conversazione' : 'Il tuo spazio'}</span>
-          {topic.map((t, k) => (
-            <span key={`${shown?.id}-${k}`} className="crumb" style={{ ['--d' as string]: k }}>
-              {t}
-            </span>
-          ))}
-        </nav>
-        <div className="cc-tools">
+    <div ref={box} className={`cc${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}`} data-phase={live ? c.phase : 'done'} data-turn={shown ? '1' : '0'}>
+      <div className="cc-tools" role="toolbar" aria-label="Controlli">
           <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
-            <span className="dot" /> <span className="ai-long">Assistente virtuale · </span>IA
+            <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
           </span>
           <button
             className={`tool tool--icon${c.audio ? ' on' : ''}`}
@@ -171,21 +171,8 @@ export function CommandCenter({
               </div>
             )}
           </div>
-        </div>
-      </header>
-
-      {/* anelli: reagiscono al pensiero, non sono comandi */}
-      <div className="orbit" aria-hidden>
-        <span className="ring ring--1" />
-        <span className="ring ring--2" />
-        <span className="ring ring--3" />
-        <span className="sweep" />
       </div>
 
-      <div className="cc-figure">
-        <div className="cc-floor" aria-hidden />
-        {figure ?? <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} className="cc-canvas" />}
-      </div>
       {specialistOn && <SpecialistPresence key={c.speaker} who={c.speaker} speaking={c.phase === 'speaking'} className="cc-sp" />}
       {!c.ready && (
         <div className="cc-loading" role="status">
@@ -194,12 +181,17 @@ export function CommandCenter({
         </div>
       )}
 
+      <nav className="crumbs" aria-label="Contesto della conversazione">
+        {topic.map((t, k) => (
+          <span key={`${shown?.id}-${k}`} className="crumb" style={{ ['--d' as string]: k }}>
+            {t}
+          </span>
+        ))}
+      </nav>
+
       <main className="stage" aria-live="polite">
         {!shown && (
           <div className="welcome">
-            <p className="kicker">
-              <LeafMark size={14} /> Il tuo spazio Evergreen Life
-            </p>
             <h1 aria-label={c.welcome}>
               {c.welcome || ' '}
               {!c.welcomeDone && <span className="caret" />}
@@ -265,7 +257,7 @@ export function CommandCenter({
 
       <form className={`cmd${busy ? ' cmd--busy' : ''}`} onSubmit={submit}>
         <div className="cmd-bar">
-          <LeafMark size={20} className="cmd-leaf" />
+          <ClaudiaMark size={22} className="cmd-leaf" working={busy} />
           <input
             value={input}
             onChange={(e) => {
@@ -277,7 +269,7 @@ export function CommandCenter({
             disabled={c.leaving}
           />
           <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>
-            <Icon name="arrow" size={18} />
+            <Icon name="arrow" size={19} />
           </button>
         </div>
       </form>
@@ -311,7 +303,7 @@ function Voices({ turn, live }: { turn: Turn; live: boolean }) {
         return (
           <p key={k} className={`turn-a${s.by !== 'claudia' ? ' turn-a--sp' : ''}${current ? '' : ' past'}`}>
             <span className={`turn-who turn-who--ai${s.by !== 'claudia' ? ' turn-who--sp' : ''}`}>
-              {s.by === 'claudia' ? <LeafMark size={12} /> : <span className="who-dot" />} {speakerName(s.by)}
+              {s.by === 'claudia' ? <ClaudiaMark size={13} /> : <span className="who-dot" />} {speakerName(s.by)}
             </span>
             <span className="turn-text">
               {text}

@@ -138,11 +138,13 @@ export function useCosmos() {
       const p = probe.current?.getBoundingClientRect();
       if (!p || !planet.current || !stars.current) return;
       const W = window.innerWidth, H = window.innerHeight, R = p.width / 2;
-      const key = [W, H, Math.round(p.left), Math.round(p.top), Math.round(R)].join();
+      // la tela del pianeta è agganciata all'orizzonte (vedi .th-planet): se l'orizzonte si sposta, si sposta
+      // con lui senza essere ridisegnata. Si ridisegna solo se cambiano larghezza, raggio o ascissa.
+      const key = [W, H, Math.round(p.left), Math.round(R)].join();
       if (key === last) return;
       last = key;
       paintStars(stars.current, W, H);
-      paintPlanet(planet.current, W, H, p.left + R, p.top + R, R);
+      paintPlanet(planet.current, W, H, p.left + R, R, R);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);

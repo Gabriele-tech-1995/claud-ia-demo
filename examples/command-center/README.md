@@ -1,14 +1,21 @@
-# CLAUD-IA — Command Center (proposta A)
+# CLAUD-IA — Command Center «In orbita»
 
-Luce, avorio, editoriale. Claudia a sinistra, in uno spazio vuoto e luminoso; a destra la conversazione e la
-**composizione** che nasce da ogni richiesta, impaginata in una griglia a moduli. Quando entra uno specialista,
-Claudia fa un passo di lato e la sua presenza compare accanto a lei; poi riprende la parola.
+Un solo mondo, due viste. La scena — lo spazio, il pianeta Evergreen all'alba, la foglia di luce, Claudia dietro
+la curvatura del pianeta — è unica e permanente (`App.tsx` + `entrance/Environment.tsx`). Sopra ci sono:
 
-L'ingresso è «Orizzonte»: vedi [`entrance/README.md`](entrance/README.md).
+- **l'ingresso** (`entrance/`): titolo, accesso dimostrativo, lingue. Vedi [`entrance/README.md`](entrance/README.md).
+- **l'interno** (`CommandCenter.tsx` + `orbit.css`): la conversazione. Entrando non cambia nulla dietro: escono
+  i campi, la scena fa un passo indietro e compare la barra per scrivere.
+
+All'interno non ci sono pannelli, menu o domande suggerite: ogni richiesta compone una disposizione diversa di
+moduli (Generative UI) in vetro scuro, tema «orbita» di `../shared-ui/blocks.css`. La scena reagisce: gli impulsi
+della foglia accelerano quando Claudia pensa, e quando interviene uno specialista lei arretra e lui sorge accanto.
+Controlli: voce, cronologia, nuova conversazione, lingua, account (con impostazioni ed Esci).
+
+Su smartphone Claudia sta in alto, la conversazione sotto e la barra per scrivere in fondo, sempre sopra la
+tastiera; la pagina non scorre mai (scorre solo l'area delle risposte).
 
 Paradigma, account dimostrativi ed esempi di richieste: vedi [`../shared-ui/README.md`](../shared-ui/README.md).
-Controlli presenti: voce, cronologia, nuova conversazione, lingua, account (con impostazioni ed Esci). Nessuna domanda
-suggerita, nessun pulsante che simula una domanda.
 
 ## Dati
 `../shared-ui/data.ts`. Ordini, tracking, nomi e codici sono **fittizi**. Gli ingredienti di OLife sono quelli dell'etichetta secondo la

@@ -190,9 +190,9 @@ export interface Specialist {
  * Tutti parlano tutte le lingue: le lingue sono trasversali, non un personaggio per lingua.
  */
 export const SPECIALISTS: Record<Specialist['id'], Specialist> = {
-  prodotti: { id: 'prodotti', name: 'Elena', role: 'Specialista prodotti', initial: 'E', hue: '#8DB38A' },
-  ordini: { id: 'ordini', name: 'Luca', role: 'Specialista ordini e spedizioni', initial: 'L', hue: '#C9B28A' },
-  crescita: { id: 'crescita', name: 'Sofia', role: 'Specialista crescita e marketing', initial: 'S', hue: '#D9C397' },
+  prodotti: { id: 'prodotti', name: 'Elena', role: 'Specialista prodotti', initial: 'E', hue: '#9BE36E' },
+  ordini: { id: 'ordini', name: 'Luca', role: 'Specialista ordini e spedizioni', initial: 'L', hue: '#DFF7CD' },
+  crescita: { id: 'crescita', name: 'Sofia', role: 'Specialista crescita e marketing', initial: 'S', hue: '#7FD7A8' },
 };
 
 export const LANGUAGES = [

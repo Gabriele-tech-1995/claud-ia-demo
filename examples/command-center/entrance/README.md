@@ -1,12 +1,11 @@
-# Orizzonte — esperienza di ingresso del Command Center
+# Orizzonte — la vista d'ingresso
 
 **Idea.** Evergreen è globale, e CLAUD-IA accoglie chi arriva. Lo spazio, l'alba vista dall'orbita e il pianeta
 Evergreen; alle spalle di Claudia una grande foglia d'olivo di luce, radicata dietro il pianeta, le cui nervature
 si diramano come una rete di nodi: la natura che si fa intelligenza. Claudia **sorge da dietro la curvatura del
 pianeta**, che ne nasconde in modo naturale la parte bassa, e saluta con la mano a ogni caricamento. Le dieci lingue
 fanno parte del mondo: una rete di nodi e rotte sulla superficie su schermi larghi, una fascia su smartphone. Colore di marca `#315f23`, nessun oro.
-Entrando, l'alba si allarga fino a diventare la luce del Command Center, il pianeta scende e Claudia raggiunge il
-suo posto senza mai sparire: è lo stesso canvas che cambia posto.
+Entrando il mondo resta com'è: escono i campi, la scena scivola un passo indietro e compare la conversazione.
 
 **Sequenza.** si percepiscono il mondo e la foglia (2 s) → Claudia sale oltre l'orizzonte salutando → titolo →
 accesso (subito in scena, con «accedi come ospite» sotto) → ingresso. Si salta con il pulsante o con Esc, non viene
@@ -21,11 +20,9 @@ copre nulla e i pulsanti non si spostano sotto il dito.
 | `Entrance.tsx` | regia della sequenza e della coreografia dell'avatar |
 | `Environment.tsx` | scenografia (alba, foglia di luce, livelli della scena) — nessuna logica |
 | `Cosmos.tsx` | stelle e pianeta disegnati in modo procedurale su canvas (sfera con continenti, nuvole, luce radente); nessuna immagine esterna |
-| `AvatarStage.tsx` | un solo canvas dell'avatar, spostato dalla soglia al Command Center |
 | `AuthPanel.tsx` | scelta, accesso e registrazione dimostrativi |
 | `session.ts` | sessione dimostrativa in memoria; flag "introduzione già vista" |
 | `locales.ts`, `LanguageHorizon.tsx` | dizionari locali per 10 lingue; rete di nodi sulla superficie del pianeta (schermi larghi) o fascia (smartphone) |
-| `crossing.ts` | passaggio verso il Command Center (posizioni misurate sulla scena reale) |
 | `Mark.tsx` | il segno di CLAUD-IA: la foglia a rete |
 | `entrance.css` | tutto lo stile; la geometria deriva da poche variabili (`--k`, `--px`, `--hy`, `--R`) |
 

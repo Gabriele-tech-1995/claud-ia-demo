@@ -1,13 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ORIZZONTE — ingresso di CLAUD-IA.
+   IL MONDO DI CLAUD-IA — scena unica e permanente, più la vista d'ingresso.
    Lo spazio, l'alba vista dall'orbita, il pianeta Evergreen; la foglia di luce radicata dietro il pianeta;
-   Claudia che sorge da dietro la sua curvatura. Colore di marca: #315f23. Nessun oro.
+   Claudia dietro la sua curvatura. Colore di marca: #315f23. Nessun oro.
    Geometria in variabili: --k unità (1vh su schermi larghi), --px ascissa di Claudia, --hy quota
-   dell'orizzonte nel punto più alto, --R raggio del pianeta. --th-m è il raggio della luce del giorno e
-   --th-d la discesa del pianeta: crescono entrambi quando si entra.
+   dell'orizzonte nel punto più alto, --R raggio del pianeta, --fh altezza della figura.
+   --hy e --fh sono proprietà registrate: quando si passa dall'ingresso all'interno (data-view) la scena
+   scivola nella nuova posizione invece di saltare.
    ═══════════════════════════════════════════════════════════════════════════ */
-@property --th-m { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --th-d { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --hy { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fh { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
 .th {
   --u: 1vh; /* su smartphone diventa 1dvh: l'altezza davvero visibile, barre del browser comprese */
@@ -17,7 +18,6 @@
   --R: calc(150 * var(--k));
   --fh: calc(92 * var(--k));            /* altezza della figura */
   --vis: 0.745;                         /* quota della figura che resta sopra l'orizzonte */
-  --sink: calc(var(--th-d) * var(--k)); /* di quanto è sceso il pianeta (entrando) */
   --brand: #315f23;
   --paper: #f4f8ef;
   --lume: #dff7cd;
@@ -25,9 +25,9 @@
   --move: cubic-bezier(0.6, 0, 0.2, 1);
   --display: 'Exo 2 Variable', var(--sans);
   --name: 'Unbounded Variable', var(--sans);
-  position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: #050f05; color: var(--paper); font-family: var(--sans);
-  transition: --th-m 1.3s var(--move), --th-d 1.25s var(--move);
+  position: fixed; inset: 0; overflow: hidden; overflow: clip; isolation: isolate; background: #050f05; color: var(--paper); font-family: var(--sans);
 }
+.th[data-shift='1'] { transition: --hy 1s var(--move), --fh 1s var(--move); }
 .th button { font: inherit; color: inherit; cursor: pointer; }
 .th button:disabled { cursor: default; }
 .th :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
@@ -35,7 +35,7 @@
 @keyframes thUp { from { opacity: 0; transform: translateY(14px); } }
 
 /* ── spazio, alba, pianeta ── */
-.th-env { position: absolute; inset: 0; }
+.th-env { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
 .th-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #020703 0%, #051108 38%, #0a1f0d 72%, #12331a 100%); }
 .th-stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; translate: calc(var(--mx, 0) * -7px) calc(var(--my, 0) * -5px); transition: translate 0.6s ease-out; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 82%); mask-image: linear-gradient(180deg, #000 30%, transparent 82%); }
 .th[data-first='1'] .th-stars { animation: thFade 1.2s ease both; }
@@ -50,8 +50,9 @@
 .th-sun::after { content: ''; position: absolute; left: 0; top: 0; width: calc(120 * var(--k)); height: calc(1.5 * var(--k)); transform: translate(-50%, -50%) rotate(-5deg); border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(214, 255, 186, 0.35) 40%, transparent 75%); }
 .th-planet-probe { position: absolute; left: calc(var(--px) - var(--R)); top: var(--hy); width: calc(2 * var(--R)); height: calc(2 * var(--R)); visibility: hidden; pointer-events: none; }
-.th-globe { position: absolute; inset: 0; z-index: 2; transform: translateY(var(--sink)); transition: opacity 0.9s; pointer-events: none; }
-.th-planet { position: absolute; inset: 0; width: 100%; height: 100%; }
+.th-globe { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; overflow: clip; }
+/* la tela è agganciata all'orizzonte: il suo bordo superiore È l'orizzonte */
+.th-planet { position: absolute; left: 0; top: var(--hy); width: 100%; height: 100vh; }
 /* atmosfera: un velo di luce appena fuori dall'orizzonte, più intenso dove sorge il sole */
 .th-atmo, .th-limb { position: absolute; left: var(--px); top: var(--hy); border-radius: 50%;
   -webkit-mask-image: radial-gradient(calc(95 * var(--k)) calc(60 * var(--k)) at 52% 0, #000 20%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.12)); mask-image: radial-gradient(calc(95 * var(--k)) calc(60 * var(--k)) at 52% 0, #000 20%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.12)); }
@@ -95,19 +96,14 @@
 
 /* ── Claudia: dietro la curvatura del pianeta, che ne nasconde la parte bassa; sorge da lì ── */
 .th-person { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R) + var(--sink)), transparent calc(100% - 2px), #000 100%);
-  mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R) + var(--sink)), transparent calc(100% - 2px), #000 100%); }
+  -webkit-mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R)), transparent calc(100% - 2px), #000 100%);
+  mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R)), transparent calc(100% - 2px), #000 100%); }
 .th-figure { position: absolute; height: var(--fh); width: calc(var(--fh) * 0.5625); left: calc(var(--px) - var(--fh) * 0.28125); top: calc(var(--hy) - var(--fh) * var(--vis)); transform-origin: 0 0;
-  translate: 0 calc(var(--fh) * var(--vis) + 2 * var(--k)); transition: translate 1.35s cubic-bezier(0.2, 0.9, 0.22, 1.035);
+  translate: 0 calc(var(--fh) * var(--vis) + 2 * var(--k)); transition: translate 1.35s cubic-bezier(0.2, 0.9, 0.22, 1.035), opacity 0.8s ease;
   /* controluce: il sole alle sue spalle le disegna il profilo */
   filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.1 * var(--k)) rgba(236, 255, 218, 0.32)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(190, 250, 150, 0.16)); }
 .th[data-inside='1'] .th-figure { translate: 0 0; }
 .th-figure-slot { width: 100%; height: 100%; }
-
-/* ── la luce del giorno (ingresso nel Command Center) ── */
-.th-day { position: absolute; inset: 0; z-index: 3; pointer-events: none; --c: calc(var(--th-m) * 1vmax);
-  -webkit-mask-image: radial-gradient(circle at var(--px) calc(var(--hy) - 26 * var(--k)), #000 calc(var(--c) * 0.82), transparent var(--c));
-  mask-image: radial-gradient(circle at var(--px) calc(var(--hy) - 26 * var(--k)), #000 calc(var(--c) * 0.82), transparent var(--c)); }
 
 /* ── testata ── */
 .th-top { position: absolute; z-index: 8; left: 0; right: 0; top: 0; height: 10vh; min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(18px, 5vh, 56px); transition: opacity 0.3s; }
@@ -238,21 +234,14 @@
 .th-skip { position: absolute; z-index: 8; right: clamp(18px, 5vh, 56px); top: 3.4vh; padding: 8px 2px; border: 0; background: none; font-size: 13px; color: var(--quiet) !important; text-decoration: underline; text-decoration-color: rgba(244, 248, 239, 0.4); text-underline-offset: 5px; animation: thFade 0.8s ease both 0.6s; }
 .th-skip:hover { color: #fff !important; }
 
-/* ═══════════ entrare ═══════════ */
-.th[data-crossing='1'] .th-act, .th[data-crossing='1'] .th-top, .th[data-crossing='1'] .th-sub, .th[data-crossing='1'] .th-langs, .th[data-crossing='1'] .th-ai { opacity: 0; pointer-events: none; transition-duration: 0.3s; }
-.th[data-crossing='1'] .th-col { top: 30vh; }
-.th--cross { --th-m: 150; --th-d: 70; }
-.th--cross .th-say { opacity: 0; }
-.th--cross .th-globe, .th--cross .th-leaf, .th--cross .th-dawn, .th--cross .th-sun, .th--cross .th-vignette { opacity: 0; }
-.th-vignette { transition: opacity 0.5s; }
-.th--cross .th-person { z-index: 4; }
-.th--cross .th-figure { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); filter: none; transition: transform 1.25s var(--move), filter 0.6s; }
+/* ═══════════ entrare: il mondo resta, escono i campi ═══════════ */
+.th[data-crossing='1'] .th-act, .th[data-crossing='1'] .th-sub, .th[data-crossing='1'] .th-langs, .th[data-crossing='1'] .th-ai { opacity: 0; pointer-events: none; transition-duration: 0.3s; }
 
-/* copia invisibile della scena interna: solo per misurare la posizione d'arrivo */
-.th-ghost { visibility: hidden; pointer-events: none; animation: none !important; z-index: -1; }
-/* primo istante dentro il Command Center: Claudia è già al suo posto, niente dissolvenze */
-.th-arrived .cc { animation: none; }
-.th-handoff .cc .cc-figure { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+/* ═══════════ dentro (data-view='inside'): la scena fa un passo indietro e lascia spazio alla conversazione ═══════════ */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th[data-view='inside'] { --hy: 77vh; --fh: calc(84 * var(--k)); }
+}
+.th[data-view='inside'] .th-dawn { opacity: 0.8; }
 
 /* ═══════════ SMARTPHONE (e schermi verticali): un'esperienza propria ═══════════
    Claudia a tre quarti, grande, che sorge dietro il pianeta nella metà alta; sotto, sulla superficie del
@@ -323,6 +312,9 @@
   .th[data-kb='1'] .th-langs, .th[data-kb='1'] .th-sub, .th[data-kb='1'] .th-demo, .th[data-kb='1'] .th-switch { display: none; }
   .th[data-crossing='1'] .th-col { top: calc(var(--u) * 60); text-align: center; }
 }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th[data-view='inside'] { --hy: calc(var(--u) * 26); }
+}
 /* lo spazio non basta: prima si rinuncia alla nota demo, poi alla frase di presentazione (mai allo scorrimento) */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th:not([data-tight='0']) .th-demo { display: none; }
@@ -365,3 +357,5 @@ html:has(.th), html:has(.th) body { overflow: hidden; overscroll-behavior: none;
   .th-go, .th-guest { font-size: 10.5px; letter-spacing: 0.07em; }
   .th-go { padding-left: 18px; }
 }
+/* l'intestazione è solo il marchio: non deve intercettare i clic sugli strumenti della vista interna */
+.th-top { pointer-events: none; }

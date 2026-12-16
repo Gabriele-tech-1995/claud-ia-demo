@@ -326,3 +326,57 @@
   .blk .btn { white-space: normal; text-align: left; }
   .doc-sheet { width: 56px; height: 74px; }
 }
+
+/* ═════════ tema «orbita» (Command Center nello spazio): vetro scuro, verde Evergreen, luce — nessun oro ═════════ */
+.blk-scope--orbit {
+  --serif: 'Exo 2 Variable', 'Inter Variable', system-ui, sans-serif;
+  --b-surface: linear-gradient(160deg, rgba(26, 58, 26, 0.5), rgba(6, 20, 8, 0.66));
+  --b-surface-2: rgba(223, 247, 205, 0.06);
+  --b-line: rgba(223, 247, 205, 0.18);
+  --b-ink: #f4f8ef;
+  --b-muted: rgba(244, 248, 239, 0.66);
+  --b-accent: #bdf094;
+  --b-head: #ffffff;
+  --b-gold: #a6e77f;
+  --b-chip: rgba(223, 247, 205, 0.08);
+  --b-chip-on: #dff7cd;
+  --b-chip-on-ink: #0f2a0d;
+  --b-feature: linear-gradient(150deg, rgba(120, 205, 90, 0.3), rgba(49, 95, 35, 0.55) 45%, rgba(6, 20, 8, 0.72));
+  --b-feature-ink: #ffffff;
+  --b-feature-muted: rgba(244, 248, 239, 0.7);
+  --b-feature-gold: #dff7cd;
+  --b-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(223, 247, 205, 0.16);
+  --b-blur: 18px;
+  --c-team: #58b877;
+  --c-me: #e6f7a0;
+  --b-overlay: rgba(2, 9, 4, 0.8);
+  --b-overlay-card: #0d2410;
+  --b-cap: #dff7cd;
+}
+.blk-scope--orbit .blk { border-radius: 22px; }
+.blk-scope--orbit .blk .ttl, .blk-scope--orbit .blk .lead, .blk-scope--orbit .trk-head h3, .blk-scope--orbit .prd-body h3, .blk-scope--orbit .cat-item h4, .blk-scope--orbit .car-title { font-weight: 400; letter-spacing: -0.01em; }
+.blk-scope--orbit .blk .big-num, .blk-scope--orbit .kpi strong, .blk-scope--orbit .eta-day, .blk-scope--orbit .ord-items strong, .blk-scope--orbit .ord-qty { font-weight: 500; }
+.blk-scope--orbit .blk--feature { border-color: rgba(223, 247, 205, 0.3); }
+.blk-scope--orbit .blk--feature::after { background: radial-gradient(closest-side, rgba(190, 255, 150, 0.2), transparent); }
+.blk-scope--orbit .pill--live { background: rgba(223, 247, 205, 0.14); border-color: rgba(223, 247, 205, 0.4); }
+.blk-scope--orbit .pulse { background: #dff7cd; }
+.blk-scope--orbit .pulse::after { border-color: #dff7cd; }
+.blk-scope--orbit .trk-dot { filter: drop-shadow(0 0 8px rgba(200, 255, 170, 0.95)); }
+.blk-scope--orbit .trk-end { fill: #071808; stroke: #dff7cd; }
+.blk-scope--orbit .trk-node { background: #0a2010; }
+.blk-scope--orbit .trk-steps li.done .trk-node { background: #dff7cd; border-color: #dff7cd; }
+.blk-scope--orbit .trk-steps li.cur .trk-node { box-shadow: 0 0 0 5px rgba(223, 247, 205, 0.2), 0 0 18px rgba(200, 255, 170, 0.9); }
+.blk-scope--orbit .ord-bottle::before { background: #dff7cd; }
+.blk-scope--orbit .prd-visual { background: radial-gradient(80% 60% at 50% 38%, rgba(190, 255, 150, 0.22), rgba(6, 20, 8, 0.1) 72%); }
+.blk-scope--orbit .prd-halo { border-color: rgba(223, 247, 205, 0.35); box-shadow: 0 0 0 22px rgba(223, 247, 205, 0.05); }
+.blk-scope--orbit .prd-caption { color: rgba(244, 248, 239, 0.6); }
+.blk-scope--orbit .cat-visual { background: radial-gradient(closest-side, rgba(190, 255, 150, 0.26), transparent); }
+.blk-scope--orbit .car li::before { background: rgba(223, 247, 205, 0.22); }
+.blk-scope--orbit .car li::after { background: #dff7cd; }
+.blk-scope--orbit .car-node { border-color: rgba(223, 247, 205, 0.4); background: rgba(6, 20, 8, 0.6); }
+.blk-scope--orbit .car li.done .car-node { background: #a6e77f; color: #0f2a0d; border-color: #a6e77f; }
+.blk-scope--orbit .car li.cur .car-node { background: #fff; color: #0f2a0d; box-shadow: 0 0 0 6px rgba(223, 247, 205, 0.2), 0 0 22px rgba(200, 255, 170, 0.8); }
+.blk-scope--orbit .doc-sheet { background: #f4f8ef; border-color: rgba(49, 95, 35, 0.4); color: #315f23; }
+.blk-scope--orbit .slot { border-color: rgba(223, 247, 205, 0.45); }
+.blk-scope--orbit .ok-check { color: #0f2a0d; }
+.blk-scope--orbit .sp-core { color: #0f2a0d; }

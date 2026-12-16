@@ -5,16 +5,12 @@
  * (Environment), personaggio (AvatarStage), scelta e accesso (AuthPanel), lingue (locales, LanguageHorizon,
  * LanguagePicker), sessione dimostrativa (session), passaggio (crossing).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import type { Session } from '../../shared-ui/data';
 import { AuthPanel, type AuthMode, type Credentials } from './AuthPanel';
-import { AvatarSlot } from './AvatarStage';
-import { crossThreshold } from './crossing';
-import { Environment } from './Environment';
 import { LanguageHorizon } from './LanguageHorizon';
 import { useLocale } from './locales';
-import { ClaudiaMark } from './Mark';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
@@ -40,7 +36,19 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
 const T = { opening: 650, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
-export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; host: HTMLElement; onEnter: (s: Session) => void }) {
+export function Entrance({
+  avatar,
+  world,
+  setScene,
+  onEnter,
+}: {
+  avatar: AvatarController;
+  /** l'elemento radice del mondo (per le variabili CSS misurate) */
+  world: RefObject<HTMLDivElement>;
+  /** stato della vista → attributi data-* sulla radice: è così che la scena reagisce */
+  setScene: (attrs: Record<string, string | number>) => void;
+  onEnter: (s: Session) => void;
+}) {
   const { lang, setLang, t } = useLocale();
   const [first] = useState(() => !introSeen() && !prefersReduced());
   const [stage, setStage] = useState<Stage>(first ? 'opening' : 'ready');
@@ -50,7 +58,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
   const [keyboard, setKeyboard] = useState(false); // su smartphone: un campo ha il fuoco, il modulo sale
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
-  const root = useRef<HTMLDivElement>(null);
+  const root = world;
   const col = useRef<HTMLElement>(null);
   const insideRef = useRef(false);
   const leaving = useRef(false);
@@ -186,16 +194,13 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
 
   const enter = useCallback(
     async (session: Session) => {
-      if (leaving.current || !root.current) return;
+      if (leaving.current) return;
       leaving.current = true;
       clearTimeout(quiet.current);
       setCrossing(true);
       setStage('ready');
-      // se sta ancora entrando dalla soglia, la si lascia arrivare
-      for (let k = 0; k < 40 && !insideRef.current; k++) await sleep(100);
-      const reduced = prefersReduced();
-      await sleep(reduced ? 0 : 650);
-      await crossThreshold(root.current, reduced);
+      // il mondo resta com'è: escono i campi, poi compare la conversazione
+      await sleep(prefersReduced() ? 0 : 420);
       onEnter(session);
     },
     [onEnter],
@@ -203,25 +208,13 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
+  // lo stato di questa vista diventa attributi sulla radice del mondo
+  useEffect(() => {
+    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: keyboard && !crossing ? 1 : 0, guest: GUEST ? 1 : 0, tight });
+  }, [setScene, stage, mode, first, inside, crossing, typing, keyboard, tight]);
+
   return (
-    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'} data-guest={GUEST ? '1' : '0'} data-tight={tight}>
-      <Environment>
-        <div className="th-figure">
-          <AvatarSlot host={host} className="th-figure-slot" />
-        </div>
-      </Environment>
-
-      <header className="th-top">
-        <div className="th-brand">
-          <span className="th-brand-co">Evergreen Life</span>
-          <span className="th-brand-ia">
-            <ClaudiaMark size={20} /> CLAUD-IA
-          </span>
-        </div>
-      </header>
-
-      <div className="th-vignette" aria-hidden />
-      <div className="th-scrim" aria-hidden />
+    <>
       <main
         className="th-col"
         ref={col}
@@ -266,11 +259,6 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
           {t.skip}
         </button>
       )}
-
-      {/* copia invisibile della scena interna: serve solo a misurare dove arriverà Claudia */}
-      <div className="cc th-ghost" data-present="1" aria-hidden>
-        <div className="cc-figure" />
-      </div>
-    </div>
+    </>
   );
 }

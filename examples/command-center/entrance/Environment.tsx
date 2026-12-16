@@ -93,8 +93,7 @@ export function Environment({ children }: { children: ReactNode }) {
         <div className="th-limb" />
         <div className="th-shade" />
       </div>
-      {/* la luce del giorno: si allarga quando si entra, fino a diventare lo sfondo del Command Center */}
-      <div className="th-day" aria-hidden />
+      <div className="th-vignette" aria-hidden />
       {cosmos.probe}
     </div>
   );
