@@ -1,7 +1,7 @@
 # Prompt per rigenerare le clip di CLAUD-IA — versione 2 (gesti scanditi nel tempo)
 
 Modello: Kling image-to-video, modalità **First & Last Frame** (Figma Weave) — impostazioni usate finora: `Kling O1 Pro`, `duration=5`, `cfg_scale=0.5`.
-Uscita: **1080 × 1920, 24 fps, 5 s**. Poi `tools/a_key.py`, `tools/recolor_dress.py` (abito giallo) e `tools/check_clip.py` (vedi [`CLIP_SPEC.md`](CLIP_SPEC.md)).
+Uscita: **1080 × 1920, 24 fps, 5 s**. Poi `tools/a_key.py` (serie standard 720 e HD 1080) e `tools/check_clip.py` (vedi [`CLIP_SPEC.md`](CLIP_SPEC.md)).
 Costo indicativo: circa 55 crediti Weave per clip (10 clip ≈ 550 crediti), più 2–3 varianti per i gesti difficili.
 
 > Le prime generazioni, con i prompt originali, sono in [`PROMPTS.md`](PROMPTS.md). Questa versione rende i gesti più ampi e leggibili.
@@ -13,7 +13,8 @@ Costo indicativo: circa 55 crediti Weave per clip (10 clip ≈ 550 crediti), pi�
 - Il gesto va descritto in termini fisici (quale mano, a che altezza, palmo verso dove, quante volte), mai solo con il nome dell'azione.
 - L'ultimo secondo è sempre riservato al ritorno nella posa master, così il raccordo resta invisibile.
 - Se un risultato è ancora troppo timido, aggiungere `large, clearly readable gesture` e rigenerare 2–3 varianti, poi scegliere la migliore.
-- **Abito:** i fotogrammi di partenza (`docs/reference/master_rest_blue.png`, `intro_peek_blue.png`) hanno l'abito **verde oliva**, quindi il prompt deve dire verde: se dicesse giallo, il modello cambierebbe colore a metà clip. Il giallo si applica dopo, con `tools/recolor_dress.py`.
+- **Abito:** i fotogrammi di partenza (`docs/reference/master_rest_blue.png`, `intro_peek_blue.png`) hanno l'abito **verde oliva**, quindi il prompt deve dire verde: se indicasse un altro colore, il modello lo cambierebbe a metà clip. Per un colore diverso si usa dopo `tools/recolor_dress.py`.
+- **Generazione del 16/12/2026:** 2 varianti per clip, scelta la migliore per gesto, fluidità (nessuno scatto) e raccordo con la posa master. Scelte: intro A, idle B, listen A, think B, talk A, talk2 A, uncertain A, foglia A, goodbye B, greet (variante unica).
 
 ### Blocco fisso (da mettere in coda a ogni prompt)
 

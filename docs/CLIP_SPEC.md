@@ -20,12 +20,12 @@ python tools/check_clip.py nuova_uscita.mp4 --start-only # clip d'uscita (solo i
 | Contenitore | **MP4** (ISO BMFF) con `moov` all'inizio | `-movflags +faststart`: la riproduzione parte prima del download completo |
 | Codec video | **H.264 / AVC**, profilo **High** (accettati Main e Baseline) | Livello ≤ 5.1. Le clip attuali sono livello 5.0 |
 | Pixel format | **yuv420p**, 8 bit, range limitato (TV) | Niente 10 bit e niente 4:4:4: non sono decodificati in hardware su mobile |
-| Risoluzione del file | **720 × 2560** px | Due metà sovrapposte da 720 × 1280 (vedi §2) |
+| Risoluzione del file | **720 × 2560** px (standard) e **1080 × 3840** px (HD) | Due metà sovrapposte da 720 × 1280 / 1080 × 1920 (vedi §2). Ogni clip esiste in entrambe le serie: `src/assets/clips/` e `src/assets/clips/hd/` |
 | Frame rate | **24 fps costanti** (CFR) | Uguale a tutte le altre clip |
 | Durata | **3–6 s** (attuali: 5,04–5,08 s = 121–122 fotogrammi) | Più lunga = più memoria e più attesa prima di poter dissolvere a fine clip |
 | Audio | **Nessuna traccia** (`-an`) | Il video è sempre `muted`; una traccia audio aumenta il peso e può bloccare l'autoplay |
-| Qualità | `libx264 -preset slow -crf 20` | Circa 0,5–1,4 MB per clip |
-| Peso indicativo | ≤ 1,5 MB | Le clip `eager` incidono sul tempo di avvio |
+| Qualità | `libx264 -preset slow -crf 16` | Standard circa 0,5–1,7 MB per clip, HD circa 1–3,4 MB |
+| Peso indicativo | ≤ 2 MB standard, ≤ 3,5 MB HD | Le clip `eager` incidono sul tempo di avvio. La serie HD si usa solo su schermi ≥ 1024 px |
 | Metadati colore | BT.709 | Non usare HDR/PQ/HLG |
 
 Comando di riferimento (lo applica già `tools/a_key.py`):
@@ -90,18 +90,21 @@ Eccezioni ammesse:
 3. **Controllo dei fotogrammi:** scartare o riparare i fotogrammi con artefatti (sbavature, mani deformate), sostituendoli con il fotogramma adiacente. Esempio: nell'intro attuale il fotogramma 41 è stato sostituito con il 40.
 4. **Scontorno e codifica:**
    ```bash
-   python tools/a_key.py grezza_1080x1920.mp4 src/assets/clips/nome 720
-   # → nome.mp4 (720×2560 stacked alpha) + nome_poster.webp (primo fotogramma trasparente)
+   python tools/a_key.py grezza_1080x1920.mp4 src/assets/clips/nome 720      # serie standard
+   python tools/a_key.py grezza_1080x1920.mp4 src/assets/clips/hd/nome 1080  # serie HD
+   # → nome.mp4 (stacked alpha) + nome_poster.webp (primo fotogramma trasparente)
    ```
    Algoritmo:
+   - denoise temporale leggero sul sorgente (`hqdn3d=1:1:3:3`): toglie la grana di compressione di Kling;
    - spill = B − max(R, G);
-   - alfa = 1 − clamp((spill − 30) / 140);
+   - alfa = 1 − clamp((spill − 25) / 105);
    - despill;
    - sottrazione dello sfondo sui bordi;
-   - blur σ 0,8 e choke 6 %;
+   - blur σ 0,8 e choke 10 % (elimina l'alone chiaro che Kling disegna attorno ai capelli);
+   - colore dei bordi semitrasparenti ricostruito dai pixel pieni vicini (niente frange verdi o blu);
    - colore × alfa;
-   - ridimensionamento INTER_AREA a 720 × 1280 e impilamento della maschera.
-5. **Verifica:** `python tools/check_clip.py src/assets/clips/nome.mp4`, poi controllo visivo nella pagina dimostrativa:
+   - ridimensionamento INTER_AREA (solo per la serie standard), impilamento della maschera, crf 16.
+5. **Verifica:** `python tools/check_clip.py src/assets/clips/nome.mp4` (serie HD: aggiungere `--hd` e `--ref src/assets/clips/hd/idle.mp4`), poi controllo visivo nella pagina dimostrativa:
    - sfondi scacchiera, scuro, chiaro e verde;
    - test «Raccordi a fine clip» e «Interruzioni a metà».
 6. **Registrazione:** aggiungere la voce in configurazione (`{ name, src, preload, label }`). Vedi il README, sezione «Aggiungere una nuova animazione».
@@ -109,9 +112,9 @@ Eccezioni ammesse:
 ## 5. Riepilogo
 
 ```
-MP4 · H.264 High · yuv420p · 720×2560 · 24 fps CFR · 3–6 s · senza audio · faststart · crf ~20
-metà alta  = colore premoltiplicato 720×1280 (fondo nero)
-metà bassa = maschera in scala di grigi 720×1280 (255 = opaco)
+MP4 · H.264 High · yuv420p · 720×2560 (HD 1080×3840) · 24 fps CFR · 3–6 s · senza audio · faststart · crf 16
+metà alta  = colore premoltiplicato 720×1280 / 1080×1920 (fondo nero)
+metà bassa = maschera in scala di grigi, stessa dimensione (255 = opaco)
 primo e ultimo fotogramma = posa master di riposo (Δ ≤ 3), camera e inquadratura fisse
 sorgente per il chroma key: blu piatto ≈ #0043FA, 1080×1920
 ```

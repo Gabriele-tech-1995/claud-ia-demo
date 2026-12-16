@@ -2,7 +2,10 @@
 into 'stacked alpha' H.264 MP4: colour on top, matte (greyscale) below.
 Played back through a tiny WebGL shader (works on every browser incl. iOS Safari).
 Also writes the first frame as a transparent WebP poster.
-Usage: python tools/a_key.py in.mp4 out_basename [width=720]   (pip install -r tools/requirements.txt; needs ffmpeg)
+Usage: python tools/a_key.py in.mp4 out_basename [width=720] [crf=16]
+
+Qualità (v2): denoise temporale leggero sul sorgente (toglie la grana di compressione di Kling),
+colore dei bordi ricostruito dai pixel pieni vicini (niente alone verde/blu sui capelli), crf 16.   (pip install -r tools/requirements.txt; needs ffmpeg)
 """
 import subprocess, sys
 import numpy as np
@@ -10,6 +13,7 @@ from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
 OW = int(sys.argv[3]) if len(sys.argv) > 3 else 720
+CRF = sys.argv[4] if len(sys.argv) > 4 else '16'
 
 probe = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
                         'stream=width,height,r_frame_rate', '-of', 'csv=p=0', src],
@@ -18,11 +22,11 @@ W, H = int(probe[0]), int(probe[1])
 fps = probe[2]
 OH = round(H * OW / W / 2) * 2
 
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src,
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-vf', 'hqdn3d=1:1:3:3',
                         '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
                         '-s', f'{OW}x{OH * 2}', '-r', fps, '-i', '-',
-                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p',
+                        '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p',
                         '-profile:v', 'high', '-movflags', '+faststart', '-an', out + '.mp4'],
                        stdin=subprocess.PIPE)
 
@@ -30,7 +34,7 @@ def key(f):
     f = f.astype(np.float32)
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     spill = b - np.maximum(r, g)              # background: ~190; skin/hair/dress: < 0
-    a = 1.0 - np.clip((spill - 30.0) / (170.0 - 30.0), 0, 1)
+    a = 1.0 - np.clip((spill - 25.0) / (130.0 - 25.0), 0, 1)
     # despill: blue cannot exceed max(r,g) on the subject
     nb = np.minimum(b, np.maximum(r, g) * 1.02)
     f[..., 2] = np.where(a < 0.999, nb, b)
@@ -52,7 +56,14 @@ while True:
     frame = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
     rgbc, a = key(frame)
     a = cv2.GaussianBlur(a, (0, 0), 0.8)
-    a = np.clip((a - 0.06) / 0.94, 0, 1)          # tiny choke against blue halo
+    a = np.clip((a - 0.10) / 0.90, 0, 1)          # choke against the light rim Kling draws around hair
+    # edge decontamination: semi-transparent pixels take the colour of nearby solid pixels
+    solid = (a > 0.99).astype(np.float32)
+    num = cv2.GaussianBlur(rgbc * solid[..., None], (0, 0), 3.0)
+    den = cv2.GaussianBlur(solid, (0, 0), 3.0)[..., None]
+    fill = num / np.maximum(den, 1e-4)
+    w = np.where(den > 0.02, np.clip((0.99 - a) / 0.35, 0, 1)[..., None], 0)
+    rgbc = rgbc * (1 - w) + fill * w
     rgbc = rgbc * a[..., None]   # premultiplied colour, matte below
     rgbc = cv2.resize(rgbc, (OW, OH), interpolation=cv2.INTER_AREA)
     a = cv2.resize(a, (OW, OH), interpolation=cv2.INTER_AREA)

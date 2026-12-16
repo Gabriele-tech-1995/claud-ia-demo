@@ -28,3 +28,10 @@ Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
 
 ## 1.2.0 — 2026-12-16
 - Nuova clip **greet** (saluto) generata con i prompt v2 ([`docs/PROMPTS_CLIP_V2.md`](docs/PROMPTS_CLIP_V2.md)): mano aperta all'altezza del viso e saluto ampio e leggibile. Pipeline: Kling First & Last Frame → `a_key.py` → `recolor_dress.py` → `check_clip.py` (Δ posa 0.81 / 1.10, COMPATIBILE).
+
+## 2.0.0 — 2026-12-16
+- **Tutte le clip rigenerate** con i prompt v2 ([`docs/PROMPTS_CLIP_V2.md`](docs/PROMPTS_CLIP_V2.md)): gesti più ampi e leggibili, 2 varianti per clip, tenuta la migliore.
+- **Abito di nuovo verde oliva** (originale); `tools/recolor_dress.py` resta disponibile per altri colori.
+- **Serie HD 1080×1920** (`src/assets/clips/hd/`) accanto alla standard 720×1280: `claudiaBundledConfig` usa l'HD sugli schermi ≥ 1024 px. Nuovi export: `CLAUDIA_CLIP_URLS_HD`, `CLAUDIA_HD_MEDIA_QUERY`, `createClaudiaBundledConfig`, `prefersHdClips`.
+- **Scontorno migliorato** (`tools/a_key.py`): denoise temporale, niente alone verde/blu sui capelli, crf 16 invece di 20.
+- `tools/check_clip.py --hd` per verificare la serie HD.

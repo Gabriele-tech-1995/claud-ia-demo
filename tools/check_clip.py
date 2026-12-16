@@ -1,7 +1,7 @@
 """Verifica che una clip sia compatibile con il player CLAUD-IA (vedi docs/CLIP_SPEC.md).
 
-Uso:  python tools/check_clip.py nuova.mp4 [--ref src/assets/clips/idle.mp4] [--start-only | --end-only]
-Controlla: contenitore/codec/profilo/pixel format, risoluzione 720x2560, 24 fps, assenza di audio, faststart,
+Uso:  python tools/check_clip.py nuova.mp4 [--ref src/assets/clips/idle.mp4] [--start-only | --end-only] [--hd]
+Controlla: contenitore/codec/profilo/pixel format, risoluzione 720x2560 (con --hd: 1080x3840), 24 fps, assenza di audio, faststart,
 maschera nella metà inferiore (grigia, con fondo trasparente ai bordi), e che il PRIMO e l'ULTIMO fotogramma
 coincidano con la posa master di riposo (primo fotogramma della clip di riferimento).
 Clip d'ingresso (intro) e di uscita (goodbye) non iniziano/finiscono sulla posa master: usare
@@ -11,7 +11,7 @@ Requisiti: ffmpeg/ffprobe nel PATH, numpy.
 import json, subprocess, sys
 import numpy as np
 
-W, H, FPS = 720, 1280, 24
+W, H, FPS = (1080, 1920, 24) if '--hd' in sys.argv else (720, 1280, 24)
 MAX_POSE_DIFF = 3.0   # differenza media assoluta (0-255) consentita rispetto alla posa master
 
 
