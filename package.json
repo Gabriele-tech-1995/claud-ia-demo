@@ -34,7 +34,8 @@
     "build:demo": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4174",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node tests/demo.e2e.mjs"
+    "test:e2e": "node tests/demo.e2e.mjs",
+    "build:site": "vite build --outDir ../site && node scripts/site-extras.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

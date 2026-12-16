@@ -45,6 +45,7 @@ claudia-avatar/
 ├─ tools/check_clip.py           verifica di compatibilità di una clip
 ├─ tests/demo.e2e.mjs            verifica automatica nel browser (desktop + mobile)
 ├─ .github/workflows/            CI (typecheck, build, test e2e) e pubblicazione della demo su Pages
+├─ site/ + index.html            copia generata della demo servita da GitHub Pages (npm run build:site)
 └─ CHANGELOG.md
 ```
 
@@ -315,8 +316,11 @@ npm run test:e2e
 ```
 
 La CI (`.github/workflows/ci.yml`) esegue typecheck, build e test end-to-end a ogni push.
-Il workflow `.github/workflows/pages.yml` pubblica la pagina dimostrativa su GitHub Pages. Per attivarlo:
-Settings → Pages → Source: **GitHub Actions**.
+Pagina dimostrativa online: https://gabriele-tech-1995.github.io/claud-ia-demo/
+
+Con Pages in modalità «Deploy from a branch» (`main`, root), il file `index.html` nella radice rimanda a `site/`. Questa cartella è una copia generata con `npm run build:site` e va rigenerata dopo ogni modifica.
+
+In alternativa: Settings → Pages → Source **GitHub Actions**. Così il workflow `.github/workflows/pages.yml` pubblica la demo da solo, e `site/`, `index.html` e `.nojekyll` si possono eliminare.
 
 ## Licenza
 
