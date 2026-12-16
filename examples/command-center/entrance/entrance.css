@@ -261,7 +261,7 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   /* la testa di Claudia parte sotto l'intestazione: il volto resta libero */
   /* e l'orizzonte scende solo quanto lo spazio sotto lo permette (--need: altezza di lingue + accesso) */
-  .th { --need: 456px; --k: min(calc(var(--u) * 0.74), 1.72vw); --px: 50vw; --hy: max(calc(var(--u) * 24), min(calc(var(--u) * 41), calc(calc(var(--u) * 100) - var(--need)))); --R: calc(104 * var(--k)); --vis: 0.55; --fh: calc((var(--hy) - calc(var(--u) * 9.5)) / var(--vis)); }
+  .th { --need: 456px; /* valore iniziale: poi lo misura Entrance.tsx */ --k: min(calc(var(--u) * 0.74), 1.72vw); --px: 50vw; --hy: max(calc(var(--u) * 20), min(calc(var(--u) * 41), calc(calc(var(--u) * 100) - var(--need)))); --R: calc(104 * var(--k)); --vis: 0.55; --fh: calc((var(--hy) - calc(var(--u) * 9.5)) / var(--vis)); }
   .th-leaf { left: calc(var(--px) - 34 * var(--k)); height: calc(120 * var(--k)); width: calc(48 * var(--k)); top: calc(var(--hy) - 111 * var(--k)); }
   .th-sun { left: calc(var(--px) + 21 * var(--k)); }
   .th-shade { background: linear-gradient(180deg, transparent calc(var(--hy) + 3 * var(--k)), rgba(3, 12, 5, 0.62) calc(var(--hy) + 22 * var(--k)), rgba(3, 12, 5, 0.86) 100%); }
@@ -323,18 +323,15 @@
   .th[data-kb='1'] .th-langs, .th[data-kb='1'] .th-sub, .th[data-kb='1'] .th-demo, .th[data-kb='1'] .th-switch { display: none; }
   .th[data-crossing='1'] .th-col { top: calc(var(--u) * 60); text-align: center; }
 }
-/* telefoni bassi o stretti: la frase di presentazione lascia spazio, i pulsanti stringono il testo */
-@media (max-aspect-ratio: 3/2) and (max-height: 760px), (max-width: 760px) and (max-height: 760px) {
-  .th { --need: 414px; }
-  .th-sub { display: none; }
+/* lo spazio non basta: prima si rinuncia alla nota demo, poi alla frase di presentazione (mai allo scorrimento) */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th:not([data-tight='0']) .th-demo { display: none; }
+  .th[data-tight='2'] .th-sub { display: none; }
+  .th[data-kb='1'] .th-col { max-height: calc(var(--u) * 86); }
 }
 @media (max-width: 380px) {
   .th-go, .th-guest { font-size: 11.5px; letter-spacing: 0.1em; }
 }
-/* con ?ospite=1 c'è un pulsante in più: la scena gli lascia lo spazio */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) { .th[data-guest='1'] { --need: 512px; } }
-@media (max-aspect-ratio: 3/2) and (max-height: 760px), (max-width: 760px) and (max-height: 760px) { .th[data-guest='1'] { --need: 470px; } }
-
 /* schermi larghi ma bassi (portatili piccoli, telefono in orizzontale) */
 @media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px) {
   .th-col { top: 12vh; max-height: 86vh; overflow-y: auto; scrollbar-width: none; }
@@ -360,4 +357,11 @@
 
 @supports (height: 100dvh) {
   @media (max-aspect-ratio: 3/2), (max-width: 760px) { .th { --u: 1dvh; } }
+}
+
+html:has(.th), html:has(.th) body { overflow: hidden; overscroll-behavior: none; }
+.th-langs { overscroll-behavior: contain; }
+@media (max-width: 345px) {
+  .th-go, .th-guest { font-size: 10.5px; letter-spacing: 0.07em; }
+  .th-go { padding-left: 18px; }
 }

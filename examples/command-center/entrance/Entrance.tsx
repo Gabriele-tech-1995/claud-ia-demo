@@ -113,6 +113,35 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
     };
   }, [keyboard]);
 
+  // ── smartphone: niente scorrimento, mai ──
+  // Si misura l'altezza reale di lingue + modulo e la si passa al CSS (--need): l'orizzonte scende solo quanto
+  // lo spazio visibile permette. Se non basta ancora, si rinuncia prima alla nota demo, poi alla frase di
+  // presentazione (data-tight 1 e 2).
+  const [tight, setTight] = useState(0);
+  useEffect(() => {
+    const el = col.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const fit = () => {
+      const view = window.visualViewport?.height ?? window.innerHeight;
+      const need = el.offsetHeight + 34; // respiro sopra e sotto
+      root.current?.style.setProperty('--need', `${need}px`);
+      const spare = view - need - view * 0.26; // sopra deve restare almeno un quarto di schermo per la scena
+      setTight((now) => (spare < 0 ? Math.min(2, now + 1) : now));
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  // cambiando modulo (accesso ↔ registrazione) si riparte dalla versione completa e si rimisura
+  useEffect(() => setTight(0), [mode]);
+
   // profondità: con il mouse, stelle e foglia si spostano appena (solo dove c'è un puntatore preciso)
   useEffect(() => {
     if (prefersReduced() || !window.matchMedia?.('(pointer: fine)').matches) return;
@@ -175,7 +204,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
   return (
-    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'} data-guest={GUEST ? '1' : '0'}>
+    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'} data-guest={GUEST ? '1' : '0'} data-tight={tight}>
       <Environment>
         <div className="th-figure">
           <AvatarSlot host={host} className="th-figure-slot" />
