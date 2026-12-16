@@ -33,7 +33,8 @@ export function AuthPanel({
   mode: AuthMode;
   busy: boolean;
   onMode: (m: AuthMode) => void;
-  onGuest: () => void;
+  /** l'accesso come ospite non è in schermata: compare solo se richiesto (vedi Entrance) */
+  onGuest?: () => void;
   onSubmit: (c: Credentials) => void;
   /** mentre l'utente scrive, Claudia ascolta */
   onTyping: (typing: boolean) => void;
@@ -133,21 +134,18 @@ export function AuthPanel({
       </p>
 
       <button type="submit" className="th-go" disabled={busy}>
-        <span className="th-go-label">
-          {busy ? <ClaudiaMark size={20} working /> : <i className="th-go-node" aria-hidden />}
-          {signup ? t.createTitle : t.signIn}
-        </span>
-        <Arrow />
+        <span className="th-go-label">{signup ? t.createTitle : t.signIn}</span>
+        <span className="th-go-core">{busy ? <ClaudiaMark size={20} working /> : <Arrow />}</span>
       </button>
-      <div className="th-alt">
+      {onGuest && (
         <button type="button" className="th-guest" onClick={onGuest} disabled={busy}>
           <span>{t.guest}</span>
           <Arrow />
         </button>
-        <button type="button" className="th-link th-switch" onClick={() => onMode(signup ? 'signin' : 'signup')} disabled={busy}>
-          {signup ? t.haveAccount : t.create}
-        </button>
-      </div>
+      )}
+      <button type="button" className="th-link th-switch" onClick={() => onMode(signup ? 'signin' : 'signup')} disabled={busy}>
+        {signup ? t.haveAccount : t.create}
+      </button>
     </form>
   );
 }
