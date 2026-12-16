@@ -25,3 +25,6 @@ Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
 ## 1.1.0 — 2026-12-16
 - Abito del personaggio ricolorato da verde oliva a **giallo** in tutte le 10 clip e nell'immagine di fallback, senza nuove generazioni AI (`tools/recolor_dress.py`: maschera dell'abito per tinta + gradient map sulla luminosità; pieghe, riflessi e ricamo conservati).
 - Le tavole di riferimento in `docs/reference/` restano quelle originali (abito verde) usate per generare le clip.
+
+## 1.2.0 — 2026-12-16
+- Nuova clip **greet** (saluto) generata con i prompt v2 ([`docs/PROMPTS_CLIP_V2.md`](docs/PROMPTS_CLIP_V2.md)): mano aperta all'altezza del viso e saluto ampio e leggibile. Pipeline: Kling First & Last Frame → `a_key.py` → `recolor_dress.py` → `check_clip.py` (Δ posa 0.81 / 1.10, COMPATIBILE).
