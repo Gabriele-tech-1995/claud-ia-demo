@@ -1,11 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { resolve } from 'node:path';
 
-// Pagina dimostrativa (demo/) → dist-demo/
+// Pagine dimostrative (demo/) → dist-demo/: index = esempio con chat, banco/ = banco di prova
 export default defineConfig({
   root: 'demo',
   base: './',
   plugins: [react()],
-  build: { outDir: '../dist-demo', emptyOutDir: true, assetsInlineLimit: 0 },
+  build: {
+    outDir: '../dist-demo',
+    emptyOutDir: true,
+    assetsInlineLimit: 0,
+    // pagina principale = esempio con chat; banco/ = comandi manuali delle animazioni
+    rollupOptions: { input: { chat: resolve(__dirname, 'demo/index.html'), banco: resolve(__dirname, 'demo/banco/index.html') } },
+  },
   server: { fs: { allow: ['..'] } },
 });

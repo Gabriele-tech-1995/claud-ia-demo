@@ -3,7 +3,7 @@
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const URL = process.argv[2] ?? 'http://127.0.0.1:4174/';
+const URL = process.argv[2] ?? 'http://127.0.0.1:4174/banco/';
 const OUT = 'tests/out';
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

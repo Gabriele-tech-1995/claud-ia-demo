@@ -36,7 +36,9 @@ claudia-avatar/
 │  ├─ assets/fallback.webp       immagine statica di fallback (posa master, trasparente)
 │  ├─ index.ts                   ingresso pubblico (SSR-safe, nessun asset)
 │  └─ bundled.ts                 ingresso con asset inclusi
-├─ demo/                         pagina dimostrativa (pulsanti per ogni clip e stato, test delle transizioni)
+├─ demo/                         pagine dimostrative: index = esempio con chat, banco/ = pulsanti e test delle transizioni
+├─ examples/chat/                ESEMPIO di integrazione con una chat (risposte simulate): NON fa parte del pacchetto
+│  └─ avatarBridge.ts            ← il punto in cui la chat comanda l'avatar (modello da seguire)
 ├─ docs/README.md                indice della documentazione
 ├─ docs/CLIP_SPEC.md             specifiche per produrre nuove clip compatibili
 ├─ docs/ARCHITETTURA.md          come funzionano motore, controller e componente
@@ -55,7 +57,7 @@ Requisiti: Node.js 18 o superiore (consigliato 22).
 
 ```bash
 npm install
-npm run dev          # http://localhost:5174 — pagina dimostrativa
+npm run dev          # http://localhost:5174 = esempio con chat · /banco/ = banco di prova
 npm run build        # typecheck + libreria (dist/) + demo statica (dist-demo/)
 ```
 

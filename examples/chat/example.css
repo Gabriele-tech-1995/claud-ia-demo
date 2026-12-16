@@ -1,0 +1,21 @@
+/* Solo per la pagina d'esempio: a tutto schermo, fuori dalla cornice dei prototipi */
+html, body, #root { height: 100%; margin: 0; }
+.ex { height: 100dvh; }
+.ex .xa-canvas { height: 100%; width: 100%; aspect-ratio: auto !important; }
+.ex-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.ex-tools button, .ex-tools a {
+  font: 500 12px/1 'Inter Variable', system-ui, sans-serif; color: #2f4a32; text-decoration: none; cursor: pointer;
+  border: 1px solid rgba(47, 74, 50, 0.25); border-radius: 999px; padding: 7px 12px; background: rgba(255, 255, 255, 0.6);
+}
+.ex-tools button:hover, .ex-tools a:hover { border-color: #2f4a32; }
+.ex-tools .on { background: #2f4a32; color: #fff; }
+.ex-foot {
+  position: absolute; z-index: 6; left: 0; right: 0; bottom: 6px; text-align: center; pointer-events: none;
+  font-size: 10.5px; color: rgba(28, 38, 32, 0.55); letter-spacing: 0.02em;
+}
+.xa--desktop .ex-foot { left: auto; right: clamp(20px, 5vw, 72px); text-align: right; }
+.xa--mobile .xa-top { padding-top: 14px; }
+.xa--mobile .xa-figure { top: 60px; }
+.xa--mobile .ex-tools a, .xa--mobile .ex-tools .xa-ai { display: none; }
+.xa--mobile .ex-foot { bottom: 1px; font-size: 9px; }
+.xa--mobile .chat { bottom: 16px; }
