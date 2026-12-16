@@ -16,6 +16,6 @@ html, body, #root { height: 100%; margin: 0; }
 .xa--desktop .ex-foot { left: auto; right: clamp(20px, 5vw, 72px); text-align: right; }
 .xa--mobile .xa-top { padding-top: 14px; }
 .xa--mobile .xa-figure { top: 60px; }
-.xa--mobile .ex-tools a, .xa--mobile .ex-tools .xa-ai { display: none; }
+.xa--mobile .ex-tools a[href*='banco'], .xa--mobile .ex-tools .xa-ai { display: none; }
 .xa--mobile .ex-foot { bottom: 1px; font-size: 9px; }
 .xa--mobile .chat { bottom: 16px; }

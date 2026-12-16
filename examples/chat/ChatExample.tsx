@@ -98,6 +98,7 @@ export function ChatExample() {
           <button className={voice ? 'on' : ''} onClick={() => setVoice(!voice)} title="Voce sintetica generica del browser">
             {voice ? '🔊 Voce' : '🔇 Solo testo'}
           </button>
+          <a href="./processo/" title="Come è stato creato il personaggio">Come è stato fatto</a>
           <a href="./banco/" title="Comandi manuali di ogni animazione">Banco di prova</a>
           <div className="xa-ai">Assistente virtuale · IA</div>
         </div>

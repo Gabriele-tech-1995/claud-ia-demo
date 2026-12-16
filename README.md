@@ -36,7 +36,8 @@ claudia-avatar/
 │  ├─ assets/fallback.webp       immagine statica di fallback (posa master, trasparente)
 │  ├─ index.ts                   ingresso pubblico (SSR-safe, nessun asset)
 │  └─ bundled.ts                 ingresso con asset inclusi
-├─ demo/                         pagine dimostrative: index = esempio con chat, banco/ = pulsanti e test delle transizioni
+├─ demo/                         pagine dimostrative: index = esempio con chat, banco/ = pulsanti e test delle transizioni,
+│                                processo/ = «come è stato fatto» (making of)
 ├─ examples/chat/                ESEMPIO di integrazione con una chat (risposte simulate): NON fa parte del pacchetto
 │  └─ avatarBridge.ts            ← il punto in cui la chat comanda l'avatar (modello da seguire)
 ├─ docs/README.md                indice della documentazione
