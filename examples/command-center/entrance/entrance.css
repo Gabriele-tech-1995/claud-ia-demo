@@ -308,7 +308,9 @@
 
   /* un campo ha il fuoco: il modulo sale in alto, la scena si attenua, la tastiera ha tutto lo spazio */
   .th[data-kb='1'] .th-scrim { opacity: 1; }
-  .th[data-kb='1'] .th-col { top: calc(var(--u) * 11); }
+  .th[data-kb='1'] .th-col { top: calc(var(--vv-top, 0px) + 70px); max-height: calc(var(--vv-h, 100vh) - 82px); overflow-y: auto; scrollbar-width: none; transition: none; }
+  .th[data-kb='1'] .th-ctx { display: none; }
+  .th[data-kb='1'] .th-top { top: var(--vv-top, 0px); }
   .th[data-kb='1'] .th-langs, .th[data-kb='1'] .th-sub, .th[data-kb='1'] .th-demo, .th[data-kb='1'] .th-switch { display: none; }
   .th[data-crossing='1'] .th-col { top: calc(var(--u) * 60); text-align: center; }
 }
@@ -319,10 +321,10 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th:not([data-tight='0']) .th-demo { display: none; }
   .th[data-tight='2'] .th-sub { display: none; }
-  .th[data-kb='1'] .th-col { max-height: calc(var(--u) * 86); }
 }
 @media (max-width: 380px) {
-  .th-go, .th-guest { font-size: 11.5px; letter-spacing: 0.1em; }
+  .th-go, .th-guest { font-size: 11px; letter-spacing: 0.07em; }
+  .th-go { padding-left: 18px; }
 }
 /* schermi larghi ma bassi (portatili piccoli, telefono in orizzontale) */
 @media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px) {
@@ -359,3 +361,6 @@ html:has(.th), html:has(.th) body { overflow: hidden; overscroll-behavior: none;
 }
 /* l'intestazione è solo il marchio: non deve intercettare i clic sugli strumenti della vista interna */
 .th-top { pointer-events: none; }
+
+/* la pagina è inchiodata: il browser non la deve far scorrere quando si apre la tastiera */
+html:has(.th) body { position: fixed; inset: 0; width: 100%; height: 100%; }

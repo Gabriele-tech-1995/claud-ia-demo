@@ -155,7 +155,13 @@ button:disabled { cursor: default; }
 /* ═══════════ SMARTPHONE (e schermi verticali) ═══════════
    Claudia in alto, la conversazione sotto, la capsula per scrivere in fondo, sempre sopra la tastiera. */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .cc { height: var(--vvh, 100%); --side: 16px; --wide: auto; }
+  /* la vista occupa solo l'area davvero visibile: la barra per scrivere resta sempre sopra la tastiera */
+  .cc { top: var(--vv-top, 0px); height: var(--vv-h, 100%); --side: 16px; --wide: auto; }
+  /* tastiera aperta: la conversazione sale sotto gli strumenti e la scena si attenua, così si legge */
+  .th[data-view='inside'][data-keyboard='1'] .stage { top: 58px; transition: none; }
+  .th[data-view='inside'][data-keyboard='1'] .th-scrim { opacity: 0.8; }
+  .th[data-view='inside'][data-keyboard='1'] .th-top { top: var(--vv-top, 0px); }
+  .th[data-keyboard='1'] .cmd { bottom: 8px; }
   .cc-tools { top: 12px; right: 12px; gap: 6px; }
   .ai-long, .who-text, .pop-wrap--lang { display: none; }
   .ai-badge { height: 36px; padding: 0 11px; }

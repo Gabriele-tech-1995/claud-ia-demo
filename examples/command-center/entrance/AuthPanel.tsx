@@ -47,6 +47,7 @@ export function AuthPanel({
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(false);
   const first = useRef<HTMLInputElement>(null);
+  const pw = useRef<HTMLInputElement>(null);
 
   // al cambio tra accesso e registrazione il fuoco va al primo campo (non all'apertura: su smartphone
   // aprirebbe subito la tastiera)
@@ -96,12 +97,20 @@ export function AuthPanel({
           placeholder=" "
           autoComplete="off"
           inputMode="email"
+          enterKeyHint="next"
+          autoCapitalize="none"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !password) {
+              e.preventDefault();
+              pw.current?.focus();
+            }
+          }}
           disabled={busy}
         />
         <span>{t.email}</span>
       </label>
       <label className="th-field">
-        <input type={showPw ? 'text' : 'password'} value={password} onChange={(e) => type(setPassword)(e.target.value)} placeholder=" " autoComplete="off" disabled={busy} />
+        <input ref={pw} enterKeyHint="go" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => type(setPassword)(e.target.value)} placeholder=" " autoComplete="off" disabled={busy} />
         <span>{t.password}</span>
         <button type="button" className="th-eye" onClick={() => setShowPw(!showPw)}>
           {showPw ? t.hide : t.show}

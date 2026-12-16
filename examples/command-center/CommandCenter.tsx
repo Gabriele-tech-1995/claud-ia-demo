@@ -76,17 +76,6 @@ export function CommandCenter({
   }, [setScene, busy, specialistOn, c.leaving]);
   useEffect(() => () => setScene({ busy: 0, speaker: 'claudia', leaving: 0 }), [setScene]);
 
-  // su smartphone la tastiera copre il fondo dello schermo: la vista occupa solo l'altezza davvero visibile,
-  // così la barra per scrivere resta sempre sopra la tastiera
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const fit = () => box.current?.style.setProperty('--vvh', `${vv.height}px`);
-    fit();
-    vv.addEventListener('resize', fit);
-    return () => vv.removeEventListener('resize', fit);
-  }, []);
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
@@ -94,6 +83,8 @@ export function CommandCenter({
     setMenu(null);
     void c.ask(input);
     setInput('');
+    // su schermi tattili la tastiera si chiude dopo l'invio: si torna a vedere Claudia che risponde
+    if (window.matchMedia?.('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur?.();
   };
   const exit = () => {
     setMenu(null);
@@ -274,6 +265,8 @@ export function CommandCenter({
             }}
             placeholder="Scrivi a CLAUD-IA…"
             aria-label="Scrivi la tua richiesta a CLAUD-IA"
+            enterKeyHint="send"
+            autoComplete="off"
             disabled={c.leaving}
           />
           <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>

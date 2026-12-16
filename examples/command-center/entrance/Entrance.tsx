@@ -40,6 +40,7 @@ export function Entrance({
   avatar,
   world,
   setScene,
+  keyboardOpen,
   onEnter,
 }: {
   avatar: AvatarController;
@@ -47,6 +48,8 @@ export function Entrance({
   world: RefObject<HTMLDivElement>;
   /** stato della vista → attributi data-* sulla radice: è così che la scena reagisce */
   setScene: (attrs: Record<string, string | number>) => void;
+  /** la tastiera del telefono è aperta (lo rileva App) */
+  keyboardOpen: boolean;
   onEnter: (s: Session) => void;
 }) {
   const { lang, setLang, t } = useLocale();
@@ -130,7 +133,7 @@ export function Entrance({
     const el = col.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const fit = () => {
-      const view = window.visualViewport?.height ?? window.innerHeight;
+      const view = window.innerHeight; // l'altezza a tastiera chiusa: la tastiera non deve cambiare la scena
       const need = el.offsetHeight + 34; // respiro sopra e sotto
       root.current?.style.setProperty('--need', `${need}px`);
       const spare = view - need - view * 0.26; // sopra deve restare almeno un quarto di schermo per la scena
@@ -139,13 +142,21 @@ export function Entrance({
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     window.addEventListener('resize', fit);
-    window.visualViewport?.addEventListener('resize', fit);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', fit);
-      window.visualViewport?.removeEventListener('resize', fit);
     };
   }, []);
+
+  // quando la tastiera si chiude (tasto "fine" o gesto), il modulo torna al suo posto
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !keyboardOpen) {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      setKeyboard(false);
+    }
+    wasOpen.current = keyboardOpen;
+  }, [keyboardOpen]);
 
   // cambiando modulo (accesso ↔ registrazione) si riparte dalla versione completa e si rimisura
   useEffect(() => setTight(0), [mode]);
