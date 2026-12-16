@@ -32,7 +32,8 @@ claudia-avatar/
 │  ├─ react/
 │  │  ├─ ClaudiaAvatar.tsx         il componente
 │  │  └─ useAvatarController.ts    hook
-│  ├─ assets/clips/*.mp4         10 clip stacked-alpha (≈ 6,8 MB in totale)
+│  ├─ assets/clips/*.mp4         14 clip stacked-alpha 720×1280 (serie standard)
+│  ├─ assets/clips/hd/*.mp4      le stesse 14 clip in HD 1080×1920 (schermi ≥ 1024 px)
 │  ├─ assets/fallback.webp       immagine statica di fallback (posa master, trasparente)
 │  ├─ index.ts                   ingresso pubblico (SSR-safe, nessun asset)
 │  └─ bundled.ts                 ingresso con asset inclusi
@@ -195,10 +196,10 @@ Il controller si può ottenere anche con `ref`, cioè `<ClaudiaAvatar ref={ref} 
 |---|---|
 | `INTRO` | Clip `intro`: si affaccia. Con *reduced motion*: `idle` a velocità 4. |
 | `GREETING` | Clip `greet`; poi il parlato prosegue se `setSpeaking(true)`. |
-| `IDLE` | Primo riposo dopo intro o saluto: gesto firma `foglia` (una sola volta). Dopo parlato o ascolto: `idle`. Poi una micro-vita ogni 10–16 s. Se una clip di parlato ha meno di 1,6 s residui, la lascia finire. |
-| `LISTENING` | `listen` |
+| `IDLE` | Primo riposo dopo intro o saluto: gesto firma `foglia` (una sola volta). Dopo parlato o ascolto: `idle`. Poi una micro-vita ogni 10–16 s, scelta a caso tra `idle` e `idle2` (`life`). Se una clip di parlato ha meno di 1,6 s residui, la lascia finire. |
+| `LISTENING` | A caso tra `listen` e `nod` (cenno di conferma), senza ripetere la precedente. |
 | `THINKING` | `think` |
-| `SPEAKING` | Alterna `talk` e `talk2` finché è attivo il parlato. `setSpeaking(false)` sospende l'alternanza; lo stato non cambia. |
+| `SPEAKING` | Sceglie a caso tra `talk`, `talk2`, `talk3` e `talk4` (mai la stessa due volte di fila) finché è attivo il parlato. `setSpeaking(false)` sospende l'alternanza; lo stato non cambia. |
 | `UNCERTAIN` / `ERROR` | `uncertain` a 1,15× |
 | `GOODBYE` | `goodbye`, poi esce di scena. |
 | `OFFSTAGE` | Ferma e nasconde. |

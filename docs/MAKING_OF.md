@@ -18,7 +18,8 @@ Immagini e video sono **generati con intelligenza artificiale** (Figma Weave). I
 | 5. Animazione | Kling O1 Pro (primo/ultimo fotogramma) | posa master | 10 clip da 5 s | 550 |
 | 6. Tecnica | Python, OpenCV, ffmpeg, React, WebGL | clip | componente `ClaudiaAvatar` | 0 |
 | 7. Revisioni, seconda tornata | Nano Banana 3 + Kling | difetti emersi | nuovo volto, nuovo affaccio, 10 clip rigenerate | 580 |
-| **Totale** | | | | **≈ 1.430** |
+| 8. Terza tornata (prompt v2) | Kling O1 Pro | posa master | 10 clip con gesti scanditi nel tempo (2 varianti ciascuna), 4 clip nuove (parlato ×2, riposo 2, conferma); serie HD e scontorno senza aloni | 1.485 |
+| **Totale** | | | | **≈ 2.915** |
 
 Il totale è quello effettivamente consumato; la ripartizione per fase è indicativa.
 
@@ -96,7 +97,7 @@ Il totale è quello effettivamente consumato; la ripartizione per fase è indica
   - «flat pure blue background stays perfectly uniform»;
   - «Her face stays exactly the same throughout».
 - **Prompt negativo:** movimenti di camera, zoom, cambi di sfondo, mani deformate, dita in più, volto che cambia, sfarfallio.
-- **Le 10 clip:** ingresso, saluto, riposo, ascolto, riflessione, parlato ×2, incertezza, foglia, congedo.
+- **Le clip (14 dalla terza tornata):** ingresso, saluto, riposo ×2, ascolto, conferma, riflessione, parlato ×4, incertezza, foglia, congedo.
 - **Controllo qualità:** fotogramma per fotogramma. Esempio: nell'ingresso il fotogramma 41, con una sbavatura sulla mano, è stato sostituito dal 40.
 
 ## 6. Tecnica

@@ -136,3 +136,49 @@ A woman makes her graceful signature gesture: offering a tiny imaginary olive le
 1.5–3.5s: she opens the hand into an open palm, palm up, and offers it toward the camera at chest height, with a warm look into the camera and a small nod.
 3.5–5s: she lowers her hand and clasps both hands in front of her waist again.
 ```
+
+---
+
+## Clip aggiuntive (terza tornata, 16/12/2026)
+
+Servono a ridurre le ripetizioni: il parlato sceglie a caso tra 4 clip, la micro-vita tra 2 riposi e l'ascolto alterna ascolto e cenno di conferma. Nessuna clip ripete la precedente.
+
+### talk3 — Parlato 3
+Primo e ultimo: `master_rest_blue.png`
+
+```
+A woman explains something to the viewer, warm and engaged.
+0–0.5s: she opens her mouth to start speaking and unclasps her hands.
+0.5–4s: she talks continuously with natural lip movement, eyes on the camera; her right hand rises to chest height, palm open and slightly up, making two small rhythmic beats as she stresses words, then both hands come together briefly in front of her chest, fingertips lightly touching; a small tilt of the head and a warm smile between words.
+4–5s: she finishes the sentence, closes her mouth, and clasps her hands in front of her waist again.
+```
+
+### talk4 — Parlato 4
+Primo e ultimo: `master_rest_blue.png`
+
+```
+A woman speaks to the viewer, presenting an idea.
+0–0.5s: she opens her mouth to start speaking and unclasps her hands.
+0.5–4s: she talks continuously with natural lip movement, eyes on the camera; her left hand opens outward to her side at waist height, palm up, as if presenting something, then returns; she nods gently twice while speaking and her eyebrows lift with enthusiasm.
+4–5s: she closes her mouth with a friendly smile and clasps her hands in front of her waist again.
+```
+
+### idle2 — Riposo 2 (sguardo)
+Primo e ultimo: `master_rest_blue.png`
+
+```
+A woman stands calmly at rest, relaxed and present. Hands stay clasped in front of her waist the whole time.
+0–2s: she takes a slow relaxed breath, shoulders rising slightly and settling.
+2–3.5s: her eyes glance briefly to her left, as if noticing something, then return to the camera; one natural blink.
+3.5–5s: her closed-mouth smile warms slightly, head back to center, perfectly still. No hand gestures.
+```
+
+### nod — Conferma
+Primo e ultimo: `master_rest_blue.png`
+
+```
+A woman acknowledges what she just heard with a clear, warm confirmation. Hands stay clasped in front of her waist.
+0–1s: her eyebrows lift slightly and her smile widens.
+1–3.5s: she nods clearly twice, a confident 'yes, understood' nod, eyes on the camera, closed-mouth smile.
+3.5–5s: her head returns to center and she settles, gentle closed-mouth smile.
+```

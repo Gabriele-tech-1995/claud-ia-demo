@@ -6,7 +6,7 @@
 import type { AvatarConfig, Choreography, ClipConfig } from './types';
 
 /** clip incluse, nell'ordine in cui conviene scaricarle */
-export const CLAUDIA_CLIP_NAMES = ['intro', 'idle', 'greet', 'listen', 'think', 'talk', 'talk2', 'uncertain', 'foglia', 'goodbye'] as const;
+export const CLAUDIA_CLIP_NAMES = ['intro', 'idle', 'greet', 'listen', 'think', 'talk', 'talk2', 'talk3', 'talk4', 'nod', 'idle2', 'uncertain', 'foglia', 'goodbye'] as const;
 export type ClaudiaClipName = (typeof CLAUDIA_CLIP_NAMES)[number];
 
 const META: Record<ClaudiaClipName, Omit<ClipConfig, 'name' | 'src'>> = {
@@ -17,6 +17,10 @@ const META: Record<ClaudiaClipName, Omit<ClipConfig, 'name' | 'src'>> = {
   think: { preload: 'eager', label: 'Riflessione' },
   talk: { preload: 'eager', label: 'Parlato 1' },
   talk2: { preload: 'lazy', label: 'Parlato 2' },
+  talk3: { preload: 'lazy', label: 'Parlato 3' },
+  talk4: { preload: 'lazy', label: 'Parlato 4' },
+  nod: { preload: 'lazy', label: 'Conferma (annuisce)' },
+  idle2: { preload: 'lazy', label: 'Riposo 2 (sguardo)' },
   uncertain: { preload: 'lazy', rate: 1.15, label: 'Incertezza' },
   foglia: { preload: 'lazy', label: 'Gesto firma (foglia)' },
   goodbye: { preload: 'lazy', label: 'Congedo' },
@@ -37,9 +41,10 @@ export const CLAUDIA_CHOREOGRAPHY: Choreography = {
   intro: 'intro',
   greet: 'greet',
   idle: 'idle',
-  listen: 'listen',
+  life: ['idle', 'idle2'],
+  listen: ['listen', 'nod'],
   think: 'think',
-  talk: ['talk', 'talk2'],
+  talk: ['talk', 'talk2', 'talk3', 'talk4'],
   uncertain: 'uncertain',
   error: 'uncertain',
   goodbye: 'goodbye',

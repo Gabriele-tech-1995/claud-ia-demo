@@ -28,10 +28,14 @@ export interface ClipConfig {
 export interface Choreography {
   intro: string;
   greet: string;
+  /** clip di riposo usata nei passaggi di stato (rientro dopo parlato/ascolto) */
   idle: string;
-  listen: string;
+  /** clip della "micro-vita" in riposo, scelte a caso senza ripetere la precedente (default: [idle]) */
+  life?: string[];
+  /** ascolto: una clip o più clip alternate a caso (es. ascolto e cenno di conferma) */
+  listen: string | string[];
   think: string;
-  /** clip di parlato alternate a rotazione finché il parlato è attivo */
+  /** clip di parlato, scelte a caso senza ripetere la precedente finché il parlato è attivo */
   talk: string[];
   uncertain: string;
   error: string;

@@ -35,3 +35,8 @@ Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
 - **Serie HD 1080×1920** (`src/assets/clips/hd/`) accanto alla standard 720×1280: `claudiaBundledConfig` usa l'HD sugli schermi ≥ 1024 px. Nuovi export: `CLAUDIA_CLIP_URLS_HD`, `CLAUDIA_HD_MEDIA_QUERY`, `createClaudiaBundledConfig`, `prefersHdClips`.
 - **Scontorno migliorato** (`tools/a_key.py`): denoise temporale, niente alone verde/blu sui capelli, crf 16 invece di 20.
 - `tools/check_clip.py --hd` per verificare la serie HD.
+
+## 2.1.0 — 2026-12-16
+- **4 clip nuove** (Kling, 2 varianti ciascuna, tenuta la migliore): `talk3`, `talk4` (parlato), `idle2` (riposo con sguardo), `nod` (cenno di conferma). Tutte in serie standard e HD.
+- **Regia meno ripetitiva:** il parlato sceglie a caso tra 4 clip, la micro-vita tra `idle` e `idle2`, l'ascolto tra `listen` e `nod`; mai la stessa clip due volte di fila.
+- `Choreography`: nuovo campo `life?: string[]`; `listen` accetta anche un elenco di clip.

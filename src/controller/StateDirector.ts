@@ -26,7 +26,7 @@ export class StateDirector {
   private state: AvatarState = 'OFFSTAGE';
   private token = 0;
   private lifeTimer: ReturnType<typeof setTimeout> | null = null;
-  private talkIndex = -1;
+  private lastPick: Record<string, string> = {};
   private signatureDone = false;
   private speaking = false;
 
@@ -70,6 +70,16 @@ export class StateDirector {
     this.host.setVisible(false);
   }
 
+  /** sceglie una clip dall'insieme, a caso, evitando di ripetere l'ultima scelta per quella chiave */
+  private pick(key: string, pool: string | readonly string[]): string {
+    const all = typeof pool === 'string' ? [pool] : pool;
+    if (all.length <= 1) return all[0] ?? '';
+    const options = all.filter((n) => n !== this.lastPick[key]);
+    const name = options[Math.floor(Math.random() * options.length)];
+    this.lastPick[key] = name;
+    return name;
+  }
+
   private play(name: string, opts: PlayOptions = {}) {
     return this.host.playClip(name, opts, this.state);
   }
@@ -86,7 +96,7 @@ export class StateDirector {
     const wait = this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs);
     this.lifeTimer = setTimeout(async () => {
       if (tok !== this.token || this.state !== 'IDLE') return;
-      await this.play(this.ch.idle);
+      await this.play(this.pick('life', this.ch.life?.length ? this.ch.life : this.ch.idle));
       if (tok === this.token) this.scheduleLife(tok);
     }, wait);
   }
@@ -99,8 +109,7 @@ export class StateDirector {
         await sleep(100);
         continue;
       }
-      this.talkIndex = (this.talkIndex + 1) % this.ch.talk.length;
-      const out = await this.play(this.ch.talk[this.talkIndex], { crossfade: this.ch.crossfade.talk });
+      const out = await this.play(this.pick('talk', this.ch.talk), { crossfade: this.ch.crossfade.talk });
       if (out === 'error') await sleep(250); // evita un ciclo stretto se una clip è guasta
     }
   }
@@ -157,7 +166,7 @@ export class StateDirector {
         })();
 
       case 'LISTENING':
-        return this.play(ch.listen, { crossfade: ch.crossfade.listen }).then(noop);
+        return this.play(this.pick('listen', ch.listen), { crossfade: ch.crossfade.listen }).then(noop);
 
       case 'THINKING':
         return this.play(ch.think, { crossfade: ch.crossfade.think }).then(noop);
