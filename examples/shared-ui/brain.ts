@@ -117,6 +117,13 @@ const B = (type: BlockType, size: BlockSize, props?: Record<string, unknown>): B
 const say = (text: string, ...blocks: Block[]): Segment => ({ by: 'claudia', text, blocks });
 const by = (who: SpeakerId, text: string, ...blocks: Block[]): Segment => ({ by: who, text, blocks });
 
+/** Claudia presenta lo specialista, lui risponde, lei riprende la parola */
+const handoff = (who: Exclude<SpeakerId, 'claudia'>, intro: string, text: string, blocks: Block[] = []): Segment[] => [
+  say(intro),
+  by(who, text, ...blocks),
+  say(`Grazie ${SPECIALISTS[who].name}. Se ti serve altro, sono qui.`),
+];
+
 const ivOnly = (topic: string): Reply => ({
   intent: 'unknown',
   topic: ['Area riservata'],
@@ -180,7 +187,7 @@ export function respond(q: string, ctx: Context): Reply {
           say(`Per questo ti affido a ${luca.name}, che segue ordini e spedizioni. ${luca.name}, tocca a te.`),
           by(
             'ordini',
-            `Ciao${you}, ho davanti l’ordine ${ORDER.id}. Resi e rimborsi seguono le condizioni di vendita ufficiali, che non riassumo a memoria: eccole, insieme alla persona che può aprire la pratica per te.`,
+            `Ciao${you}, ho davanti l’ordine ${ORDER.id}. Resi e rimborsi seguono le condizioni di vendita ufficiali, che non riassumo a memoria: ti metto in contatto con la persona che può aprire la pratica per te.`,
             B('order-summary', 's', { iv }),
             B('official-doc', 'm', { doc: 'conditions' }),
             B('contact', 'm', { big: true, team: contactTeam }),
@@ -193,25 +200,25 @@ export function respond(q: string, ctx: Context): Reply {
     case 'product':
       return {
         intent,
-        topic: ['Prodotti', 'OLife', 'Ingredienti'],
-        segments: [
-          say(
-            'OLife è l’infuso di foglie d’olivo di Evergreen Life. Ecco gli ingredienti come riportati in etichetta, con la fonte da cui li ho presi.',
-            B('product', 'xl', { tab: 'ingredienti' }),
-          ),
-        ],
+        topic: ['Prodotti', 'OLife'],
+        segments: handoff(
+          'prodotti',
+          `Per i prodotti ti passo ${SPECIALISTS.prodotti.name}, la nostra specialista. Prego, ${SPECIALISTS.prodotti.name}.`,
+          `Piacere${you}. OLife è l’infuso di foglie d’olivo di Evergreen Life, in flacone da un litro. In etichetta trovi: estratto acquoso di foglie d’olivo, estratto acquoso di fiori di calendula, fruttosio, glicerolo, sorbato di potassio, acido citrico e aromi naturali. La fonte è una scheda pubblica, da validare con quella ufficiale.`,
+          [B('product', 'xl', { tab: 'ingredienti' })],
+        ),
       };
 
     case 'usage':
       return {
         intent,
         topic: ['Prodotti', 'OLife', 'Modalità d’uso'],
-        segments: [
-          say(
-            'Per la modalità d’uso riporto solo il testo ufficiale dell’etichetta. In questa demo la scheda non è ancora collegata, quindi non improvviso.',
-            B('product', 'xl', { tab: 'uso' }),
-          ),
-        ],
+        segments: handoff(
+          'prodotti',
+          `Sull’uso dei prodotti risponde ${SPECIALISTS.prodotti.name}, la nostra specialista.`,
+          `La modalità d’uso la riporto solo dal testo ufficiale dell’etichetta, che in questa demo non è ancora collegato: quindi non la improvviso. Per esigenze personali il riferimento resta il medico o il farmacista.`,
+          [B('product', 'xl', { tab: 'uso' })],
+        ),
       };
 
     case 'sources':
@@ -220,7 +227,7 @@ export function respond(q: string, ctx: Context): Reply {
         topic: ['Fonti'],
         segments: [
           say(
-            'Rispondo solo partendo da contenuti approvati e ti dico sempre da dove arriva un’informazione. Ecco le fonti collegate a OLife.',
+            'Rispondo solo partendo da contenuti approvati e ti dico sempre da dove arriva un’informazione. Per OLife sono l’etichetta, la scheda tecnica ufficiale e una scheda pubblica, che va validata.',
             B('sources', 'l'),
             B('about', 's', { compact: true }),
           ),
@@ -231,12 +238,12 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Prodotti', 'Linee'],
-        segments: [
-          say(
-            'Evergreen Life ha due linee principali: OLife, a base di foglie d’olivo, e la cosmetica Mediterranean Secret.',
-            B('catalog', 'xl'),
-          ),
-        ],
+        segments: handoff(
+          'prodotti',
+          `Le linee di prodotto te le racconta ${SPECIALISTS.prodotti.name}, la nostra specialista.`,
+          `Evergreen Life ha due linee principali: OLife, a base di foglie d’olivo, con l’infuso in flacone da un litro, e Mediterranean Secret, la linea cosmetica. Le schede complete arriveranno dal catalogo ufficiale.`,
+          [B('catalog', 'xl')],
+        ),
       };
 
     case 'advice': {
@@ -275,14 +282,12 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Area IV', 'Il mio team'],
-        segments: [
-          say(
-            `Il tuo team cresce da quattro mesi di fila${you}. Ecco l’andamento, i clienti attivi e chi conviene seguire questa settimana.`,
-            B('team-kpi', 'xl'),
-            B('team-chart', 'l'),
-            B('team-members', 'm'),
-          ),
-        ],
+        segments: handoff(
+          'crescita',
+          `Sul tuo team ti aggiorna ${SPECIALISTS.crescita.name}, la nostra specialista crescita e marketing.`,
+          `Ciao ${name || 'Marco'}. Il tuo team cresce da quattro mesi di fila: 18 clienti attivi, 27 ordini questo mese e 6 persone nel gruppo, una nuova. Questa settimana conviene sentire Elisa, che non ha ancora ordinato. Sono dati dimostrativi.`,
+          [B('team-kpi', 'xl'), B('team-chart', 'l'), B('team-members', 'm')],
+        ),
       };
 
     case 'career':
@@ -290,13 +295,12 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Area IV', 'Percorso'],
-        segments: [
-          say(
-            `Sei al ${CAREER.levels[CAREER.current]} del percorso, al ${Math.round(CAREER.progress * 100)}% verso il ${CAREER.levels[CAREER.current + 1]}. Ti mancano tre traguardi: eccoli.`,
-            B('career-path', 'xl'),
-            B('career-goals', 'l'),
-          ),
-        ],
+        segments: handoff(
+          'crescita',
+          `Del tuo percorso ti parla ${SPECIALISTS.crescita.name}, la nostra specialista crescita e marketing.`,
+          `Sei al ${CAREER.levels[CAREER.current]}, al ${Math.round(CAREER.progress * 100)}% verso il ${CAREER.levels[CAREER.current + 1]}. Ti mancano tre traguardi: volume personale 108 su 150, clienti attivi 18 su 20 e un modulo di formazione. Sono livelli dimostrativi: quelli reali arriveranno dal piano ufficiale.`,
+          [B('career-path', 'xl'), B('career-goals', 'l')],
+        ),
       };
 
     case 'marketing': {
@@ -309,7 +313,7 @@ export function respond(q: string, ctx: Context): Reply {
           say(`Sul piano marketing la persona giusta è ${sofia.name}, la nostra specialista crescita. Ti lascio con lei.`),
           by(
             'crescita',
-            `Ciao ${name || 'Marco'}. Il piano lo leggiamo sempre dal documento ufficiale approvato, che non riassumo a memoria. Intanto ti mostro dove sei oggi e cosa ti manca per il prossimo traguardo.`,
+            `Ciao ${name || 'Marco'}. Il piano lo leggiamo sempre dal documento ufficiale approvato, che non riassumo a memoria. Intanto ti dico dove sei oggi: ${CAREER.levels[CAREER.current]}, al ${Math.round(CAREER.progress * 100)}% verso il prossimo traguardo.`,
             B('official-doc', 'm', { doc: 'plan' }),
             B('career-path', 'l', { compact: true }),
           ),
@@ -325,7 +329,7 @@ export function respond(q: string, ctx: Context): Reply {
         topic: ['Area IV', 'Dati economici'],
         segments: [
           say(
-            'I dati economici restano nel backoffice ufficiale: qui non li mostro e non li stimo, per evitare cifre sbagliate. Posso mostrarti l’andamento dei volumi, se ti è utile.',
+            'I dati economici restano nel backoffice ufficiale: qui non li mostro e non li stimo, per evitare cifre sbagliate. Se vuoi, chiedimi dell’andamento del tuo team.',
             B('backoffice', 'l'),
             B('contact', 's', { team: 'iv' }),
           ),
@@ -351,7 +355,7 @@ export function respond(q: string, ctx: Context): Reply {
         topic: ['Lingua'],
         segments: [
           say(
-            'Per ora parlo italiano. Inglese, tedesco, rumeno e bulgaro arriveranno nelle prossime versioni, e varranno per me e per tutti gli specialisti.',
+            'Qui dentro per ora parlo italiano. Le altre nove lingue arriveranno nelle prossime versioni, e varranno per me e per tutti gli specialisti.',
             B('languages', 'm'),
           ),
         ],
@@ -382,7 +386,7 @@ export function respond(q: string, ctx: Context): Reply {
         topic: ['Fuori ambito'],
         segments: [
           say(
-            `Su questo non ho un’informazione verificata, quindi preferisco non improvvisare. Ti lascio il contatto giusto: ${iv ? 'il supporto Incaricati' : 'il servizio clienti'}.`,
+            `Su questo non ho un’informazione verificata, quindi preferisco non improvvisare. La persona giusta a cui chiedere è ${iv ? 'il supporto Incaricati' : 'il servizio clienti'}.`,
             B('contact', 'm', { team: contactTeam }),
           ),
         ],

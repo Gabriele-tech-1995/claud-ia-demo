@@ -15,6 +15,12 @@ import { SpecialistPresence, speakerName } from '../shared-ui/Specialist';
 import { useConversation, type Turn } from '../shared-ui/useConversation';
 import { ClaudiaMark } from './entrance/Mark';
 
+/**
+ * In questa versione di presentazione le risposte sono solo a voce e testo: niente moduli o cruscotti.
+ * I moduli (ordine, scheda prodotto, team, grafici…) restano pronti: basta portare questo valore a true.
+ */
+const SHOW_MODULES = false;
+
 const SPAN = { xl: 6, l: 4, m: 3, s: 2 } as const;
 
 /** impagina la composizione in righe da 6 colonne, allargando l'ultimo modulo di ogni riga */
@@ -211,13 +217,15 @@ export function CommandCenter({
                 <span className="turn-who">Tu</span> {shown.q}
               </p>
               <Voices turn={shown} live={live} />
-              <div className="grid">
-                {pack(shown.blocks).map(({ b, span }, k) => (
-                  <div key={b.key} style={{ gridColumn: `span ${span}` }}>
-                    <RenderBlock block={b} i={k} />
-                  </div>
-                ))}
-              </div>
+              {SHOW_MODULES && (
+                <div className="grid">
+                  {pack(shown.blocks).map(({ b, span }, k) => (
+                    <div key={b.key} style={{ gridColumn: `span ${span}` }}>
+                      <RenderBlock block={b} i={k} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           </BlockEnvProvider>
         )}

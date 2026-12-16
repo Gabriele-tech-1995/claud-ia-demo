@@ -180,7 +180,7 @@ button:disabled { cursor: default; }
   .cmd-send { width: 44px; height: 44px; }
   .cc-foot { display: none; }
   .cc-sp { left: auto; right: 12px; top: calc(var(--hy) - 22 * var(--k)); width: auto; }
-  .cc-sp .sp-id small { display: none; }
+  .cc-sp .sp-id small, .cc-sp .sp-id span { display: none; }
   .drawer { top: 60px; right: 12px; left: 12px; width: auto; bottom: 80px; }
   .th[data-view='inside'] .th-brand-ia { display: none; }
 }
