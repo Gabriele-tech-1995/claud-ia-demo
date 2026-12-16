@@ -38,7 +38,7 @@ const GUEST = new URLSearchParams(window.location.search).has('ospite');
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 1900, wave: 350, arrive: 1700, invite: 1400, choice: 900 };
+const T = { opening: 650, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; host: HTMLElement; onEnter: (s: Session) => void }) {
   const { lang, setLang, t } = useLocale();
@@ -66,7 +66,6 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   // ── la sequenza dell'ambiente (solo alla prima visita) ──
   useEffect(() => {
     if (stage === 'ready') return markIntroSeen();
-    if (stage === 'meeting' && !ready) return; // aspetta il personaggio: intanto la soglia resta accesa
     const next: Record<Exclude<Stage, 'ready'>, [Stage, number]> = {
       opening: ['meeting', T.opening],
       meeting: ['invite', T.invite],
@@ -75,7 +74,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
     const [to, ms] = next[stage];
     const id = setTimeout(() => setStage(to), ms);
     return () => clearTimeout(id);
-  }, [stage, ready]);
+  }, [stage]); // testo e modulo non aspettano il personaggio: Claudia sale appena le sue clip sono pronte
 
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
   const onStage = ready && stage !== 'opening';
