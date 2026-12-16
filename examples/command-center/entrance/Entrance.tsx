@@ -1,7 +1,7 @@
 /**
  * L'ingresso del Command Center — «Orizzonte».
  * Regia della sequenza: sorge il pianeta Evergreen e cresce la foglia di luce → Claudia compare e saluta →
- * invita → l'utente sceglie (account oppure ospite) → si entra. Ogni parte ha il suo modulo: scenografia
+ * invita → il modulo di accesso è subito in scena, con «accedi come ospite» sotto → si entra. Ogni parte ha il suo modulo: scenografia
  * (Environment), personaggio (AvatarStage), scelta e accesso (AuthPanel), lingue (locales, LanguageHorizon,
  * LanguagePicker), sessione dimostrativa (session), passaggio (crossing).
  */
@@ -40,7 +40,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const { lang, setLang, t } = useLocale();
   const [first] = useState(() => !introSeen() && !prefersReduced());
   const [stage, setStage] = useState<Stage>(first ? 'opening' : 'ready');
-  const [mode, setMode] = useState<AuthMode>('choice');
+  const [mode, setMode] = useState<AuthMode>('signin');
   const [crossing, setCrossing] = useState(false);
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   const [inside, setInside] = useState(false); // Claudia ha finito di entrare dalla soglia
@@ -176,7 +176,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
         </section>
         <section className="th-act">
           <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={() => void enter(guestSession())} onSubmit={submit} onTyping={onTyping} />
-          <p className="th-demo">{mode === 'choice' ? t.demoTag : t.demo}</p>
+          <p className="th-demo">{t.demo}</p>
         </section>
       </main>
 

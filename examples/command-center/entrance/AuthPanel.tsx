@@ -7,12 +7,18 @@ import { ClaudiaMark } from './Mark';
 import type { Strings } from './locales';
 import { suggestedContext, type DemoContext } from './session';
 
-export type AuthMode = 'choice' | 'signin' | 'signup';
+export type AuthMode = 'signin' | 'signup';
 export interface Credentials {
   email: string;
   context: DemoContext;
   name?: string;
 }
+
+const Arrow = () => (
+  <svg className="th-arrow" width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M1 6h23M19.5 1.5 24 6l-4.5 4.5" />
+  </svg>
+);
 
 export function AuthPanel({
   t,
@@ -41,10 +47,16 @@ export function AuthPanel({
   const [error, setError] = useState(false);
   const first = useRef<HTMLInputElement>(null);
 
+  // al cambio tra accesso e registrazione il fuoco va al primo campo (non all'apertura: su smartphone
+  // aprirebbe subito la tastiera)
+  const opened = useRef(false);
   useEffect(() => {
-    if (mode === 'choice') return;
     setError(false);
-    const id = setTimeout(() => first.current?.focus({ preventScroll: true }), 520);
+    if (!opened.current) {
+      opened.current = true;
+      return;
+    }
+    const id = setTimeout(() => first.current?.focus({ preventScroll: true }), 300);
     return () => clearTimeout(id);
   }, [mode]);
 
@@ -61,23 +73,10 @@ export function AuthPanel({
     onSubmit({ email, context, name: mode === 'signup' ? name : undefined });
   };
 
-  if (mode === 'choice')
-    return (
-      <div className="th-choice" key="choice">
-        <button className="th-opt th-opt--main" onClick={() => onMode('signin')} disabled={busy}>
-          {t.signIn}
-        </button>
-        <button className="th-opt" onClick={onGuest} disabled={busy}>
-          {busy ? <ClaudiaMark size={20} working /> : null}
-          {t.guest}
-        </button>
-      </div>
-    );
-
   const signup = mode === 'signup';
   return (
     <form className="th-form" key="form" onSubmit={submit} noValidate aria-label={signup ? t.createTitle : t.signIn}>
-      <p className="th-form-title">{signup ? t.createTitle : t.signIn}</p>
+      {signup && <p className="th-form-title">{t.createTitle}</p>}
       {signup && (
         <label className="th-field" key="name">
           <input ref={first} value={name} onChange={(e) => type(setName)(e.target.value)} placeholder=" " autoComplete="off" disabled={busy} />
@@ -133,15 +132,17 @@ export function AuthPanel({
         {error ? t.missing : ''}
       </p>
 
-      <div className="th-form-foot">
-        <button type="submit" className="th-go" disabled={busy}>
-          {busy ? <ClaudiaMark size={22} working /> : null}
-          {t.enter}
-        </button>
-        <button type="button" className="th-link" onClick={() => onMode('choice')} disabled={busy}>
-          {t.back}
-        </button>
-      </div>
+      <button type="submit" className="th-go" disabled={busy}>
+        <span className="th-go-label">
+          {busy ? <ClaudiaMark size={20} working /> : <i className="th-go-node" aria-hidden />}
+          {signup ? t.createTitle : t.signIn}
+        </span>
+        <Arrow />
+      </button>
+      <button type="button" className="th-guest" onClick={onGuest} disabled={busy}>
+        <span>{t.guest}</span>
+        <Arrow />
+      </button>
       <button type="button" className="th-link th-switch" onClick={() => onMode(signup ? 'signin' : 'signup')} disabled={busy}>
         {signup ? t.haveAccount : t.create}
       </button>

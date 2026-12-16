@@ -25,7 +25,7 @@ const it = {
   sub: 'L’assistente virtuale di Evergreen Life. Qui la natura incontra l’intelligenza.',
   signIn: 'Accedi al tuo account',
   signInHint: 'I tuoi ordini e il tuo spazio',
-  guest: 'Continua come ospite',
+  guest: 'Accedi come ospite',
   guestHint: 'Prodotti e informazioni, senza dati personali',
   email: 'Email',
   password: 'Password',
