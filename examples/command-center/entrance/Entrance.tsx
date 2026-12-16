@@ -40,7 +40,6 @@ export function Entrance({
   avatar,
   world,
   setScene,
-  keyboardOpen,
   onEnter,
 }: {
   avatar: AvatarController;
@@ -48,8 +47,6 @@ export function Entrance({
   world: RefObject<HTMLDivElement>;
   /** stato della vista → attributi data-* sulla radice: è così che la scena reagisce */
   setScene: (attrs: Record<string, string | number>) => void;
-  /** la tastiera del telefono è aperta (lo rileva App) */
-  keyboardOpen: boolean;
   onEnter: (s: Session) => void;
 }) {
   const { lang, setLang, t } = useLocale();
@@ -59,7 +56,6 @@ export function Entrance({
   const [crossing, setCrossing] = useState(false);
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
-  const [keyboard, setKeyboard] = useState(false); // su smartphone: un campo ha il fuoco, il modulo sale
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = world;
   const col = useRef<HTMLElement>(null);
@@ -108,22 +104,6 @@ export function Entrance({
     };
   }, [onStage, avatar, first]);
 
-  // il modulo resta in alto finché non si tocca fuori (o Esc): così i pulsanti non si spostano sotto il dito
-  useEffect(() => {
-    if (!keyboard) return;
-    const out = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : col.current?.contains(e.target as Node)) return;
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      setKeyboard(false);
-    };
-    document.addEventListener('pointerdown', out);
-    document.addEventListener('keydown', out);
-    return () => {
-      document.removeEventListener('pointerdown', out);
-      document.removeEventListener('keydown', out);
-    };
-  }, [keyboard]);
-
   // ── smartphone: niente scorrimento, mai ──
   // Si misura l'altezza reale di lingue + modulo e la si passa al CSS (--need): l'orizzonte scende solo quanto
   // lo spazio visibile permette. Se non basta ancora, si rinuncia prima alla nota demo, poi alla frase di
@@ -147,16 +127,6 @@ export function Entrance({
       window.removeEventListener('resize', fit);
     };
   }, []);
-
-  // quando la tastiera si chiude (tasto "fine" o gesto), il modulo torna al suo posto
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !keyboardOpen) {
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      setKeyboard(false);
-    }
-    wasOpen.current = keyboardOpen;
-  }, [keyboardOpen]);
 
   // cambiando modulo (accesso ↔ registrazione) si riparte dalla versione completa e si rimisura
   useEffect(() => setTight(0), [mode]);
@@ -221,15 +191,14 @@ export function Entrance({
 
   // lo stato di questa vista diventa attributi sulla radice del mondo
   useEffect(() => {
-    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: keyboard && !crossing ? 1 : 0, guest: GUEST ? 1 : 0, tight });
-  }, [setScene, stage, mode, first, inside, crossing, typing, keyboard, tight]);
+    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, guest: GUEST ? 1 : 0, tight });
+  }, [setScene, stage, mode, first, inside, crossing, typing, tight]);
 
   return (
     <>
       <main
         className="th-col"
         ref={col}
-        onFocus={(e) => e.target instanceof HTMLInputElement && e.target.type !== 'radio' && setKeyboard(true)}
       >
         <section className="th-say" aria-live="polite">
           {crossing ? (

@@ -155,13 +155,7 @@ button:disabled { cursor: default; }
 /* ═══════════ SMARTPHONE (e schermi verticali) ═══════════
    Claudia in alto, la conversazione sotto, la capsula per scrivere in fondo, sempre sopra la tastiera. */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  /* la vista occupa solo l'area davvero visibile: la barra per scrivere resta sempre sopra la tastiera */
-  .cc { top: var(--vv-top, 0px); height: var(--vv-h, 100%); --side: 16px; --wide: auto; }
-  /* tastiera aperta: la conversazione sale sotto gli strumenti e la scena si attenua, così si legge */
-  .th[data-view='inside'][data-keyboard='1'] .stage { top: 58px; transition: none; }
-  .th[data-view='inside'][data-keyboard='1'] .th-scrim { opacity: 0.8; }
-  .th[data-view='inside'][data-keyboard='1'] .th-top { top: var(--vv-top, 0px); }
-  .th[data-keyboard='1'] .cmd { bottom: 8px; }
+  .cc { --side: 16px; --wide: auto; }
   .cc-tools { top: 12px; right: 12px; gap: 6px; }
   .ai-long, .who-text, .pop-wrap--lang { display: none; }
   .ai-badge { height: 36px; padding: 0 11px; }
@@ -171,7 +165,9 @@ button:disabled { cursor: default; }
   .who { width: 36px; height: 36px; }
   .pop--account { width: calc(100vw - 24px); right: 0; }
   .crumbs { display: none; }
-  .stage { left: var(--side); right: var(--side); width: auto; top: calc(var(--hy) + 10px); bottom: 82px; padding-bottom: 18px; transition: top 1s var(--move); }
+  /* la barra per scrivere sta subito sotto Claudia, non in fondo: la tastiera non la copre mai,
+     quindi quando si apre non si muove nulla */
+  .stage { left: var(--side); right: var(--side); width: auto; top: calc(var(--hy) + 84px); bottom: 10px; padding-bottom: 18px; transition: top 1s var(--move); }
   .welcome { padding-top: 6px; }
   .welcome h1 { font-size: clamp(24px, 3.7vh, 38px); }
   .turn-text { font-size: clamp(18px, 2.5vh, 24px); }
@@ -181,11 +177,12 @@ button:disabled { cursor: default; }
   .cc .blk--product { grid-template-columns: 1fr; }
   .cc .prd-visual { border-right: 0; border-bottom: 1px solid var(--b-line); padding: 12px; }
   .cc .prd-body { padding: 16px; }
-  .cmd { left: 12px; right: 12px; width: auto; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .cmd { left: 12px; right: 12px; width: auto; bottom: auto; top: calc(var(--hy) + 12px); transition: top 1s var(--move); }
   .cmd-bar { height: 56px; padding: 0 6px 0 18px; }
   .cmd-send { width: 44px; height: 44px; }
   .cc-foot { display: none; }
-  .cc-sp { left: auto; right: 12px; top: calc(var(--hy) - 22 * var(--k)); width: auto; }
+  .cc-sp { left: auto; right: 10px; top: 58px; width: auto; }
+  .cc-sp .sp-orb { transform: scale(0.8); transform-origin: 100% 0; margin-bottom: -14px; }
   .cc-sp .sp-id small, .cc-sp .sp-id span { display: none; }
   .drawer { top: 60px; right: 12px; left: 12px; width: auto; bottom: 80px; }
   .th[data-view='inside'] .th-brand-ia { display: none; }

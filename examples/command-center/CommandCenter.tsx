@@ -5,7 +5,7 @@
  * in linguaggio naturale compone una disposizione diversa di moduli controllati (Generative UI).
  * Riconoscimento delle richieste SIMULATO: vedi shared-ui/brain.ts.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { AvatarController } from '../../src/index';
 import { Icon } from '../shared-ui/brand';
 import { BlockEnvProvider, RenderBlock } from '../shared-ui/blocks';
@@ -67,7 +67,6 @@ export function CommandCenter({
   const live = !viewing;
   const busy = c.phase !== 'idle' && c.phase !== 'done';
   const specialistOn = live && c.speaker !== 'claudia';
-  const box = useRef<HTMLDivElement>(null);
 
   // la scena reagisce alla conversazione: gli impulsi della foglia accelerano quando Claudia pensa,
   // e lei fa un passo indietro quando parla uno specialista
@@ -96,7 +95,7 @@ export function CommandCenter({
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
-    <div ref={box} className={`cc${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}`} data-phase={live ? c.phase : 'done'} data-turn={shown ? '1' : '0'}>
+    <div className={`cc${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}`} data-phase={live ? c.phase : 'done'} data-turn={shown ? '1' : '0'}>
       <div className="cc-tools" role="toolbar" aria-label="Controlli">
           <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
             <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
