@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { AvatarController } from '../../src/index';
 import { Icon } from '../shared-ui/brand';
 import { BlockEnvProvider, RenderBlock } from '../shared-ui/blocks';
-import type { Block } from '../shared-ui/brain';
+import { greeting, type Block } from '../shared-ui/brain';
 import { LANGUAGES, PROFILE_LABEL, type Session } from '../shared-ui/data';
 import { SpecialistPresence, speakerName } from '../shared-ui/Specialist';
 import { useConversation, type Turn } from '../shared-ui/useConversation';
@@ -91,7 +91,7 @@ export function CommandCenter({
   };
   const env = useMemo(() => ({ profile: session.profile, name: session.name, onSignIn: exit, scope: 'orbit' as const }), [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const topic = shown?.reply.topic ?? [];
+  const hello = greeting(session.name);
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
@@ -177,24 +177,33 @@ export function CommandCenter({
         </div>
       )}
 
-      <nav className="crumbs" aria-label="Contesto della conversazione">
-        {topic.map((t, k) => (
-          <span key={`${shown?.id}-${k}`} className="crumb" style={{ ['--d' as string]: k }}>
-            {t}
-          </span>
-        ))}
-      </nav>
-
-      <main className="stage" aria-live="polite">
-        {!shown && (
-          <div className="welcome">
-            <h1 aria-label={c.welcome}>
-              {c.welcome || ' '}
-              {!c.welcomeDone && <span className="caret" />}
-            </h1>
+      {/* colonna: saluto con il nome, subito sotto la casella per scrivere, poi le risposte */}
+      <div className="cc-main">
+        <h1 className="cc-hello" aria-label={hello}>
+          {c.welcome || hello}
+          {!c.welcomeDone && <span className="caret" />}
+        </h1>
+        <form className={`cmd${busy ? ' cmd--busy' : ''}`} onSubmit={submit}>
+          <div className="cmd-bar">
+            <ClaudiaMark size={22} className="cmd-leaf" working={busy} />
+            <input
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                c.typing(e.target.value);
+              }}
+              placeholder="Scrivi a CLAUD-IA…"
+              aria-label="Scrivi la tua richiesta a CLAUD-IA"
+              enterKeyHint="send"
+              autoComplete="off"
+              disabled={c.leaving}
+            />
+            <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>
+              <Icon name="arrow" size={19} />
+            </button>
           </div>
-        )}
-
+        </form>
+        <main className="stage" aria-live="polite">
         {shown && (
           <BlockEnvProvider value={env}>
             <article className="turn" key={shown.id}>
@@ -220,6 +229,7 @@ export function CommandCenter({
           </BlockEnvProvider>
         )}
       </main>
+      </div>
 
       {menu === 'history' && (
         <aside className="drawer" aria-label="Cronologia della conversazione">
@@ -253,26 +263,6 @@ export function CommandCenter({
         </aside>
       )}
 
-      <form className={`cmd${busy ? ' cmd--busy' : ''}`} onSubmit={submit}>
-        <div className="cmd-bar">
-          <ClaudiaMark size={22} className="cmd-leaf" working={busy} />
-          <input
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              c.typing(e.target.value);
-            }}
-            placeholder="Scrivi a CLAUD-IA…"
-            aria-label="Scrivi la tua richiesta a CLAUD-IA"
-            enterKeyHint="send"
-            autoComplete="off"
-            disabled={c.leaving}
-          />
-          <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>
-            <Icon name="arrow" size={19} />
-          </button>
-        </div>
-      </form>
 
       <footer className="cc-foot">Ambiente dimostrativo · riconoscimento simulato · dati fittizi · personaggi e video generati con IA</footer>
     </div>

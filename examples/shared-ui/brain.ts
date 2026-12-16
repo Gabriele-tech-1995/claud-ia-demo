@@ -397,5 +397,5 @@ export function respond(q: string, ctx: Context): Reply {
 export function greeting(name: string): string {
   const h = new Date().getHours();
   const w = h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
-  return `${w}${name ? `, ${name}` : ''}. Sono CLAUD-IA. Chiedimi pure ciò che ti serve.`;
+  return `${w}${name ? `, ${name}` : ''}. Chiedimi quello che vuoi.`;
 }
