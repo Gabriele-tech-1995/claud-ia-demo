@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.0.0 — 2026-12-16
+Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
+
+### Componente e API
+- Componente `<ClaudiaAvatar>` autonomo, con hook `useAvatarController`, `useAvatarStatus` e `useAvatarEvent`.
+- Motore video `StackedAlphaPlayer`, separato dall'interfaccia. Riprende lo stesso sistema di trasparenza WebGL «stacked alpha» del prototipo.
+- Controller `AvatarController` con queste funzioni:
+  - `play`, `loop`, `sequence`, `stop`, `setVisible`;
+  - `setState` e `setSpeaking` (regia semantica);
+  - `preload`, `unload`, `addClip`.
+- Eventi `clipstart`, `clipend`, `cliploop`, `error`, `ready`, `progress`, `load`, `statechange`, `visibility`, `blocked`, `firstframe`, `fallback`.
+
+### Riproduzione
+- Dissolvenze incrociate configurabili quando una clip ne interrompe un'altra a metà.
+- Precaricamento `eager`, `lazy` (nei momenti di inattività) e `manual`. Le nuove animazioni si aggiungono tramite configurazione.
+- Immagine statica di fallback, mostrata quando WebGL manca, quando le clip non si caricano o quando il contesto non si può ripristinare.
+- Rilascio completo di video, blob URL, texture e contesto WebGL. Compatibile con StrictMode.
+
+### Strumenti e documentazione
+- Pagina dimostrativa con un comando per ogni animazione e per ogni stato, test delle transizioni e registro degli eventi.
+- Specifiche delle clip (`docs/CLIP_SPEC.md`) e strumenti `tools/a_key.py` e `tools/check_clip.py`.

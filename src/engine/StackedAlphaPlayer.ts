@@ -1,0 +1,557 @@
+/**
+ * StackedAlphaPlayer — motore di riproduzione video, indipendente da React e dalla logica d'interfaccia.
+ *
+ * Riproduce clip H.264 "stacked alpha" (colore premoltiplicato nella metà superiore del fotogramma,
+ * maschera alfa in scala di grigi nella metà inferiore) su un canvas WebGL con trasparenza reale.
+ * Non serve alcun codec con canale alfa: funziona su Chrome, Edge, Firefox, Safari macOS e Safari iOS.
+ *
+ * Raccordi: ogni clip del personaggio inizia e finisce sulla stessa posa di riposo, quindi passare da una clip
+ * all'altra al termine è invisibile. Se una clip viene interrotta a metà, il motore esegue una dissolvenza
+ * incrociata (smoothstep) dal fotogramma corrente al primo fotogramma valido della clip successiva.
+ *
+ * Il motore non conosce stati, chat o voce: espone solo load / play / stop / fade / dispose ed eventi.
+ */
+import { FRAGMENT_SHADER, VERTEX_SHADER } from './shaders';
+import type { EngineClipSource, EngineEvents, EnginePlayOptions, PlayOutcome } from './types';
+
+interface Layer {
+  video: HTMLVideoElement;
+  name: string;
+  loop: boolean;
+  iteration: number;
+  resolve: ((o: PlayOutcome) => void) | null;
+}
+
+/** tempo massimo di attesa del caricamento prima di proseguire comunque (iOS può ignorare preload) */
+const LOAD_TIMEOUT_MS = 4000;
+/** margine per considerare una clip "a metà" (e quindi da dissolvere) */
+const EDGE_S = 0.08;
+
+export class StackedAlphaPlayer {
+  readonly canvas: HTMLCanvasElement;
+  readonly clipW: number;
+  readonly clipH: number;
+
+  private gl!: WebGLRenderingContext;
+  private prog!: WebGLProgram;
+  private buf: WebGLBuffer | null = null;
+  private texA!: WebGLTexture;
+  private texB!: WebGLTexture;
+  private uMix: WebGLUniformLocation | null = null;
+  private uHasB: WebGLUniformLocation | null = null;
+  private uFade: WebGLUniformLocation | null = null;
+
+  private sources = new Map<string, EngineClipSource>();
+  private videos = new Map<string, HTMLVideoElement>();
+  private loading = new Map<string, Promise<void>>();
+  private objectUrls = new Map<string, string>();
+
+  private current: Layer | null = null;
+  private previous: { tex: WebGLTexture; until: number; start: number; waiting: boolean } | null = null;
+  /** ultimo fotogramma caricato in texA: evita upload ridondanti (24 fps contro 60 Hz) */
+  private uploaded: { v: HTMLVideoElement; t: number } | null = null;
+  /** dopo un cambio clip, finché il seek a 0 non è completato texA non contiene un fotogramma valido */
+  private seeking = false;
+  private drewZero = false;
+  private lastFade = -1;
+  private firstFrameSent = false;
+  private playToken = 0;
+  private raf = 0;
+  private lost = false;
+  private disposed = false;
+  private blockedRetry: (() => void) | null = null;
+  private pausedByVisibility = false;
+  private readonly ownsCanvas: boolean;
+  private readonly ev: EngineEvents;
+
+  /** opacità globale 0..1 (uscita/entrata in scena) */
+  fade = 1;
+
+  /**
+   * @param canvas   canvas di destinazione. Se `ownsCanvas` è true il contesto WebGL viene rilasciato
+   *                 esplicitamente in dispose() (il canvas non deve essere riutilizzato).
+   * @throws Error se WebGL non è disponibile o lo shader non compila (usare l'immagine di fallback).
+   */
+  constructor(canvas: HTMLCanvasElement, clipW: number, clipH: number, events: EngineEvents = {}, ownsCanvas = false) {
+    this.canvas = canvas;
+    this.clipW = clipW;
+    this.clipH = clipH;
+    this.ev = events;
+    this.ownsCanvas = ownsCanvas;
+    canvas.width = clipW;
+    canvas.height = clipH;
+    this.initGL();
+    canvas.addEventListener('webglcontextlost', this.onLost);
+    canvas.addEventListener('webglcontextrestored', this.onRestored);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.tick = this.tick.bind(this);
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  // ───────────────────────────── WebGL ─────────────────────────────
+
+  private initGL() {
+    const gl = this.canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) throw new Error('WebGL non disponibile');
+    this.gl = gl;
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    const vs = sh(gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = sh(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    gl.useProgram(prog);
+    this.prog = prog;
+    const buf = gl.createBuffer();
+    this.buf = buf;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const mk = () => {
+      const t = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      return t;
+    };
+    this.texA = mk();
+    this.texB = mk();
+    gl.uniform1i(gl.getUniformLocation(prog, 'a'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'b'), 1);
+    this.uMix = gl.getUniformLocation(prog, 'mixAB');
+    this.uHasB = gl.getUniformLocation(prog, 'hasB');
+    this.uFade = gl.getUniformLocation(prog, 'fade');
+    gl.clearColor(0, 0, 0, 0);
+    this.uploaded = null;
+    this.lastFade = -1;
+  }
+
+  /** il contesto può essere perso (iOS in background, pressione di memoria): si attende il ripristino */
+  private onLost = (e: Event) => {
+    e.preventDefault();
+    this.lost = true;
+    this.ev.onContextLost?.();
+  };
+
+  private onRestored = () => {
+    this.lost = false;
+    this.previous = null;
+    try {
+      this.initGL();
+      this.ev.onContextRestored?.();
+    } catch (err) {
+      this.ev.onError?.(null, toError(err), true);
+    }
+  };
+
+  /** in background si mette in pausa il video corrente (batteria su mobile) e lo si riprende al ritorno */
+  private onVisibility = () => {
+    const v = this.current?.video;
+    if (!v) return;
+    if (document.hidden) {
+      if (!v.paused) {
+        v.pause();
+        this.pausedByVisibility = true;
+      }
+    } else if (this.pausedByVisibility) {
+      this.pausedByVisibility = false;
+      v.play().catch(() => undefined);
+    }
+  };
+
+  // ─────────────────────────── caricamento ───────────────────────────
+
+  /** Dichiara le clip disponibili senza scaricarle. Una clip già registrata con lo stesso nome viene sostituita. */
+  register(sources: EngineClipSource[]) {
+    for (const s of sources) {
+      const old = this.sources.get(s.name);
+      if (old && old.src !== s.src) this.unload(s.name);
+      this.sources.set(s.name, s);
+    }
+  }
+
+  isRegistered(name: string) {
+    return this.sources.has(name);
+  }
+
+  isLoaded(name: string) {
+    return this.videos.has(name);
+  }
+
+  /**
+   * Scarica una clip (idempotente: chiamate ripetute condividono la stessa Promise).
+   * Si risolve quando il video è riproducibile, o dopo LOAD_TIMEOUT_MS (la clip finirà di caricarsi al play).
+   * Si rifiuta se il video non è decodificabile o la rete fallisce.
+   */
+  load(name: string): Promise<void> {
+    if (this.disposed) return Promise.reject(new Error('player rilasciato'));
+    if (this.videos.has(name)) return Promise.resolve();
+    const pending = this.loading.get(name);
+    if (pending) return pending;
+    const def = this.sources.get(name);
+    if (!def) return Promise.reject(new Error(`clip "${name}" non registrata`));
+
+    const p = (async () => {
+      let url = def.src;
+      // build a file unico: Safari non riproduce bene video data: (niente range request) → blob URL
+      if (url.startsWith('data:')) {
+        try {
+          url = URL.createObjectURL(await (await fetch(url)).blob());
+          this.objectUrls.set(name, url);
+        } catch {
+          /* si prova comunque con il data URI */
+        }
+      }
+      const v = document.createElement('video');
+      v.muted = true;
+      v.defaultMuted = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('muted', '');
+      v.preload = 'auto';
+      v.crossOrigin = 'anonymous';
+      v.disablePictureInPicture = true;
+      v.src = url;
+
+      await new Promise<void>((res, rej) => {
+        let settled = false;
+        let timer = 0;
+        const done = (err?: Error) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          v.removeEventListener('canplaythrough', onOk);
+          v.removeEventListener('loadeddata', onData);
+          v.removeEventListener('error', onErr);
+          if (err) rej(err);
+          else res();
+        };
+        const onOk = () => done();
+        // alcuni browser mobili non emettono canplaythrough senza interazione: basta loadeddata
+        const onData = () => setTimeout(onOk, 50);
+        const onErr = () => done(new Error(`clip "${name}" non caricata (${mediaErrorText(v.error)})`));
+        v.addEventListener('canplaythrough', onOk);
+        v.addEventListener('loadeddata', onData);
+        v.addEventListener('error', onErr);
+        timer = window.setTimeout(onOk, LOAD_TIMEOUT_MS);
+        v.load();
+      });
+
+      if (this.disposed) {
+        releaseVideo(v);
+        throw new Error('player rilasciato');
+      }
+      // errori successivi (decodifica a metà, rete persa durante lo streaming)
+      v.addEventListener('error', () => this.onVideoError(name, v));
+      this.videos.set(name, v);
+    })();
+
+    this.loading.set(name, p);
+    p.then(
+      () => {
+        this.loading.delete(name);
+        this.ev.onLoad?.(name);
+      },
+      (err) => {
+        this.loading.delete(name);
+        const u = this.objectUrls.get(name);
+        if (u) URL.revokeObjectURL(u);
+        this.objectUrls.delete(name);
+        if (!this.disposed) this.ev.onError?.(name, toError(err), false);
+      },
+    );
+    return p;
+  }
+
+  /** Libera il video di una clip non in riproduzione (memoria su mobile). Verrà riscaricato al prossimo play. */
+  unload(name: string) {
+    if (this.current?.name === name) return false;
+    const v = this.videos.get(name);
+    if (v) releaseVideo(v);
+    this.videos.delete(name);
+    const u = this.objectUrls.get(name);
+    if (u) URL.revokeObjectURL(u);
+    this.objectUrls.delete(name);
+    return true;
+  }
+
+  private onVideoError(name: string, v: HTMLVideoElement) {
+    if (this.disposed) return;
+    this.ev.onError?.(name, new Error(`errore di riproduzione "${name}" (${mediaErrorText(v.error)})`), false);
+    if (this.current?.video === v) this.finish('error');
+    this.videos.delete(name);
+  }
+
+  // ─────────────────────────── riproduzione ───────────────────────────
+
+  get playing() {
+    return this.current?.name ?? null;
+  }
+
+  get looping() {
+    return this.current?.loop ?? false;
+  }
+
+  /** progresso 0..1 della clip corrente */
+  get progress() {
+    const v = this.current?.video;
+    return v && v.duration ? v.currentTime / v.duration : 0;
+  }
+
+  /** durata in secondi di una clip caricata (NaN se ignota) */
+  duration(name: string) {
+    return this.videos.get(name)?.duration ?? NaN;
+  }
+
+  /**
+   * Avvia una clip; se non è ancora scaricata la scarica prima (il fotogramma corrente resta a schermo).
+   * Se un'altra clip è a metà, dissolvenza incrociata di `crossfade` ms.
+   * La Promise si risolve con l'esito: 'ended' a fine clip (mai, per una clip in loop finché non viene
+   * interrotta), 'interrupted' se un'altra play() la sostituisce, 'stopped' con stop(), 'error' in caso di errore.
+   */
+  async play(name: string, opts: EnginePlayOptions = {}): Promise<PlayOutcome> {
+    if (this.disposed) return 'error';
+    const tok = ++this.playToken;
+    if (!this.videos.has(name)) {
+      try {
+        await this.load(name);
+      } catch {
+        return tok === this.playToken ? 'error' : 'interrupted';
+      }
+      if (tok !== this.playToken || this.disposed) return 'interrupted';
+    }
+    const v = this.videos.get(name);
+    if (!v) return 'error';
+
+    const crossfade = opts.crossfade ?? 250;
+    const prev = this.current;
+    this.finish('interrupted');
+    const midClip = prev && prev.video.currentTime > EDGE_S && prev.video.currentTime < prev.video.duration - EDGE_S;
+    if (prev && midClip && crossfade > 0 && this.uploaded) {
+      // il fotogramma corrente resta in texB e svanisce
+      const tmp = this.texA;
+      this.texA = this.texB;
+      this.texB = tmp;
+      const now = performance.now();
+      this.previous = { tex: this.texB, start: now, until: now + crossfade, waiting: true };
+    }
+    if (prev && prev.video !== v) prev.video.pause();
+    this.pausedByVisibility = false;
+
+    v.loop = false; // il loop è gestito a mano per poter contare le iterazioni
+    v.playbackRate = opts.rate ?? 1;
+    try {
+      v.currentTime = 0;
+    } catch {
+      /* ignore */
+    }
+    const layer: Layer = { video: v, name, loop: !!opts.loop, iteration: 0, resolve: null };
+    this.current = layer;
+    this.uploaded = null;
+    this.seeking = true;
+    const clearSeek = () => (this.seeking = false);
+    v.addEventListener('seeked', clearSeek, { once: true });
+    setTimeout(clearSeek, 300);
+
+    const outcome = new Promise<PlayOutcome>((res) => (layer.resolve = res));
+    this.ev.onStart?.(name, layer.loop);
+
+    const p = v.play();
+    if (p)
+      p.catch((err: unknown) => {
+        if (this.current !== layer) return;
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        // riproduzione bloccata (risparmio energetico, autoplay): la clip "dura" comunque il suo tempo,
+        // così chi attende la fine non resta appeso; al primo tocco si riprova
+        this.ev.onBlocked?.(name);
+        const ms = ((v.duration || 5) / (v.playbackRate || 1)) * 1000;
+        if (!layer.loop)
+          setTimeout(() => {
+            if (this.current === layer) this.finish('ended');
+          }, ms);
+        if (!this.blockedRetry) {
+          this.blockedRetry = () => {
+            this.blockedRetry = null;
+            this.current?.video.play().catch(() => undefined);
+          };
+          window.addEventListener('pointerdown', this.blockedRetry, { once: true });
+        }
+      });
+    return outcome;
+  }
+
+  /** Ferma la clip corrente sull'ultimo fotogramma mostrato. */
+  stop() {
+    this.playToken++;
+    this.current?.video.pause();
+    this.finish('stopped');
+  }
+
+  /** Chiude la clip corrente con un esito, notificando una sola volta. */
+  private finish(outcome: PlayOutcome) {
+    const c = this.current;
+    if (!c || !c.resolve) return;
+    const r = c.resolve;
+    c.resolve = null;
+    this.ev.onEnd?.(c.name, outcome);
+    r(outcome);
+  }
+
+  // ─────────────────────────── render loop ───────────────────────────
+
+  private tick() {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.tick);
+    if (this.lost) return;
+    const gl = this.gl;
+    const cur = this.current;
+    let changed = false;
+    if (cur) {
+      const v = cur.video;
+      const fresh = !this.uploaded || this.uploaded.v !== v || this.uploaded.t !== v.currentTime;
+      if (v.readyState >= 2 && !this.seeking && fresh && this.fade > 0) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.texA);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+        this.uploaded = { v, t: v.currentTime };
+        changed = true;
+        if (!this.firstFrameSent) {
+          this.firstFrameSent = true;
+          this.ev.onFirstFrame?.();
+        }
+        if (this.previous?.waiting) {
+          const d = this.previous.until - this.previous.start;
+          this.previous.waiting = false;
+          this.previous.start = performance.now();
+          this.previous.until = this.previous.start + d;
+        }
+      }
+      if (!this.seeking && (v.ended || (v.duration && v.currentTime >= v.duration - 0.001))) {
+        if (cur.loop) {
+          cur.iteration++;
+          this.ev.onLoop?.(cur.name, cur.iteration);
+          v.currentTime = 0;
+          v.play().catch(() => undefined);
+        } else this.finish('ended');
+      }
+      this.ev.onFrame?.(cur.name, v.currentTime);
+    }
+
+    // nulla da ridisegnare: stesso fotogramma, nessuna dissolvenza in corso
+    if (!changed && !this.previous && this.fade === this.lastFade) return;
+    if (this.fade === 0 && !this.previous) {
+      if (this.drewZero) return;
+      this.drewZero = true;
+    } else this.drewZero = false;
+    this.lastFade = this.fade;
+
+    let mixAB = 1;
+    let hasB = 0;
+    if (this.previous?.waiting) {
+      hasB = 1;
+      mixAB = 0;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.previous.tex);
+    } else if (this.previous) {
+      const k = (performance.now() - this.previous.start) / (this.previous.until - this.previous.start);
+      if (k >= 1) this.previous = null;
+      else {
+        hasB = 1;
+        mixAB = k * k * (3 - 2 * k); // smoothstep
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this.previous.tex);
+      }
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texA);
+    gl.useProgram(this.prog);
+    gl.uniform1f(this.uMix, mixAB);
+    gl.uniform1f(this.uHasB, hasB);
+    gl.uniform1f(this.uFade, this.fade);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // ─────────────────────────── rilascio ───────────────────────────
+
+  get isDisposed() {
+    return this.disposed;
+  }
+
+  /** Rilascia video, blob URL, texture, programma, buffer e (se il canvas è proprio) il contesto WebGL. */
+  dispose() {
+    if (this.disposed) return;
+    this.finish('stopped');
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    for (const v of this.videos.values()) releaseVideo(v);
+    this.videos.clear();
+    this.loading.clear();
+    for (const u of this.objectUrls.values()) URL.revokeObjectURL(u);
+    this.objectUrls.clear();
+    this.current = null;
+    this.previous = null;
+    if (this.blockedRetry) window.removeEventListener('pointerdown', this.blockedRetry);
+    this.blockedRetry = null;
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
+    const gl = this.gl;
+    if (!this.lost && !gl.isContextLost()) {
+      gl.deleteTexture(this.texA);
+      gl.deleteTexture(this.texB);
+      gl.deleteProgram(this.prog);
+      if (this.buf) gl.deleteBuffer(this.buf);
+      // un canvas condiviso (es. di React) può essere riusato: si forza la perdita del contesto solo se è nostro
+      if (this.ownsCanvas) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  }
+}
+
+function releaseVideo(v: HTMLVideoElement) {
+  v.pause();
+  v.removeAttribute('src');
+  v.load(); // interrompe il download e libera il decoder
+}
+
+function toError(e: unknown): Error {
+  return e instanceof Error ? e : new Error(String(e));
+}
+
+function mediaErrorText(e: MediaError | null) {
+  if (!e) return 'errore sconosciuto';
+  return (
+    ({ 1: 'caricamento interrotto', 2: 'errore di rete', 3: 'errore di decodifica', 4: 'formato non supportato' } as Record<number, string>)[e.code] ??
+    `codice ${e.code}`
+  );
+}
+
+/** true se il browser può creare un contesto WebGL (da usare prima di montare il player). */
+export function isWebGLAvailable(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl');
+    const ok = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return ok;
+  } catch {
+    return false;
+  }
+}

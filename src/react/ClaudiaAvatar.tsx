@@ -1,0 +1,127 @@
+/**
+ * <ClaudiaAvatar> — il personaggio CLAUD-IA (direzione Cinema) come componente React autonomo.
+ *
+ * Responsabilità del componente: SOLO montare il canvas, collegare/scollegare il controller, mostrare l'immagine
+ * di fallback e rispettare prefers-reduced-motion. Riproduzione → engine/StackedAlphaPlayer; regia → controller/.
+ * Nessuna dipendenza da chat, API, voce o risposte simulate.
+ */
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from 'react';
+import { AvatarController } from '../controller/AvatarController';
+import type { AvatarConfig } from '../config/types';
+import type { AvatarEventMap, AvatarState, ControllerOptions } from '../controller/types';
+
+export interface ClaudiaAvatarProps {
+  /** configurazione clip (obbligatoria se non si passa `controller`) */
+  config?: AvatarConfig;
+  /** controller esterno (da useAvatarController). Se assente il componente ne crea uno interno. */
+  controller?: AvatarController;
+  /** stato iniziale applicato appena le clip principali sono pronte (es. 'INTRO'). Default: nessuno. */
+  initialState?: AvatarState;
+  /** immagine statica mostrata se WebGL non è disponibile o il caricamento fallisce */
+  fallbackSrc?: string;
+  /** forza l'immagine statica (es. modalità risparmio dati) */
+  forceFallback?: boolean;
+  /** 'auto' (default) segue prefers-reduced-motion del sistema */
+  reducedMotion?: boolean | 'auto';
+  lazyStrategy?: ControllerOptions['lazyStrategy'];
+  /** testo alternativo; deve dichiarare che si tratta di un assistente virtuale AI (AI Act, art. 50) */
+  ariaLabel?: string;
+  className?: string;
+  style?: CSSProperties;
+  onReady?: (e: AvatarEventMap['ready']) => void;
+  onClipStart?: (e: AvatarEventMap['clipstart']) => void;
+  onClipEnd?: (e: AvatarEventMap['clipend']) => void;
+  onError?: (e: AvatarEventMap['error']) => void;
+  onStateChange?: (e: AvatarEventMap['statechange']) => void;
+  onFallback?: (e: AvatarEventMap['fallback']) => void;
+}
+
+const DEFAULT_LABEL = 'CLAUD-IA, assistente virtuale AI di Evergreen Life: personaggio animato generato con intelligenza artificiale';
+
+export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(function ClaudiaAvatar(props, ref) {
+  const { config, controller: external, initialState, fallbackSrc, forceFallback = false, reducedMotion = 'auto', lazyStrategy, ariaLabel = DEFAULT_LABEL, className, style } = props;
+
+  const [internal] = useState(() => {
+    if (external) return null;
+    if (!config) throw new Error('<ClaudiaAvatar> richiede `config` oppure `controller`');
+    return new AvatarController(config, { lazyStrategy });
+  });
+  const ctl = (external ?? internal)!;
+  useImperativeHandle(ref, () => ctl, [ctl]);
+
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [fallback, setFallback] = useState(false);
+  const cb = useRef(props);
+  cb.current = props;
+
+  // eventi → callback delle props (sempre le più recenti, senza ri-sottoscrivere)
+  useEffect(() => {
+    const offs = [
+      ctl.on('ready', (e) => cb.current.onReady?.(e)),
+      ctl.on('clipstart', (e) => cb.current.onClipStart?.(e)),
+      ctl.on('clipend', (e) => cb.current.onClipEnd?.(e)),
+      ctl.on('error', (e) => cb.current.onError?.(e)),
+      ctl.on('statechange', (e) => cb.current.onStateChange?.(e)),
+      ctl.on('fallback', (e) => {
+        setFallback(true);
+        cb.current.onFallback?.(e);
+      }),
+    ];
+    return () => offs.forEach((f) => f());
+  }, [ctl]);
+
+  // prefers-reduced-motion
+  useEffect(() => {
+    if (reducedMotion !== 'auto') {
+      ctl.setReducedMotion(reducedMotion);
+      return;
+    }
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const apply = () => ctl.setReducedMotion(mq.matches);
+    apply();
+    mq.addEventListener?.('change', apply);
+    return () => mq.removeEventListener?.('change', apply);
+  }, [ctl, reducedMotion]);
+
+  // canvas dedicato, creato e distrutto con il componente: al rilascio il contesto WebGL viene liberato
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || forceFallback) return;
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
+    host.appendChild(canvas);
+    setFallback(false);
+    const ok = ctl.attach(canvas, true);
+    if (ok && initialState) void ctl.setState(initialState);
+    return () => {
+      ctl.detach();
+      canvas.remove();
+    };
+    // initialState è letto solo al montaggio
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctl, forceFallback]);
+
+  const showFallback = forceFallback || fallback;
+  return (
+    <div
+      ref={hostRef}
+      role="img"
+      aria-label={ariaLabel}
+      className={className}
+      data-claudia-avatar=""
+      data-fallback={showFallback ? '' : undefined}
+      style={{ position: 'relative', aspectRatio: `${ctl.frameWidth} / ${ctl.frameHeight}`, ...style }}
+    >
+      {showFallback && fallbackSrc && (
+        <img
+          src={fallbackSrc}
+          alt=""
+          draggable={false}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
+        />
+      )}
+    </div>
+  );
+});

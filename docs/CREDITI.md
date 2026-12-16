@@ -1,0 +1,33 @@
+# Provenienza, consenso e dichiarazioni obbligatorie
+
+> Da verificare con l'ufficio legale prima di qualunque pubblicazione esterna. Questo documento descrive la provenienza dei materiali; non sostituisce una consulenza legale.
+
+## Dichiarazioni da mantenere nell'interfaccia
+- **CLAUD-IA è un assistente virtuale basato su intelligenza artificiale** (AI Act, art. 50). L'`aria-label` predefinito del componente lo dichiara. L'applicazione ospite deve dichiararlo anche **in modo visibile**, per esempio nell'intestazione della chat.
+- **Il personaggio, cioè immagini e video, è generato con intelligenza artificiale.**
+- Una voce eventualmente collegata deve essere una sintesi generica, **dichiarata come tale**. Non deve essere presentata come la voce autentica di Claudia Pesle.
+- Non rimuovere queste diciture.
+
+## Persona reale e consenso
+- Il personaggio è ispirato a **Claudia Pesle**. Secondo quanto comunicato dal committente, Claudia ha dato il consenso all'uso della sua immagine come riferimento. Prima della messa in produzione serve un **consenso scritto** che copra l'uso commerciale, i materiali generati con IA e la durata.
+- **Le fotografie originali NON sono incluse in questo pacchetto** e non devono esservi aggiunte. Le tavole in `docs/reference/` e l'immagine di fallback sono fotogrammi **generati** (posa master su blu, affaccio, primo fotogramma della clip di riposo).
+
+## Materiale generato con IA
+| Materiale | Strumento | Dove |
+|---|---|---|
+| Posa master e affaccio (tavole) | Nano Banana 3 tramite Figma Weave | `docs/reference/*_blue.png` |
+| 10 clip video | Kling (First & Last Frame) tramite Figma Weave, poi scontorno con `tools/a_key.py` | `src/assets/clips/` |
+| Immagine di fallback | primo fotogramma di `idle.mp4`, scontornato | `src/assets/fallback.webp` |
+
+I diritti d'uso dipendono dai termini di servizio di Figma Weave e dei fornitori dei modelli in vigore al momento della generazione: **vanno verificati per l'uso commerciale**. Un'immagine generata interamente da IA può non essere tutelata dal diritto d'autore.
+
+## Software
+| Componente | Licenza | Ruolo |
+|---|---|---|
+| React, React DOM | MIT | peer dependency |
+| Vite, @vitejs/plugin-react, TypeScript | MIT / Apache-2.0 | solo sviluppo e build |
+| Playwright | Apache-2.0 | solo test |
+| ffmpeg, OpenCV, NumPy, Pillow | LGPL/GPL (ffmpeg), Apache-2.0, BSD, HPND | solo strumenti in `tools/`, non inclusi nel componente |
+
+## Marchi
+«Evergreen Life» e «CLAUD-IA» appartengono ai rispettivi titolari. Il pacchetto non contiene loghi né materiale aziendale ufficiale.

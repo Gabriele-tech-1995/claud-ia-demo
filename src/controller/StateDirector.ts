@@ -1,0 +1,191 @@
+/**
+ * StateDirector — regia semantica: traduce uno stato (IDLE, LISTENING, SPEAKING…) nella sequenza di clip.
+ * È la stessa regia del prototipo, senza dipendenze da chat, voce o API:
+ *  - ogni clip parte e finisce sulla posa di riposo → raccordi invisibili;
+ *  - dopo un'azione il personaggio resta fermo sulla posa di riposo; solo ogni 10–16 s una "micro-vita";
+ *  - durante il parlato si alternano le clip di conversazione finché il parlato è attivo (setSpeaking).
+ * Il labiale delle clip è generico, NON sincronizzato ai fonemi di una voce.
+ */
+import type { Choreography } from '../config/types';
+import type { PlayOutcome } from '../engine/types';
+import type { AvatarState, PlayOptions } from './types';
+
+/** ciò che la regia richiede al controller */
+export interface DirectorHost {
+  playClip(name: string, opts: PlayOptions, state: AvatarState): Promise<PlayOutcome>;
+  stopClip(): void;
+  setVisible(visible: boolean): void;
+  readonly currentClip: string | null;
+  readonly currentProgress: number;
+  clipDuration(name: string): number;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export class StateDirector {
+  private state: AvatarState = 'OFFSTAGE';
+  private token = 0;
+  private lifeTimer: ReturnType<typeof setTimeout> | null = null;
+  private talkIndex = -1;
+  private signatureDone = false;
+  private speaking = false;
+
+  constructor(
+    private host: DirectorHost,
+    private ch: Choreography,
+    private reduced = false,
+  ) {}
+
+  get current() {
+    return this.state;
+  }
+
+  setReducedMotion(r: boolean) {
+    this.reduced = r;
+    if (r) this.clearLife();
+  }
+
+  /** attiva/disattiva il parlato: in SPEAKING (e dopo il saluto) le clip di parlato si alternano solo se attivo */
+  setSpeaking(on: boolean) {
+    this.speaking = on;
+  }
+
+  get isSpeaking() {
+    return this.speaking;
+  }
+
+  /** annulla le routine in corso (talk loop, micro-vita) senza cambiare stato: usato dai comandi manuali */
+  cancel() {
+    this.token++;
+    this.clearLife();
+  }
+
+  /** torna alla condizione iniziale (fuori scena, gesto firma di nuovo disponibile) */
+  reset() {
+    this.cancel();
+    this.signatureDone = false;
+    this.speaking = false;
+    this.state = 'OFFSTAGE';
+    this.host.stopClip();
+    this.host.setVisible(false);
+  }
+
+  private play(name: string, opts: PlayOptions = {}) {
+    return this.host.playClip(name, opts, this.state);
+  }
+
+  private clearLife() {
+    if (this.lifeTimer) clearTimeout(this.lifeTimer);
+    this.lifeTimer = null;
+  }
+
+  /** micro-vita: rara, solo in IDLE */
+  private scheduleLife(tok: number) {
+    this.clearLife();
+    if (this.reduced) return;
+    const wait = this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs);
+    this.lifeTimer = setTimeout(async () => {
+      if (tok !== this.token || this.state !== 'IDLE') return;
+      await this.play(this.ch.idle);
+      if (tok === this.token) this.scheduleLife(tok);
+    }, wait);
+  }
+
+  /** alterna le clip di parlato finché il parlato è attivo */
+  private async talkLoop(tok: number) {
+    await sleep(120); // margine: il parlato reale parte qualche ms dopo il cambio di stato
+    while (tok === this.token && (this.state === 'SPEAKING' || this.state === 'GREETING')) {
+      if (!this.speaking || this.ch.talk.length === 0) {
+        await sleep(100);
+        continue;
+      }
+      this.talkIndex = (this.talkIndex + 1) % this.ch.talk.length;
+      const out = await this.play(this.ch.talk[this.talkIndex], { crossfade: this.ch.crossfade.talk });
+      if (out === 'error') await sleep(250); // evita un ciclo stretto se una clip è guasta
+    }
+  }
+
+  /** Porta il personaggio in uno stato. La Promise si risolve quando la sequenza principale dello stato è finita. */
+  setState(state: AvatarState): Promise<void> {
+    const prev = this.state;
+    const tok = ++this.token;
+    const ch = this.ch;
+    this.state = state;
+    this.clearLife();
+    if (state !== 'OFFSTAGE') this.host.setVisible(true);
+
+    switch (state) {
+      case 'OFFSTAGE':
+        this.host.stopClip();
+        this.host.setVisible(false);
+        return Promise.resolve();
+
+      case 'INTRO':
+        if (this.reduced) return this.play(ch.idle, { rate: ch.reducedIntroRate }).then(noop);
+        return this.play(ch.intro).then(noop);
+
+      case 'GREETING':
+        return (async () => {
+          await this.play(ch.greet);
+          if (tok !== this.token) return;
+          // se il saluto parlato non è finito, la conversazione prosegue con il parlato
+          void this.talkLoop(tok);
+        })();
+
+      case 'IDLE':
+        return (async () => {
+          const p = this.host.currentClip;
+          if (p && ch.talk.includes(p)) {
+            // stava parlando ed è quasi alla fine: lascia chiudere la clip (niente dissolvenza)
+            const remaining = (1 - this.host.currentProgress) * (this.host.clipDuration(p) || 5);
+            if (remaining < ch.talkTailSeconds) {
+              await sleep(remaining * 1000);
+              if (tok !== this.token) return;
+            }
+          }
+          if (ch.signature && !this.signatureDone && (prev === 'GREETING' || prev === 'INTRO')) {
+            // primo riposo dopo il saluto: gesto firma, una sola volta
+            this.signatureDone = true;
+            await this.play(ch.signature, { crossfade: ch.crossfade.idle });
+          } else if (prev === 'SPEAKING' || prev === 'LISTENING' || prev === 'GREETING') {
+            await this.play(ch.idle, { crossfade: ch.crossfade.idle });
+          } else if (prev === 'OFFSTAGE' || prev === 'GOODBYE') {
+            // rientro in scena: si riaffaccia
+            await this.play(this.reduced ? ch.idle : ch.intro);
+          }
+          if (tok === this.token) this.scheduleLife(tok);
+        })();
+
+      case 'LISTENING':
+        return this.play(ch.listen, { crossfade: ch.crossfade.listen }).then(noop);
+
+      case 'THINKING':
+        return this.play(ch.think, { crossfade: ch.crossfade.think }).then(noop);
+
+      case 'SPEAKING':
+        this.speaking = true;
+        void this.talkLoop(tok);
+        return Promise.resolve();
+
+      case 'UNCERTAIN':
+        return this.play(ch.uncertain, { crossfade: ch.crossfade.uncertain, rate: ch.uncertainRate }).then(noop);
+
+      case 'ERROR':
+        return this.play(ch.error, { crossfade: ch.crossfade.uncertain, rate: ch.uncertainRate }).then(noop);
+
+      case 'GOODBYE':
+        return (async () => {
+          const out = await this.play(ch.goodbye, { crossfade: ch.crossfade.goodbye });
+          if (tok === this.token && out === 'ended') this.host.setVisible(false);
+        })();
+    }
+  }
+
+  dispose() {
+    this.cancel();
+  }
+}
+
+function noop() {
+  /* esito ignorato */
+}

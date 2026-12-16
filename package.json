@@ -1,0 +1,53 @@
+{
+  "name": "@evergreen/claudia-avatar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CLAUD-IA (direzione Cinema) — personaggio animato con trasparenza WebGL come componente React autonomo",
+  "type": "module",
+  "license": "UNLICENSED",
+  "main": "./dist/claudia-avatar.js",
+  "module": "./dist/claudia-avatar.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/claudia-avatar.js"
+    },
+    "./bundled": {
+      "types": "./src/bundled.ts",
+      "import": "./src/bundled.ts"
+    },
+    "./clips/*": "./dist/clips/*",
+    "./fallback.webp": "./dist/fallback.webp"
+  },
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174",
+    "build": "npm run typecheck && npm run build:lib && npm run build:demo",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/copy-assets.mjs",
+    "build:demo": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4174",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/demo.e2e.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "playwright": "^1.63.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

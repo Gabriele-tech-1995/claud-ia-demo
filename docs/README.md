@@ -1,0 +1,9 @@
+# Documentazione
+
+| Documento | Contenuto |
+|---|---|
+| [../README.md](../README.md) | Installazione, integrazione in un'altra app React, API del controller, props, eventi |
+| [ARCHITETTURA.md](ARCHITETTURA.md) | Livelli (motore → controller → componente), flusso dei fotogrammi, gestione delle risorse |
+| [CLIP_SPEC.md](CLIP_SPEC.md) | Specifiche per le nuove clip: risoluzione, frame rate, codifica, maschera alpha, posa iniziale e finale, pipeline di produzione |
+| [CREDITI.md](CREDITI.md) | Provenienza dei materiali, consenso, dichiarazioni obbligatorie (AI Act), licenze |
+| [reference/](reference/) | Posa master e affaccio su blu (fotogrammi chiave per generare nuove clip), schema del formato stacked |

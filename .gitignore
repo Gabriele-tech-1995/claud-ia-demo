@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-demo
+tests/out
+tools/.venv
+*.tgz
+.DS_Store
+__pycache__/
