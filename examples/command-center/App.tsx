@@ -1,45 +1,44 @@
-/** Regia delle due viste: accesso dimostrativo → Command Center (e ritorno all'uscita). */
+/**
+ * Regia: la soglia d'ingresso → il Command Center, e ritorno all'uscita.
+ * La sessione è dimostrativa e vive solo in memoria: nessuna credenziale viene salvata o inviata.
+ */
 import { useState } from 'react';
 import { useAvatarController } from '../../src/index';
 import { claudiaBundledConfig } from '../../src/config/bundled';
 import type { Session } from '../shared-ui/data';
 import { CommandCenter } from './CommandCenter';
-import { Login } from './Login';
+import { AvatarSlot, useAvatarStage } from './entrance/AvatarStage';
+import { Entrance } from './entrance/Entrance';
 
-const KEY = 'claudia-cc-session-v2';
-const load = (): Session | null => {
-  try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
-  } catch {
-    return null;
-  }
-};
+/** per pochi istanti dopo il passaggio, il Command Center mostra Claudia già al suo posto (vedi entrance.css) */
+const HANDOFF_MS = 2600;
 
 export function App() {
-  // un solo controller per tutta la sessione: le clip si scaricano già durante l'accesso
+  // un solo controller e un solo canvas per tutta l'esperienza
   const avatar = useAvatarController(claudiaBundledConfig, { lazyStrategy: 'idle' });
-  const [session, setSession] = useState<Session | null>(load);
-  const [leaving, setLeaving] = useState(false);
-
-  const save = (s: Session | null) => {
-    setSession(s);
-    if (s) sessionStorage.setItem(KEY, JSON.stringify(s));
-    else sessionStorage.removeItem(KEY);
-  };
+  const stage = useAvatarStage(avatar);
+  const [session, setSession] = useState<Session | null>(null);
 
   const enter = (s: Session) => {
-    setLeaving(true);
-    setTimeout(() => {
-      save(s);
-      setLeaving(false);
-    }, 900);
+    const html = document.documentElement;
+    html.classList.add('th-handoff');
+    setTimeout(() => html.classList.remove('th-handoff'), HANDOFF_MS);
+    setSession(s);
   };
 
   const exit = () => {
     avatar.reset();
-    save(null);
+    setSession(null);
   };
 
-  if (!session) return <Login onEnter={enter} leaving={leaving} />;
-  return <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} onExit={exit} />;
+  return (
+    <>
+      {stage.portal}
+      {session ? (
+        <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} onExit={exit} figure={<AvatarSlot host={stage.host} className="cc-canvas" />} />
+      ) : (
+        <Entrance avatar={avatar} host={stage.host} onEnter={enter} />
+      )}
+    </>
+  );
 }

@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import { App } from './App';
 import '../shared-ui/blocks.css';
 import './styles.css';
+import './entrance/entrance.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

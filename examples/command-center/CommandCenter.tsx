@@ -4,7 +4,7 @@
  * Ogni richiesta in linguaggio naturale compone una disposizione diversa di moduli controllati (Generative UI).
  * Riconoscimento delle richieste SIMULATO: vedi shared-ui/brain.ts.
  */
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { ClaudiaAvatar, type AvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC } from '../../src/config/bundled';
 import { Icon, LeafMark, OliveBranch, Wordmark } from '../shared-ui/brand';
@@ -37,7 +37,18 @@ function pack(blocks: (Block & { key: string })[]) {
   return out;
 }
 
-export function CommandCenter({ avatar, session, onExit }: { avatar: AvatarController; session: Session; onExit: () => void }) {
+export function CommandCenter({
+  avatar,
+  session,
+  onExit,
+  figure,
+}: {
+  avatar: AvatarController;
+  session: Session;
+  onExit: () => void;
+  /** il personaggio già in scena, consegnato dalla soglia d'ingresso (stesso canvas, nessuna ricreazione) */
+  figure?: ReactNode;
+}) {
   const c = useConversation(avatar, session);
   const [input, setInput] = useState('');
   const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
@@ -173,7 +184,7 @@ export function CommandCenter({ avatar, session, onExit }: { avatar: AvatarContr
 
       <div className="cc-figure">
         <div className="cc-floor" aria-hidden />
-        <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} className="cc-canvas" />
+        {figure ?? <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} className="cc-canvas" />}
       </div>
       {specialistOn && <SpecialistPresence key={c.speaker} who={c.speaker} speaking={c.phase === 'speaking'} className="cc-sp" />}
       {!c.ready && (
