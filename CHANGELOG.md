@@ -21,3 +21,7 @@ Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
 ### Strumenti e documentazione
 - Pagina dimostrativa con un comando per ogni animazione e per ogni stato, test delle transizioni e registro degli eventi.
 - Specifiche delle clip (`docs/CLIP_SPEC.md`) e strumenti `tools/a_key.py` e `tools/check_clip.py`.
+
+## 1.1.0 — 2026-12-16
+- Abito del personaggio ricolorato da verde oliva a **giallo** in tutte le 10 clip e nell'immagine di fallback, senza nuove generazioni AI (`tools/recolor_dress.py`: maschera dell'abito per tinta + gradient map sulla luminosità; pieghe, riflessi e ricamo conservati).
+- Le tavole di riferimento in `docs/reference/` restano quelle originali (abito verde) usate per generare le clip.
