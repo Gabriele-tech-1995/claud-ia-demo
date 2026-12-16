@@ -234,21 +234,27 @@
    pianeta, la fascia delle lingue e l'accesso. Quando un campo ha il fuoco il modulo sale in alto, così la
    tastiera non copre nulla. */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th { --k: min(0.74vh, 1.72vw); --px: 50vw; --hy: 39vh; --R: calc(104 * var(--k)); --fh: calc(84 * var(--k)); --vis: 0.58; }
+  /* la testa di Claudia parte sotto l'intestazione: il volto resta libero */
+  /* e l'orizzonte scende solo quanto lo spazio sotto lo permette (--need: altezza di lingue + accesso) */
+  .th { --need: 520px; --k: min(0.74vh, 1.72vw); --px: 50vw; --hy: max(24vh, min(41vh, calc(100vh - var(--need)))); --R: calc(104 * var(--k)); --vis: 0.55; --fh: calc((var(--hy) - 9.5vh) / var(--vis)); }
   .th-leaf { left: calc(var(--px) - 34 * var(--k)); height: calc(120 * var(--k)); width: calc(48 * var(--k)); top: calc(var(--hy) - 111 * var(--k)); }
   .th-sun { left: calc(var(--px) + 21 * var(--k)); }
   .th-shade { background: linear-gradient(180deg, transparent calc(var(--hy) + 3 * var(--k)), rgba(3, 12, 5, 0.62) calc(var(--hy) + 22 * var(--k)), rgba(3, 12, 5, 0.86) 100%); }
-  .th-top { height: 7.5vh; min-height: 50px; padding: 0 20px; }
-  .th-brand-co { font-size: 17px; }
+  /* intestazione: il nome dell'azienda e, sotto, quello dell'assistente; in alto a sinistra, lontano dal volto */
+  .th-top { height: auto; min-height: 0; padding: 18px 26px 0; align-items: flex-start; }
+  .th-brand { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .th-brand-co { font-size: 15.5px; line-height: 1; letter-spacing: 0; }
+  .th-brand-ia { padding-left: 0; border-left: 0; gap: 6px; font-size: 10px; letter-spacing: 0.24em; opacity: 0.92; }
+  .th-brand-ia svg { width: 14px; height: 14px; }
   .th-ai { display: none; }
-  .th-col { left: 20px; right: 20px; width: auto; max-width: 460px; margin: 0 auto; top: calc(var(--hy) + 1.6vh); display: flex; flex-direction: column; }
+  .th-col { left: 26px; right: 26px; width: auto; max-width: 440px; margin: 0 auto; top: calc(var(--hy) + 2.1vh); display: flex; flex-direction: column; }
 
   /* le lingue: una fascia che scorre sulla superficie, appena sotto l'orizzonte */
   .th-net { display: none; }
-  .th-langs { transform: none; order: -1; flex: none; position: relative; left: auto; top: auto; width: auto; height: auto; display: flex; gap: 4px; margin: 0 -20px 1.4vh; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+  .th-langs { transform: none; order: -1; flex: none; position: relative; left: auto; top: auto; width: auto; height: auto; display: flex; gap: 4px; margin: 0 -26px 2vh; padding: 2px 26px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); }
   .th-langs::-webkit-scrollbar { display: none; }
-  .th-langs button { position: relative; flex: none; width: auto; height: 34px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; border: 1px solid transparent; transform: none; scroll-snap-align: center; transition: background 0.3s, border-color 0.3s; }
+  .th-langs button { position: relative; flex: none; width: auto; height: 32px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; border: 1px solid transparent; transform: none; scroll-snap-align: center; transition: background 0.3s, border-color 0.3s; }
   .th-langs-dot { display: none; }
   .th-langs-code, .th-langs-name { position: static; transform: none !important; }
   .th-langs-code { font-size: 12.5px; text-shadow: none; }
@@ -261,38 +267,42 @@
   .th-say h1 { font-size: clamp(22px, 3.3vh, 36px); }
   .th-line { display: inline-block; vertical-align: bottom; }
   .th-line:first-child { margin-right: 0.28em; }
-  .th-sub { margin-top: 0.6vh; font-size: clamp(12.5px, 1.6vh, 16px); line-height: 1.4; }
-  .th-act { margin-top: 1.6vh; max-width: none; }
-  .th-field { margin-bottom: 8px; }
-  .th-field input { height: 48px; font-size: 16px; }
-  .th-ctx { margin-top: 8px; }
+  .th-sub { margin-top: 0.7vh; font-size: clamp(12.5px, 1.6vh, 16px); line-height: 1.42; }
+  .th-act { margin-top: 2.2vh; max-width: none; }
+  .th-field { margin-bottom: 10px; }
+  .th-field input { height: 46px; font-size: 16px; border-radius: 13px; }
+  /* identità demo: un piccolo controllo a segmenti, chiaro ma non protagonista */
+  .th-ctx { margin-top: 14px; }
   .th-ctx small { display: none; }
   .th-ctx legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .th-ctx-opts { width: 100%; }
-  .th-ctx-opts label { flex: 1; text-align: center; font-size: 12.5px; white-space: nowrap; padding: 8px 6px; }
-  .th-error { min-height: 0; margin: 6px 0; }
+  .th-ctx-opts { padding: 2px; border-radius: 10px; background: rgba(6, 22, 6, 0.3); border-color: rgba(223, 247, 205, 0.16); }
+  .th-ctx-opts label { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .th-ctx-opts label.on { color: #fff; background: rgba(223, 247, 205, 0.16); box-shadow: inset 0 0 0 1px rgba(223, 247, 205, 0.5); }
+  .th-error { min-height: 0; margin: 8px 0 0; }
   .th-error:empty { display: none; }
-  .th-go, .th-guest { font-size: 12.5px; letter-spacing: 0.11em; white-space: nowrap; padding: 0 18px 0 16px; }
-  .th-go { height: 52px; margin-top: 10px; }
-  .th-guest { height: 48px; margin-top: 8px; }
-  .th-switch { margin-top: 6px; }
-  .th-demo { font-size: 10.5px; margin-top: 4px; }
+  /* pulsanti: il primario è luce, il secondario un contorno sottile; più bassi e meno massicci */
+  .th-go, .th-guest { border-radius: 14px; font-size: 12px; letter-spacing: 0.13em; white-space: nowrap; padding: 0 18px 0 16px; }
+  .th-go { height: 48px; margin-top: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 14px 34px -18px rgba(170, 245, 125, 0.9), 0 0 22px -10px rgba(190, 255, 150, 0.55); }
+  .th-guest { height: 44px; margin-top: 10px; border-color: rgba(223, 247, 205, 0.3); background: rgba(6, 22, 6, 0.18); font-weight: 500; color: rgba(244, 248, 239, 0.9) !important; }
+  .th-arrow { width: 22px; }
+  .th-switch { margin-top: 14px; font-size: 13px; }
+  .th-demo { font-size: 10.5px; margin-top: 8px; line-height: 1.5; }
   .th-skip { top: auto; bottom: 2.4vh; right: 50%; transform: translateX(50%); }
 
   /* un campo ha il fuoco: il modulo sale in alto, la scena si attenua, la tastiera ha tutto lo spazio */
   .th[data-kb='1'] .th-scrim { opacity: 1; }
-  .th[data-kb='1'] .th-col { top: 9vh; }
+  .th[data-kb='1'] .th-col { top: 11vh; }
   .th[data-kb='1'] .th-langs, .th[data-kb='1'] .th-sub, .th[data-kb='1'] .th-demo, .th[data-kb='1'] .th-switch { display: none; }
   .th[data-crossing='1'] .th-col { top: 60vh; text-align: center; }
 }
-/* telefoni bassi: la scena cede spazio al modulo */
-@media (max-width: 760px) and (max-height: 700px) { .th { --hy: 30vh !important; } }
+/* telefoni bassi o stretti: la frase di presentazione lascia spazio, i pulsanti stringono il testo */
 @media (max-aspect-ratio: 3/2) and (max-height: 760px), (max-width: 760px) and (max-height: 760px) {
-  .th { --hy: 34vh; --k: min(0.66vh, 1.72vw); }
+  .th { --need: 478px; }
   .th-sub { display: none; }
 }
-@media (max-aspect-ratio: 3/2) and (max-height: 640px), (max-width: 760px) and (max-height: 640px) {
-  .th { --hy: 26vh; }
+@media (max-width: 380px) {
+  .th-go, .th-guest { font-size: 11.5px; letter-spacing: 0.09em; padding: 0 14px 0 13px; }
+  .th-go-label { gap: 9px; }
 }
 
 /* schermi larghi ma bassi (portatili piccoli, telefono in orizzontale) */
