@@ -205,6 +205,8 @@
 .th-demo-short { display: none; }
 .th-demo { margin: 1.2vh 0 0; font-size: 11.5px; line-height: 1.45; color: rgba(244, 248, 239, 0.6); max-width: 38em; }
 
+.th-start, .th-backlink { display: none; }
+
 /* ── le dieci lingue: una rete di nodi sulla superficie del pianeta ── */
 .th-langs { position: fixed; z-index: 7; left: var(--px); top: calc(var(--hy) + var(--R)); width: 0; height: 0; transition: opacity 0.4s; transform: rotate(var(--spin, 0deg)); }
 .th-net { position: absolute; left: calc(-1 * var(--R)); top: calc(-1 * var(--R)); width: calc(2 * var(--R)); height: calc(2 * var(--R)); overflow: visible; pointer-events: none; }
@@ -251,7 +253,24 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   /* la testa di Claudia parte sotto l'intestazione: il volto resta libero */
   /* e l'orizzonte scende solo quanto lo spazio sotto lo permette (--need: altezza di lingue + accesso) */
-  .th { --need: 456px; /* valore iniziale: poi lo misura Entrance.tsx */ --k: min(calc(var(--u) * 0.74), 1.72vw); --px: 50vw; --hy: max(calc(var(--u) * 15), min(calc(var(--u) * 41), calc(calc(var(--u) * 100) - var(--need)), calc(calc(var(--u) * 100) - 478px))); --R: calc(104 * var(--k)); --vis: 0.55; --fh: calc((var(--hy) - calc(var(--u) * 9.5)) / var(--vis)); }
+  /* il pianeta è più tondo e l'orizzonte dipende dal momento:
+     - copertina (data-open='0'): orizzonte basso → Claudia grande, tanto cielo;
+     - campi (data-open='1'): orizzonte abbastanza alto perché email e password stiano sopra la tastiera
+       (linea della tastiera su iPhone ≈ altezza visibile − 255px). --need è l'altezza di ciò che sta sotto. */
+  .th { --need: 300px; --k: min(calc(var(--u) * 0.74), 1.72vw); --px: 50vw; --R: 88vw; --vis: 0.55;
+    --hy: max(calc(var(--u) * 24), min(calc(var(--u) * 64), calc(calc(var(--u) * 100) - var(--need))));
+    --fh: min(calc((var(--hy) - calc(var(--u) * 9.5)) / var(--vis)), 172vw); }
+  .th[data-view='entrance'][data-open='1'] { --hy: max(calc(var(--u) * 15), min(calc(var(--u) * 41), calc(calc(var(--u) * 100) - var(--need)), calc(calc(var(--u) * 100) - 458px))); }
+  .th[data-live='1'] { transition: --hy 0.9s var(--move), --fh 0.9s var(--move); }
+  .th-stars { opacity: 1; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%); mask-image: linear-gradient(180deg, #000 45%, transparent 96%); }
+  /* copertina: titolo grande e un solo pulsante */
+  .th[data-open='0'] .th-act { display: none; }
+  .th[data-open='0'] .th-start { display: flex; order: 1; margin-top: 16px; }
+  .th[data-open='0'] .th-say h1 { font-size: clamp(27px, 4.4vh, 42px); line-height: 1.08; }
+  .th[data-open='0'] .th-line { display: block; margin-right: 0; }
+  .th:not([data-stage='ready']) .th-start { opacity: 0; transform: translateY(14px); pointer-events: none; }
+  .th-start { transition: opacity 0.5s ease, transform 0.6s var(--ease); }
+  .th[data-open='1'] .th-backlink { display: block; margin: 10px auto 0; font-size: 12.5px; }
   .th-leaf { left: calc(var(--px) - 34 * var(--k)); height: calc(120 * var(--k)); width: calc(48 * var(--k)); top: calc(var(--hy) - 111 * var(--k)); }
   .th-sun { left: calc(var(--px) + 21 * var(--k)); }
   .th-shade { background: linear-gradient(180deg, transparent calc(var(--hy) + 3 * var(--k)), rgba(3, 12, 5, 0.62) calc(var(--hy) + 22 * var(--k)), rgba(3, 12, 5, 0.86) 100%); }
@@ -316,7 +335,8 @@
   .th[data-crossing='1'] .th-col { top: calc(var(--u) * 60); text-align: center; }
 }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th[data-view='inside'] { --hy: calc(var(--u) * 26); }
+  /* dentro: Claudia grande; saluto e casella restano sopra la linea della tastiera (255 + ~130px) */
+  .th[data-view='inside'] { --hy: max(calc(var(--u) * 22), min(calc(var(--u) * 44), calc(calc(var(--u) * 100) - 384px))); }
 }
 /* lo spazio non basta: prima si rinuncia alla nota demo, poi alla frase di presentazione (mai allo scorrimento) */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {

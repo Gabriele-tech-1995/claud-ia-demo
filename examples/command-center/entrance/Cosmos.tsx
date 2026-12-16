@@ -111,11 +111,12 @@ function paintStars(canvas: HTMLCanvasElement, W: number, H: number) {
   ctx.scale(dpr, dpr);
   let s = 77;
   const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const count = Math.round((W * H) / 5200);
+  const phone = W < 600;
+  const count = Math.round((W * H) / (phone ? 2400 : 5200)); // su telefono il cielo è piccolo: più stelle, più vive
   for (let i = 0; i < count; i++) {
     const x = rnd() * W, y = rnd() * H * 0.86, m = rnd();
-    const size = m > 0.96 ? 1.5 : m > 0.8 ? 1 : 0.6;
-    ctx.fillStyle = `rgba(${225 + rnd() * 30}, 255, ${215 + rnd() * 40}, ${0.25 + m * 0.6})`;
+    const size = (m > 0.96 ? 1.5 : m > 0.8 ? 1 : 0.6) * (phone ? 1.25 : 1);
+    ctx.fillStyle = `rgba(${225 + rnd() * 30}, 255, ${215 + rnd() * 40}, ${(phone ? 0.52 : 0.25) + m * 0.6})`;
     ctx.beginPath();
     ctx.arc(x, y, size, 0, 6.3);
     ctx.fill();

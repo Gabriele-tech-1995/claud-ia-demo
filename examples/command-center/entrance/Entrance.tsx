@@ -54,6 +54,9 @@ export function Entrance({
   const [stage, setStage] = useState<Stage>(first ? 'opening' : 'ready');
   const [mode, setMode] = useState<AuthMode>('signin');
   const [crossing, setCrossing] = useState(false);
+  // su telefono l'ingresso è in due tempi: prima la "copertina" con Claudia grande, poi (toccando Accedi) i campi
+  const [open, setOpen] = useState(false);
+  const [live, setLive] = useState(false); // dopo il primo istante i cambi di scena sono animati
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
@@ -189,10 +192,15 @@ export function Entrance({
 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
+  useEffect(() => {
+    const id = setTimeout(() => setLive(true), 600);
+    return () => clearTimeout(id);
+  }, []);
+
   // lo stato di questa vista diventa attributi sulla radice del mondo
   useEffect(() => {
-    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, guest: GUEST ? 1 : 0, tight });
-  }, [setScene, stage, mode, first, inside, crossing, typing, tight]);
+    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
+  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live]);
 
   return (
     <>
@@ -221,8 +229,20 @@ export function Entrance({
             </>
           )}
         </section>
+        {/* copertina (solo telefono): un unico pulsante; i campi arrivano dopo */}
+        <button type="button" className="th-go th-start" onClick={() => setOpen(true)}>
+          <span className="th-go-label">{t.signIn}</span>
+          <span className="th-go-core">
+            <svg className="th-arrow" width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M1 6h23M19.5 1.5 24 6l-4.5 4.5" />
+            </svg>
+          </span>
+        </button>
         <section className="th-act">
           <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={GUEST ? () => void enter(guestSession()) : undefined} onSubmit={submit} onTyping={onTyping} />
+          <button type="button" className="th-link th-backlink" onClick={() => setOpen(false)}>
+            {t.back}
+          </button>
           <p className="th-demo">
             <span className="th-demo-long">{t.demo}</span>
             <span className="th-demo-short">{t.demoShort}</span>
