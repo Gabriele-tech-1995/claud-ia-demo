@@ -29,5 +29,5 @@ mostrare le due esperienze. Le traduzioni diverse dall'italiano sono dimostrativ
 conversazione è per ora in italiano. Il marchio Evergreen Life è reso con una firma tipografica: nessun logo
 ufficiale è riprodotto.
 
-Versioni precedenti dell'ingresso: tag git `ingresso-v1-prima-del-redesign` (login a scheda) e
-`ingresso-v2-soglia` (soglia a foglia con anelli dorati).
+Versioni precedenti dell'ingresso: rami `archivio/ingresso-v1` (login a scheda) e `archivio/ingresso-v2-soglia`
+(soglia a foglia con anelli dorati).
