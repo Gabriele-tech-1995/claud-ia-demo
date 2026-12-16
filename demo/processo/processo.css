@@ -72,3 +72,18 @@ figure.wide { margin-top: 14px; }
   .n { font-size: 40px; }
   .top nav a:last-child { display: none; }
 }
+
+/* riquadri "Come si fa" e ricetta */
+.how { margin-top: 18px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; padding: 16px 18px; max-width: 860px; }
+.how-t { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.how dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
+.how dt { color: var(--olive); font-weight: 600; }
+.how dd { margin: 0; color: #3f4b43; }
+.how code, .recipe code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f1ede4; padding: 1px 5px; border-radius: 4px; }
+.how-p { margin: 12px 0 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: #4a5650; background: #faf8f3; border-radius: 8px; padding: 10px 12px; }
+.how-p span { display: block; font: 600 11px/1.4 'Inter Variable', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.steps { max-width: 860px; padding-left: 1.3em; }
+.steps li { margin: 10px 0; }
+.docs, .cost { max-width: 860px; }
+.docs a { margin: 0 2px; }
+@media (max-width: 860px) { .how dl { grid-template-columns: 1fr; gap: 2px; } .how dd { margin-bottom: 8px; } }
