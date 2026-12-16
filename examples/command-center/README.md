@@ -4,7 +4,7 @@ Luce, avorio, editoriale. Claudia a sinistra, in uno spazio vuoto e luminoso; a 
 **composizione** che nasce da ogni richiesta, impaginata in una griglia a moduli. Quando entra uno specialista,
 Claudia fa un passo di lato e la sua presenza compare accanto a lei; poi riprende la parola.
 
-L'ingresso è «La Soglia»: vedi [`entrance/README.md`](entrance/README.md).
+L'ingresso è «Orizzonte»: vedi [`entrance/README.md`](entrance/README.md).
 
 Paradigma, account dimostrativi ed esempi di richieste: vedi [`../shared-ui/README.md`](../shared-ui/README.md).
 Controlli presenti: voce, cronologia, nuova conversazione, lingua, account (con impostazioni ed Esci). Nessuna domanda

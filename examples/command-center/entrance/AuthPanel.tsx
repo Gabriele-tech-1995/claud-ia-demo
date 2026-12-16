@@ -14,12 +14,6 @@ export interface Credentials {
   name?: string;
 }
 
-const Arrow = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M4 12h15M13 6l6 6-6 6" />
-  </svg>
-);
-
 export function AuthPanel({
   t,
   mode,
@@ -71,18 +65,11 @@ export function AuthPanel({
     return (
       <div className="th-choice" key="choice">
         <button className="th-opt th-opt--main" onClick={() => onMode('signin')} disabled={busy}>
-          <span>
-            <strong>{t.signIn}</strong>
-            <small>{t.signInHint}</small>
-          </span>
-          <Arrow />
+          {t.signIn}
         </button>
         <button className="th-opt" onClick={onGuest} disabled={busy}>
-          <span>
-            <strong>{t.guest}</strong>
-            <small>{t.guestHint}</small>
-          </span>
-          {busy ? <ClaudiaMark size={22} working /> : <Arrow />}
+          {busy ? <ClaudiaMark size={20} working /> : null}
+          {t.guest}
         </button>
       </div>
     );

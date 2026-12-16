@@ -21,12 +21,14 @@ export function App() {
 
   const enter = (s: Session) => {
     const html = document.documentElement;
-    html.classList.add('th-handoff');
+    // th-arrived resta finché si è dentro (la scena interna non deve "ricomparire"); th-handoff dura pochi istanti
+    html.classList.add('th-arrived', 'th-handoff');
     setTimeout(() => html.classList.remove('th-handoff'), HANDOFF_MS);
     setSession(s);
   };
 
   const exit = () => {
+    document.documentElement.classList.remove('th-arrived');
     avatar.reset();
     setSession(null);
   };

@@ -1,93 +1,83 @@
 /**
- * Ambiente grafico della soglia: solo scenografia, nessuna logica.
- * Due grandi anelli — la natura (con le foglie) e l'intelligenza (con le tacche di uno strumento) — si
- * sovrappongono; la loro intersezione è un'apertura a forma di foglia da cui filtra la luce del mondo Evergreen.
- * La geometria è tutta in variabili CSS (--th-o distanza, --th-m apertura), così aprirsi e attraversare
- * la soglia sono la stessa forma che si muove.
+ * Ambiente grafico dell'ingresso: solo scenografia, nessuna logica.
+ * L'orizzonte del "mondo Evergreen" — un pianeta verde all'alba — e, alle spalle di Claudia, una grande foglia
+ * d'olivo fatta di luce: le sue nervature si diramano come una rete di nodi. La natura che si fa intelligenza.
+ * Posizioni e dimensioni derivano dalle variabili CSS di entrance.css (--k, --px, --hy).
  */
-import type { CSSProperties, ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 
-const LEAVES = [148, 161, 174, 187, 200, 213, 247, 259];
+/** metà larghezza della foglia alla quota y (foglia lanceolata, come quella dell'olivo) */
+const half = (y: number) => 158 * Math.pow(Math.sin((Math.PI * (y - 20)) / 960), 0.75);
 
-function Branch({ className }: { className: string }) {
+interface Vein {
+  d: string;
+  twig: string;
+  nodes: [number, number, number][];
+}
+function veins(): Vein[] {
+  const out: Vein[] = [];
+  for (let y = 880; y > 130; y -= 58) {
+    for (const s of [-1, 1]) {
+      const ex = 200 + s * half(y - 70) * 0.93;
+      const ey = y - 78;
+      const mx = 200 + s * half(y) * 0.52;
+      const my = y - 34;
+      out.push({
+        d: `M200 ${y}Q${200 + s * half(y) * 0.5} ${y - 18} ${ex} ${ey}`,
+        twig: `M${mx} ${my}L${mx + s * 26} ${my + 30}`,
+        nodes: [
+          [ex, ey, 2.7],
+          [mx, my, 1.8],
+          [mx + s * 26, my + 30, 1.3],
+        ],
+      });
+    }
+  }
+  return out;
+}
+
+function LeafOfLight() {
+  const v = useMemo(veins, []);
+  const i = (k: number) => ({ ['--i' as string]: k }) as CSSProperties;
   return (
-    <svg className={className} viewBox="0 0 560 400" aria-hidden>
-      <path d="M0 0C160 90 330 180 560 360" fill="none" stroke="currentColor" strokeWidth="5" />
-      <g fill="currentColor">
-        <path d="M90 50c40-50 110-60 170-40-50 50-110 62-170 40z" />
-        <path d="M150 90c-10 60 20 120 70 150 14-60-14-120-70-150z" />
-        <path d="M230 130c50-40 120-40 170-10-55 40-118 42-170 10z" />
-        <path d="M290 170c-14 58 14 118 62 150 18-60-8-118-62-150z" />
-        <path d="M370 220c52-34 118-28 164 6-58 32-118 30-164-6z" />
-        <path d="M430 262c-10 56 20 110 66 138 14-56-14-112-66-138z" />
-        <path d="M40 20c-36 40-40 100-14 150 40-44 44-104 14-150z" />
-      </g>
+    <svg className="th-leaf" viewBox="0 0 400 1000" aria-hidden>
+      <path className="th-leaf-body" d="M200 20C362 250 374 700 200 980C26 700 38 250 200 20Z" />
+      <path className="th-vein th-vein--edge" pathLength={1} d="M200 980C26 700 38 250 200 20" style={i(2)} />
+      <path className="th-vein th-vein--edge" pathLength={1} d="M200 980C374 700 362 250 200 20" style={i(2)} />
+      <path className="th-vein th-vein--rib" pathLength={1} d="M200 980V20" style={i(0)} />
+      {v.map((x, k) => (
+        <g key={k} style={i(3 + Math.floor(k / 2))}>
+          <path className="th-vein" pathLength={1} d={x.d} />
+          <path className="th-vein th-vein--twig" pathLength={1} d={x.twig} />
+          {x.nodes.map(([cx, cy, r], n) => (
+            <circle key={n} className="th-node" cx={cx} cy={cy} r={r} />
+          ))}
+        </g>
+      ))}
+      {/* impulsi di luce che risalgono la foglia: la linfa come informazione */}
+      <path className="th-pulse" pathLength={1} d="M200 980V20" />
+      {[3, 8, 13, 18].map((k) => (
+        <path key={k} className="th-pulse th-pulse--side" pathLength={1} d={v[k].d} style={i(k)} />
+      ))}
     </svg>
   );
 }
 
-export function Environment({ words, children }: { words: { nature: string; intelligence: string }; children: ReactNode }) {
+export function Environment({ children }: { children: ReactNode }) {
   return (
     <div className="th-env">
-      <div className="th-wall" aria-hidden />
-
-      <div className="th-rings" aria-hidden>
-        {/* anello della natura: un ramo che si chiude in cerchio */}
-        <svg className="th-ring th-ring--n" viewBox="-100 -100 200 200">
-          <circle r="99.7" className="th-ring-line" />
-          <g className="th-ring-detail">
-            {LEAVES.map((a, k) => (
-              <path
-                key={a}
-                className="th-leaf"
-                transform={`rotate(${a}) translate(99.7 0) rotate(${k % 2 ? 62 : 118})`}
-                d="M0 0C2.2-1.7 5.6-2 8.4-.9C5.8 1.3 2.6 1.5 0 0Z"
-                style={{ ['--i' as string]: k } as CSSProperties}
-              />
-            ))}
-            <path id="th-arc-n" d="M-94 0A94 94 0 0 1 94 0" fill="none" stroke="none" />
-            <text className="th-word">
-              <textPath href="#th-arc-n" startOffset="27.5%" textAnchor="middle">
-                {words.nature}
-              </textPath>
-            </text>
-          </g>
-        </svg>
-        {/* anello dell'intelligenza: la precisione di uno strumento di misura */}
-        <svg className="th-ring th-ring--i" viewBox="-100 -100 200 200">
-          <circle r="99.7" className="th-ring-line" />
-          <g className="th-ring-detail">
-            {/* le tacche stanno solo sull'arco esterno, lontano dalla soglia */}
-            <path d="M25.21 -94.08A97.4 97.4 0 0 1 79.79 55.87" className="th-ticks" />
-            <path d="M25 -93.31A96.6 96.6 0 0 1 79.13 55.41" className="th-ticks th-ticks--long" />
-            <path id="th-arc-i" d="M-94 0A94 94 0 0 1 94 0" fill="none" stroke="none" />
-            <text className="th-word">
-              <textPath href="#th-arc-i" startOffset="72.5%" textAnchor="middle">
-                {words.intelligence}
-              </textPath>
-            </text>
-          </g>
-        </svg>
-      </div>
-
-      {/* spessore del muro, poi l'interno luminoso */}
-      <div className="th-jamb" aria-hidden />
-      <div className="th-door" aria-hidden>
-        <div className="th-light" />
-        <Branch className="th-shade th-shade--1" />
-        <Branch className="th-shade th-shade--2" />
-        <div className="th-day" />
-      </div>
-
-      {/* Claudia sta dietro il piano del muro: la stessa apertura la ritaglia mentre si affaccia */}
-      <div className="th-person">
-        <div className="th-contact" aria-hidden />
-        {children}
-      </div>
-
-      <div className="th-floor" aria-hidden>
-        <div className="th-spill" />
-      </div>
+      <div className="th-sky" aria-hidden />
+      <div className="th-dawn" aria-hidden />
+      {/* alone statico della foglia: la luce diffusa attorno alla rete */}
+      <svg className="th-leaf th-leaf--glow" viewBox="0 0 400 1000" aria-hidden>
+        <path className="th-leaf-body" d="M200 20C362 250 374 700 200 980C26 700 38 250 200 20Z" />
+      </svg>
+      <LeafOfLight />
+      <div className="th-beam" aria-hidden />
+      <div className="th-planet" aria-hidden />
+      {/* la luce del giorno: si allarga quando si entra, fino a diventare lo sfondo del Command Center */}
+      <div className="th-day" aria-hidden />
+      <div className="th-person">{children}</div>
     </div>
   );
 }

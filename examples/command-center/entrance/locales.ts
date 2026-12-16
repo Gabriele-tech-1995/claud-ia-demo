@@ -20,8 +20,8 @@ export const LANGS = [
 export type Lang = (typeof LANGS)[number]['code'];
 
 const it = {
-  hello: 'Piacere di conoscerti.',
-  iam: 'Sono CLAUD-IA.',
+  hello: 'Piacere,',
+  iam: 'sono CLAUD-IA.',
   sub: 'L’assistente virtuale di Evergreen Life. Qui la natura incontra l’intelligenza.',
   signIn: 'Accedi al tuo account',
   signInHint: 'I tuoi ordini e il tuo spazio',
@@ -57,7 +57,7 @@ export type Strings = typeof it;
 const DICT: Record<Lang, Strings> = {
   it,
   en: {
-    hello: 'A pleasure to meet you.',
+    hello: 'Hello,',
     iam: 'I’m CLAUD-IA.',
     sub: 'The virtual assistant of Evergreen Life. Where nature meets intelligence.',
     signIn: 'Sign in to your account',
@@ -90,8 +90,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA is a virtual assistant based on artificial intelligence. AI-generated character.',
   },
   fr: {
-    hello: 'Ravie de vous rencontrer.',
-    iam: 'Je suis CLAUD-IA.',
+    hello: 'Enchantée,',
+    iam: 'je suis CLAUD-IA.',
     sub: 'L’assistante virtuelle d’Evergreen Life. Ici, la nature rencontre l’intelligence.',
     signIn: 'Accéder à votre compte',
     signInHint: 'Vos commandes et votre espace',
@@ -123,8 +123,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA est une assistante virtuelle fondée sur l’intelligence artificielle. Personnage généré par IA.',
   },
   de: {
-    hello: 'Schön, Sie kennenzulernen.',
-    iam: 'Ich bin CLAUD-IA.',
+    hello: 'Sehr erfreut,',
+    iam: 'ich bin CLAUD-IA.',
     sub: 'Die virtuelle Assistentin von Evergreen Life. Hier trifft Natur auf Intelligenz.',
     signIn: 'Im Konto anmelden',
     signInHint: 'Ihre Bestellungen und Ihr Bereich',
@@ -156,8 +156,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA ist eine virtuelle Assistentin auf Basis künstlicher Intelligenz. KI-generierte Figur.',
   },
   es: {
-    hello: 'Encantada de conocerte.',
-    iam: 'Soy CLAUD-IA.',
+    hello: 'Encantada,',
+    iam: 'soy CLAUD-IA.',
     sub: 'La asistente virtual de Evergreen Life. Aquí la naturaleza se encuentra con la inteligencia.',
     signIn: 'Accede a tu cuenta',
     signInHint: 'Tus pedidos y tu espacio',
@@ -189,8 +189,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA es una asistente virtual basada en inteligencia artificial. Personaje generado con IA.',
   },
   pt: {
-    hello: 'Prazer em conhecer-te.',
-    iam: 'Sou a CLAUD-IA.',
+    hello: 'Muito prazer,',
+    iam: 'sou a CLAUD-IA.',
     sub: 'A assistente virtual da Evergreen Life. Aqui a natureza encontra a inteligência.',
     signIn: 'Entrar na tua conta',
     signInHint: 'As tuas encomendas e o teu espaço',
@@ -222,8 +222,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'A CLAUD-IA é uma assistente virtual baseada em inteligência artificial. Personagem gerada por IA.',
   },
   ro: {
-    hello: 'Îmi pare bine să te cunosc.',
-    iam: 'Sunt CLAUD-IA.',
+    hello: 'Încântată,',
+    iam: 'sunt CLAUD-IA.',
     sub: 'Asistenta virtuală Evergreen Life. Aici natura întâlnește inteligența.',
     signIn: 'Intră în contul tău',
     signInHint: 'Comenzile tale și spațiul tău',
@@ -255,8 +255,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA este o asistentă virtuală bazată pe inteligență artificială. Personaj generat cu IA.',
   },
   ru: {
-    hello: 'Приятно познакомиться.',
-    iam: 'Я — CLAUD-IA.',
+    hello: 'Очень приятно,',
+    iam: 'я — CLAUD-IA.',
     sub: 'Виртуальный ассистент Evergreen Life. Здесь природа встречается с интеллектом.',
     signIn: 'Войти в аккаунт',
     signInHint: 'Ваши заказы и ваше пространство',
@@ -288,8 +288,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA — виртуальный ассистент на основе искусственного интеллекта. Персонаж создан с помощью ИИ.',
   },
   lv: {
-    hello: 'Prieks iepazīties.',
-    iam: 'Es esmu CLAUD-IA.',
+    hello: 'Prieks iepazīties,',
+    iam: 'es esmu CLAUD-IA.',
     sub: 'Evergreen Life virtuālā asistente. Šeit daba satiek intelektu.',
     signIn: 'Ieiet savā kontā',
     signInHint: 'Jūsu pasūtījumi un jūsu telpa',
@@ -321,8 +321,8 @@ const DICT: Record<Lang, Strings> = {
     ai: 'CLAUD-IA ir virtuāla asistente, kas balstīta uz mākslīgo intelektu. Tēls veidots ar MI.',
   },
   bg: {
-    hello: 'Приятно ми е да се запознаем.',
-    iam: 'Аз съм CLAUD-IA.',
+    hello: 'Приятно ми е,',
+    iam: 'аз съм CLAUD-IA.',
     sub: 'Виртуалният асистент на Evergreen Life. Тук природата среща интелекта.',
     signIn: 'Вход в профила',
     signInHint: 'Вашите поръчки и вашето пространство',

@@ -1,9 +1,9 @@
 /**
- * La soglia — esperienza di ingresso del Command Center.
- * Regia della sequenza: l'ambiente si apre → Claudia si affaccia ed entra → saluta e invita → l'utente sceglie
- * (account oppure ospite) → si attraversa la soglia. Ogni parte ha il suo modulo: scenografia (Environment),
- * personaggio (AvatarStage), scelta e accesso (AuthPanel), lingua (locales, LanguagePicker), sessione
- * dimostrativa (session), transizione (crossing).
+ * L'ingresso del Command Center — «Orizzonte».
+ * Regia della sequenza: sorge il pianeta Evergreen e cresce la foglia di luce → Claudia compare e saluta →
+ * invita → l'utente sceglie (account oppure ospite) → si entra. Ogni parte ha il suo modulo: scenografia
+ * (Environment), personaggio (AvatarStage), scelta e accesso (AuthPanel), lingue (locales, LanguageHorizon,
+ * LanguagePicker), sessione dimostrativa (session), passaggio (crossing).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
@@ -12,6 +12,7 @@ import { AuthPanel, type AuthMode, type Credentials } from './AuthPanel';
 import { AvatarSlot } from './AvatarStage';
 import { crossThreshold } from './crossing';
 import { Environment } from './Environment';
+import { LanguageHorizon } from './LanguageHorizon';
 import { LanguagePicker } from './LanguagePicker';
 import { useLocale } from './locales';
 import { ClaudiaMark } from './Mark';
@@ -24,7 +25,7 @@ const withName = (text: string) => {
   return b === undefined ? text : (
     <>
       {a}
-      <span className="th-nb">CLAUD-IA</span>
+      <b className="th-nb">CLAUD-IA</b>
       {b}
     </>
   );
@@ -33,7 +34,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 2000, stepIn: 2700, invite: 2300, choice: 1300 };
+const T = { opening: 2100, arrive: 1300, invite: 1500, choice: 1000 };
 
 export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; host: HTMLElement; onEnter: (s: Session) => void }) {
   const { lang, setLang, t } = useLocale();
@@ -41,6 +42,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const [stage, setStage] = useState<Stage>(first ? 'opening' : 'ready');
   const [mode, setMode] = useState<AuthMode>('choice');
   const [crossing, setCrossing] = useState(false);
+  const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   const [inside, setInside] = useState(false); // Claudia ha finito di entrare dalla soglia
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = useRef<HTMLDivElement>(null);
@@ -69,21 +71,20 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
     return () => clearTimeout(id);
   }, [stage, ready]);
 
-  // ── la coreografia di Claudia: si affaccia, entra, saluta, poi resta in ascolto ──
+  // ── la coreografia di Claudia: prende forma nella luce, saluta, poi resta in ascolto ──
   const onStage = ready && stage !== 'opening';
   useEffect(() => {
     if (!onStage) return;
     let alive = true;
     (async () => {
-      const entered = avatar.setState('INTRO');
-      await sleep(prefersReduced() ? 0 : T.stepIn);
+      // alla prima visita saluta con la mano; ai ritorni è già lì, attenta
+      const hello = avatar.setState(first ? 'GREETING' : 'LISTENING');
+      await sleep(prefersReduced() ? 0 : T.arrive);
       if (!alive) return;
       insideRef.current = true;
       setInside(true);
-      await entered;
-      if (!alive || leaving.current) return;
-      if (first) await avatar.setState('GREETING');
-      if (alive && !leaving.current && avatar.state !== 'LISTENING') void avatar.setState('IDLE');
+      await hello;
+      if (alive && !leaving.current && (first || avatar.state === 'LISTENING')) void avatar.setState('IDLE');
     })();
     return () => {
       alive = false;
@@ -103,8 +104,10 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
     (typing: boolean) => {
       clearTimeout(quiet.current);
       if (leaving.current) return;
+      setTyping(true);
       if (typing && avatar.state === 'IDLE') void avatar.setState('LISTENING');
       quiet.current = window.setTimeout(() => {
+        setTyping(false);
         if (!leaving.current && avatar.state === 'LISTENING') void avatar.setState('IDLE');
       }, 1800);
     },
@@ -132,52 +135,53 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
   return (
-    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'}>
-      <Environment words={{ nature: t.nature, intelligence: t.intelligence }}>
+    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'}>
+      <Environment>
         <div className="th-figure">
           <AvatarSlot host={host} className="th-figure-slot" />
         </div>
       </Environment>
 
-      <section className="th-say" aria-live="polite">
-        {crossing ? (
-          <h1 key="cross">
-            <span className="th-line">
-              <span>{t.crossing}</span>
-            </span>
-          </h1>
-        ) : (
-          <>
-            <h1 key={lang}>
-              <span className="th-line">
-                <span>{t.hello}</span>
-              </span>
-              <span className="th-line">
-                <span>{withName(t.iam)}</span>
-              </span>
-            </h1>
-            <p className="th-sub">{t.sub}</p>
-          </>
-        )}
-      </section>
-
-      <section className="th-act">
-        <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={() => void enter(guestSession())} onSubmit={submit} onTyping={onTyping} />
-        <p className="th-demo">{mode === 'choice' ? t.demoTag : t.demo}</p>
-      </section>
-
-      <footer className="th-plinth">
+      <header className="th-top">
         <div className="th-brand">
-          <span className="th-brand-co">
-            Evergreen <em>Life</em>
-          </span>
+          <span className="th-brand-co">Evergreen Life</span>
           <span className="th-brand-ia">
-            <ClaudiaMark size={22} /> CLAUD-IA
+            <ClaudiaMark size={20} /> CLAUD-IA
           </span>
         </div>
-        <p className="th-ai">{t.ai}</p>
         <LanguagePicker lang={lang} onPick={setLang} t={t} />
-      </footer>
+      </header>
+
+      <main className="th-col">
+        <section className="th-say" aria-live="polite">
+          {crossing ? (
+            <h1 key="cross" className="th-h1--small">
+              <span className="th-line">
+                <span>{t.crossing}</span>
+              </span>
+            </h1>
+          ) : (
+            <>
+              <h1 key={lang}>
+                <span className="th-line">
+                  <span>{t.hello}</span>
+                </span>
+                <span className="th-line">
+                  <span>{withName(t.iam)}</span>
+                </span>
+              </h1>
+              <p className="th-sub">{t.sub}</p>
+            </>
+          )}
+        </section>
+        <section className="th-act">
+          <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={() => void enter(guestSession())} onSubmit={submit} onTyping={onTyping} />
+          <p className="th-demo">{mode === 'choice' ? t.demoTag : t.demo}</p>
+        </section>
+      </main>
+
+      <LanguageHorizon lang={lang} onPick={setLang} t={t} />
+      <p className="th-ai">{t.ai}</p>
 
       {stage !== 'ready' && (
         <button className="th-skip" onClick={skip}>
@@ -185,12 +189,8 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
         </button>
       )}
 
-      {/* copia invisibile della scena interna: serve solo a misurare dove arriveranno Claudia e gli anelli */}
+      {/* copia invisibile della scena interna: serve solo a misurare dove arriverà Claudia */}
       <div className="cc th-ghost" data-present="1" aria-hidden>
-        <div className="orbit">
-          <span className="ring ring--1" />
-          <span className="ring ring--3" />
-        </div>
         <div className="cc-figure" />
       </div>
     </div>
