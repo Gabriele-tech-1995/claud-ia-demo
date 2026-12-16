@@ -75,10 +75,10 @@
     radial-gradient(calc(34 * var(--k)) calc(44 * var(--k)) at calc(50% + 7 * var(--k)) calc(var(--cy) - 20 * var(--k)), #fffdf5, transparent 72%),
     linear-gradient(180deg, #efe6d0 0, #f8f2e3 calc(var(--cy) - 8 * var(--k)), #f3ead7 var(--hz), #e2d3b3 var(--hz), #d2c19b var(--floor)); }
 .th-shade { position: absolute; color: #1f3d2b; mix-blend-mode: multiply; pointer-events: none; transition: opacity 0.5s; }
-.th-shade--1 { width: calc(58 * var(--k)); left: calc(50% - 4 * var(--k)); top: calc(var(--cy) - 56 * var(--k)); opacity: 0.3; filter: blur(calc(0.7 * var(--k))); transform: rotate(14deg); transform-origin: 100% 0; animation: thSway 12s ease-in-out infinite alternate; }
-.th-shade--2 { width: calc(52 * var(--k)); left: calc(50% - 36 * var(--k)); top: calc(var(--cy) - 12 * var(--k)); opacity: 0.17; filter: blur(calc(1.5 * var(--k))); transform: rotate(206deg); transform-origin: 30% 40%; animation: thSway2 15s ease-in-out infinite alternate; }
-@keyframes thSway { to { transform: rotate(17.5deg) translateY(calc(1 * var(--k))); } }
-@keyframes thSway2 { to { transform: rotate(202deg) translateX(calc(1.4 * var(--k))); } }
+.th-shade--1 { width: calc(48 * var(--k)); left: calc(50% - 21 * var(--k)); top: calc(var(--cy) - 51 * var(--k)); opacity: 0.3; filter: blur(calc(0.55 * var(--k))); transform: rotate(22deg); animation: thSway 12s ease-in-out infinite alternate; }
+.th-shade--2 { width: calc(36 * var(--k)); left: calc(50% - 33 * var(--k)); top: calc(var(--cy) - 4 * var(--k)); opacity: 0.2; filter: blur(calc(1.3 * var(--k))); transform: rotate(200deg); animation: thSway2 15s ease-in-out infinite alternate; }
+@keyframes thSway { to { transform: rotate(25deg) translateY(calc(1.2 * var(--k))); } }
+@keyframes thSway2 { to { transform: rotate(196deg) translateX(calc(1.4 * var(--k))); } }
 .th-day { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
 
 /* ── Claudia: dentro la soglia, con i piedi sul pavimento ── */
@@ -206,7 +206,7 @@
 .th-handoff .cc .ring--1, .th-handoff .cc .ring--3 { animation: none; }
 
 /* ═══════════ schermi verticali: Claudia in alto nella sua soglia, parole e scelta sotto ═══════════ */
-@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th { --k: calc(min(0.56vh, 1.5vw) * var(--th-s)); --cy: calc(8vh + 51 * var(--k)); --floor: calc(var(--cy) + 36 * var(--k)); }
   .th-rings { -webkit-mask-image: linear-gradient(180deg, transparent 5vh, #000 9.5vh); mask-image: linear-gradient(180deg, transparent 5vh, #000 9.5vh); }
   .th-word { display: none; }
@@ -241,7 +241,7 @@
 }
 
 /* schermi larghi ma bassi (portatili piccoli, telefono in orizzontale) */
-@media (min-aspect-ratio: 1/1) and (max-height: 620px) {
+@media (min-aspect-ratio: 3/2) and (max-height: 620px) and (min-width: 761px) {
   .th-sub { display: none; }
   .th-act { top: calc(var(--cy) - 34 * var(--k)) !important; max-height: calc(var(--floor) - var(--cy) + 32 * var(--k)); overflow-y: auto; scrollbar-width: none; }
   .th-field input { height: 44px; padding-top: 16px; font-size: 15px; }
@@ -250,7 +250,7 @@
   .th-go { height: 42px; }
   .th-ai { display: none; }
 }
-@media (min-aspect-ratio: 1/1) and (max-width: 1100px) { .th-ai { display: none; } }
+@media (min-aspect-ratio: 3/2) and (max-width: 1100px) { .th-ai { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .th, .th *, .th *::before, .th *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
