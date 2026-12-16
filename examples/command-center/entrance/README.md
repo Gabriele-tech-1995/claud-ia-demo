@@ -3,8 +3,8 @@
 **Idea.** Evergreen è globale, e CLAUD-IA accoglie chi arriva. Lo spazio, l'alba vista dall'orbita e il pianeta
 Evergreen; alle spalle di Claudia una grande foglia d'olivo di luce, radicata dietro il pianeta, le cui nervature
 si diramano come una rete di nodi: la natura che si fa intelligenza. Claudia **sorge da dietro la curvatura del
-pianeta**, che ne nasconde in modo naturale la parte bassa. Le dieci lingue fanno parte del mondo: satelliti in
-orbita bassa su schermi larghi, una fascia sulla superficie su smartphone. Colore di marca `#315f23`, nessun oro.
+pianeta**, che ne nasconde in modo naturale la parte bassa, e saluta con la mano a ogni caricamento. Le dieci lingue
+fanno parte del mondo: una rete di nodi e rotte sulla superficie su schermi larghi, una fascia su smartphone. Colore di marca `#315f23`, nessun oro.
 Entrando, l'alba si allarga fino a diventare la luce del Command Center, il pianeta scende e Claudia raggiunge il
 suo posto senza mai sparire: è lo stesso canvas che cambia posto.
 
@@ -24,7 +24,7 @@ copre nulla e i pulsanti non si spostano sotto il dito.
 | `AvatarStage.tsx` | un solo canvas dell'avatar, spostato dalla soglia al Command Center |
 | `AuthPanel.tsx` | scelta, accesso e registrazione dimostrativi |
 | `session.ts` | sessione dimostrativa in memoria; flag "introduzione già vista" |
-| `locales.ts`, `LanguageHorizon.tsx` | dizionari locali per 10 lingue; satelliti sull'orizzonte (schermi larghi) o fascia sul pianeta (smartphone) |
+| `locales.ts`, `LanguageHorizon.tsx` | dizionari locali per 10 lingue; rete di nodi sulla superficie del pianeta (schermi larghi) o fascia (smartphone) |
 | `crossing.ts` | passaggio verso il Command Center (posizioni misurate sulla scena reale) |
 | `Mark.tsx` | il segno di CLAUD-IA: la foglia a rete |
 | `entrance.css` | tutto lo stile; la geometria deriva da poche variabili (`--k`, `--px`, `--hy`, `--R`) |

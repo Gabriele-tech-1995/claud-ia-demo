@@ -33,7 +33,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 1900, wave: 500, arrive: 1800, invite: 1500, choice: 900 };
+const T = { opening: 1900, wave: 350, arrive: 1700, invite: 1400, choice: 900 };
 
 export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; host: HTMLElement; onEnter: (s: Session) => void }) {
   const { lang, setLang, t } = useLocale();
@@ -81,12 +81,12 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
       setInside(true); // il CSS la fa salire oltre l'orizzonte
       await sleep(prefersReduced() ? 0 : T.wave);
       if (!alive) return;
-      // alla prima visita saluta con la mano mentre arriva; ai ritorni è semplicemente lì, attenta
-      const hello = avatar.setState(first ? 'GREETING' : 'LISTENING');
+      // il saluto con la mano è sempre il suo primo gesto, a ogni caricamento
+      const hello = avatar.setState('GREETING');
       await sleep(prefersReduced() ? 0 : T.arrive - T.wave);
       insideRef.current = true;
       await hello;
-      if (alive && !leaving.current && (first || avatar.state === 'LISTENING')) void avatar.setState('IDLE');
+      if (alive && !leaving.current && avatar.state === 'GREETING') void avatar.setState('IDLE');
     })();
     return () => {
       alive = false;
@@ -108,6 +108,24 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
       document.removeEventListener('keydown', out);
     };
   }, [keyboard]);
+
+  // profondità: con il mouse, stelle e foglia si spostano appena (solo dove c'è un puntatore preciso)
+  useEffect(() => {
+    if (prefersReduced() || !window.matchMedia?.('(pointer: fine)').matches) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        root.current?.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        root.current?.style.setProperty('--my', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+    window.addEventListener('pointermove', move);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const skip = useCallback(() => setStage('ready'), []);
   useEffect(() => {
@@ -169,6 +187,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
         </div>
       </header>
 
+      <div className="th-vignette" aria-hidden />
       <div className="th-scrim" aria-hidden />
       <main
         className="th-col"
