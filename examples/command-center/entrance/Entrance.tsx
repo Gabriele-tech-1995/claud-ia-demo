@@ -30,6 +30,8 @@ const withName = (text: string) => {
   );
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** variante di prova della parte bassa su smartphone (ospite e registrazione su una riga): ?lite=1 */
+const LITE = new URLSearchParams(window.location.search).has('lite');
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
@@ -171,7 +173,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
   return (
-    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'}>
+    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'} data-lite={LITE ? '1' : '0'}>
       <Environment>
         <div className="th-figure">
           <AvatarSlot host={host} className="th-figure-slot" />
@@ -217,7 +219,10 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
         </section>
         <section className="th-act">
           <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={() => void enter(guestSession())} onSubmit={submit} onTyping={onTyping} />
-          <p className="th-demo">{t.demo}</p>
+          <p className="th-demo">
+            <span className="th-demo-long">{t.demo}</span>
+            <span className="th-demo-short">{t.demoShort}</span>
+          </p>
         </section>
         {/* dopo il modulo nell'ordine di tastiera; su smartphone il CSS la riporta in cima alla colonna */}
         <LanguageHorizon lang={lang} onPick={setLang} t={t} />

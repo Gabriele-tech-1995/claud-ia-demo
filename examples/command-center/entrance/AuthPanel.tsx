@@ -139,13 +139,15 @@ export function AuthPanel({
         </span>
         <Arrow />
       </button>
-      <button type="button" className="th-guest" onClick={onGuest} disabled={busy}>
-        <span>{t.guest}</span>
-        <Arrow />
-      </button>
-      <button type="button" className="th-link th-switch" onClick={() => onMode(signup ? 'signin' : 'signup')} disabled={busy}>
-        {signup ? t.haveAccount : t.create}
-      </button>
+      <div className="th-alt">
+        <button type="button" className="th-guest" onClick={onGuest} disabled={busy}>
+          <span>{t.guest}</span>
+          <Arrow />
+        </button>
+        <button type="button" className="th-link th-switch" onClick={() => onMode(signup ? 'signin' : 'signup')} disabled={busy}>
+          {signup ? t.haveAccount : t.create}
+        </button>
+      </div>
     </form>
   );
 }
