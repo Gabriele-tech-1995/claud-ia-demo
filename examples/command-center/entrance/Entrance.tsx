@@ -13,7 +13,6 @@ import { AvatarSlot } from './AvatarStage';
 import { crossThreshold } from './crossing';
 import { Environment } from './Environment';
 import { LanguageHorizon } from './LanguageHorizon';
-import { LanguagePicker } from './LanguagePicker';
 import { useLocale } from './locales';
 import { ClaudiaMark } from './Mark';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
@@ -34,7 +33,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 2100, arrive: 1300, invite: 1500, choice: 1000 };
+const T = { opening: 1900, wave: 500, arrive: 1800, invite: 1500, choice: 900 };
 
 export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; host: HTMLElement; onEnter: (s: Session) => void }) {
   const { lang, setLang, t } = useLocale();
@@ -43,9 +42,11 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const [mode, setMode] = useState<AuthMode>('signin');
   const [crossing, setCrossing] = useState(false);
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
-  const [inside, setInside] = useState(false); // Claudia ha finito di entrare dalla soglia
+  const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
+  const [keyboard, setKeyboard] = useState(false); // su smartphone: un campo ha il fuoco, il modulo sale
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = useRef<HTMLDivElement>(null);
+  const col = useRef<HTMLElement>(null);
   const insideRef = useRef(false);
   const leaving = useRef(false);
   const quiet = useRef(0);
@@ -71,18 +72,19 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
     return () => clearTimeout(id);
   }, [stage, ready]);
 
-  // ── la coreografia di Claudia: prende forma nella luce, saluta, poi resta in ascolto ──
+  // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
   const onStage = ready && stage !== 'opening';
   useEffect(() => {
     if (!onStage) return;
     let alive = true;
     (async () => {
-      // alla prima visita saluta con la mano; ai ritorni è già lì, attenta
-      const hello = avatar.setState(first ? 'GREETING' : 'LISTENING');
-      await sleep(prefersReduced() ? 0 : T.arrive);
+      setInside(true); // il CSS la fa salire oltre l'orizzonte
+      await sleep(prefersReduced() ? 0 : T.wave);
       if (!alive) return;
+      // alla prima visita saluta con la mano mentre arriva; ai ritorni è semplicemente lì, attenta
+      const hello = avatar.setState(first ? 'GREETING' : 'LISTENING');
+      await sleep(prefersReduced() ? 0 : T.arrive - T.wave);
       insideRef.current = true;
-      setInside(true);
       await hello;
       if (alive && !leaving.current && (first || avatar.state === 'LISTENING')) void avatar.setState('IDLE');
     })();
@@ -90,6 +92,22 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
       alive = false;
     };
   }, [onStage, avatar, first]);
+
+  // il modulo resta in alto finché non si tocca fuori (o Esc): così i pulsanti non si spostano sotto il dito
+  useEffect(() => {
+    if (!keyboard) return;
+    const out = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : col.current?.contains(e.target as Node)) return;
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      setKeyboard(false);
+    };
+    document.addEventListener('pointerdown', out);
+    document.addEventListener('keydown', out);
+    return () => {
+      document.removeEventListener('pointerdown', out);
+      document.removeEventListener('keydown', out);
+    };
+  }, [keyboard]);
 
   const skip = useCallback(() => setStage('ready'), []);
   useEffect(() => {
@@ -135,7 +153,7 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));
 
   return (
-    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'}>
+    <div ref={root} className="th" data-stage={stage} data-mode={mode} data-first={first ? '1' : '0'} data-inside={inside ? '1' : '0'} data-crossing={crossing ? '1' : '0'} data-busy={typing || crossing ? '1' : '0'} data-kb={keyboard && !crossing ? '1' : '0'}>
       <Environment>
         <div className="th-figure">
           <AvatarSlot host={host} className="th-figure-slot" />
@@ -149,10 +167,14 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
             <ClaudiaMark size={20} /> CLAUD-IA
           </span>
         </div>
-        <LanguagePicker lang={lang} onPick={setLang} t={t} />
       </header>
 
-      <main className="th-col">
+      <div className="th-scrim" aria-hidden />
+      <main
+        className="th-col"
+        ref={col}
+        onFocus={(e) => e.target instanceof HTMLInputElement && e.target.type !== 'radio' && setKeyboard(true)}
+      >
         <section className="th-say" aria-live="polite">
           {crossing ? (
             <h1 key="cross" className="th-h1--small">
@@ -178,9 +200,10 @@ export function Entrance({ avatar, host, onEnter }: { avatar: AvatarController; 
           <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={() => void enter(guestSession())} onSubmit={submit} onTyping={onTyping} />
           <p className="th-demo">{t.demo}</p>
         </section>
+        {/* dopo il modulo nell'ordine di tastiera; su smartphone il CSS la riporta in cima alla colonna */}
+        <LanguageHorizon lang={lang} onPick={setLang} t={t} />
       </main>
 
-      <LanguageHorizon lang={lang} onPick={setLang} t={t} />
       <p className="th-ai">{t.ai}</p>
 
       {stage !== 'ready' && (

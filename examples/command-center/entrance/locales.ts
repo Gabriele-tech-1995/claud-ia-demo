@@ -22,7 +22,7 @@ export type Lang = (typeof LANGS)[number]['code'];
 const it = {
   hello: 'Piacere,',
   iam: 'sono CLAUD-IA.',
-  sub: 'L’assistente virtuale di Evergreen Life. Qui la natura incontra l’intelligenza.',
+  sub: 'L’assistente virtuale di Evergreen Life. Qui la natura incontra l’intelligenza, in tutto il mondo.',
   signIn: 'Accedi al tuo account',
   signInHint: 'I tuoi ordini e il tuo spazio',
   guest: 'Accedi come ospite',
@@ -59,7 +59,7 @@ const DICT: Record<Lang, Strings> = {
   en: {
     hello: 'Hello,',
     iam: 'I’m CLAUD-IA.',
-    sub: 'The virtual assistant of Evergreen Life. Where nature meets intelligence.',
+    sub: 'The virtual assistant of Evergreen Life. Where nature meets intelligence, worldwide.',
     signIn: 'Sign in to your account',
     signInHint: 'Your orders and your space',
     guest: 'Continue as a guest',
@@ -92,7 +92,7 @@ const DICT: Record<Lang, Strings> = {
   fr: {
     hello: 'Enchantée,',
     iam: 'je suis CLAUD-IA.',
-    sub: 'L’assistante virtuelle d’Evergreen Life. Ici, la nature rencontre l’intelligence.',
+    sub: 'L’assistante virtuelle d’Evergreen Life. Ici, la nature rencontre l’intelligence, partout dans le monde.',
     signIn: 'Accéder à votre compte',
     signInHint: 'Vos commandes et votre espace',
     guest: 'Continuer en tant qu’invité',
@@ -125,7 +125,7 @@ const DICT: Record<Lang, Strings> = {
   de: {
     hello: 'Sehr erfreut,',
     iam: 'ich bin CLAUD-IA.',
-    sub: 'Die virtuelle Assistentin von Evergreen Life. Hier trifft Natur auf Intelligenz.',
+    sub: 'Die virtuelle Assistentin von Evergreen Life. Hier trifft Natur auf Intelligenz – weltweit.',
     signIn: 'Im Konto anmelden',
     signInHint: 'Ihre Bestellungen und Ihr Bereich',
     guest: 'Als Gast fortfahren',
@@ -158,7 +158,7 @@ const DICT: Record<Lang, Strings> = {
   es: {
     hello: 'Encantada,',
     iam: 'soy CLAUD-IA.',
-    sub: 'La asistente virtual de Evergreen Life. Aquí la naturaleza se encuentra con la inteligencia.',
+    sub: 'La asistente virtual de Evergreen Life. Aquí la naturaleza se encuentra con la inteligencia, en todo el mundo.',
     signIn: 'Accede a tu cuenta',
     signInHint: 'Tus pedidos y tu espacio',
     guest: 'Continuar como invitado',
@@ -191,7 +191,7 @@ const DICT: Record<Lang, Strings> = {
   pt: {
     hello: 'Muito prazer,',
     iam: 'sou a CLAUD-IA.',
-    sub: 'A assistente virtual da Evergreen Life. Aqui a natureza encontra a inteligência.',
+    sub: 'A assistente virtual da Evergreen Life. Aqui a natureza encontra a inteligência, em todo o mundo.',
     signIn: 'Entrar na tua conta',
     signInHint: 'As tuas encomendas e o teu espaço',
     guest: 'Continuar como convidado',
@@ -224,7 +224,7 @@ const DICT: Record<Lang, Strings> = {
   ro: {
     hello: 'Încântată,',
     iam: 'sunt CLAUD-IA.',
-    sub: 'Asistenta virtuală Evergreen Life. Aici natura întâlnește inteligența.',
+    sub: 'Asistenta virtuală Evergreen Life. Aici natura întâlnește inteligența, în toată lumea.',
     signIn: 'Intră în contul tău',
     signInHint: 'Comenzile tale și spațiul tău',
     guest: 'Continuă ca vizitator',
@@ -257,7 +257,7 @@ const DICT: Record<Lang, Strings> = {
   ru: {
     hello: 'Очень приятно,',
     iam: 'я — CLAUD-IA.',
-    sub: 'Виртуальный ассистент Evergreen Life. Здесь природа встречается с интеллектом.',
+    sub: 'Виртуальный ассистент Evergreen Life. Здесь природа встречается с интеллектом — по всему миру.',
     signIn: 'Войти в аккаунт',
     signInHint: 'Ваши заказы и ваше пространство',
     guest: 'Продолжить как гость',
@@ -290,7 +290,7 @@ const DICT: Record<Lang, Strings> = {
   lv: {
     hello: 'Prieks iepazīties,',
     iam: 'es esmu CLAUD-IA.',
-    sub: 'Evergreen Life virtuālā asistente. Šeit daba satiek intelektu.',
+    sub: 'Evergreen Life virtuālā asistente. Šeit daba satiek intelektu — visā pasaulē.',
     signIn: 'Ieiet savā kontā',
     signInHint: 'Jūsu pasūtījumi un jūsu telpa',
     guest: 'Turpināt kā viesim',
@@ -323,7 +323,7 @@ const DICT: Record<Lang, Strings> = {
   bg: {
     hello: 'Приятно ми е,',
     iam: 'аз съм CLAUD-IA.',
-    sub: 'Виртуалният асистент на Evergreen Life. Тук природата среща интелекта.',
+    sub: 'Виртуалният асистент на Evergreen Life. Тук природата среща интелекта — по целия свят.',
     signIn: 'Вход в профила',
     signInHint: 'Вашите поръчки и вашето пространство',
     guest: 'Продължи като гост',
