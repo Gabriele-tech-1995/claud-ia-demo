@@ -231,7 +231,7 @@ export function Entrance({
         </section>
         {/* copertina (solo telefono): un unico pulsante; i campi arrivano dopo */}
         <button type="button" className="th-go th-start" onClick={() => setOpen(true)}>
-          <span className="th-go-label">{t.signIn}</span>
+          <span className="th-go-label">{t.start}</span>
           <span className="th-go-core">
             <svg className="th-arrow" width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M1 6h23M19.5 1.5 24 6l-4.5 4.5" />

@@ -270,6 +270,8 @@
   .th[data-open='0'] .th-line { display: block; margin-right: 0; }
   .th:not([data-stage='ready']) .th-start { opacity: 0; transform: translateY(14px); pointer-events: none; }
   .th-start { transition: opacity 0.5s ease, transform 0.6s var(--ease); }
+  /* etichette lunghe (tedesco, russo…) restano dentro la capsula anche sui telefoni stretti */
+  .th-start .th-go-label { font-size: min(15px, 3.75vw); letter-spacing: 0.1em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .th[data-open='1'] .th-backlink { display: block; margin: 10px auto 0; font-size: 12.5px; }
   .th-leaf { left: calc(var(--px) - 34 * var(--k)); height: calc(120 * var(--k)); width: calc(48 * var(--k)); top: calc(var(--hy) - 111 * var(--k)); }
   .th-sun { left: calc(var(--px) + 21 * var(--k)); }
