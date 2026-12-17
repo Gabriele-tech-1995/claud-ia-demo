@@ -1,8 +1,9 @@
 /**
- * L'ambiente di Roots: stessa geometria del mondo «In orbita» (variabili --px, --hy, --R, --k di entrance.css),
- * altra materia. Al posto dello spazio un uliveto nella luce del mattino; al posto del pianeta un grande banco
- * di pietra rotondo, dietro la cui curva sorge Claudia; al posto della foglia di luce un ramo d'olivo vero;
- * al posto delle stelle, foglie e pulviscolo nell'aria. Sul banco, la confezione di OLife.
+ * L'ambiente di Roots: usa le stesse quote dell'ingresso approvato (--px, --hy, --k di entrance.css), ma qui
+ * non c'è nessun mondo. Una sola fotografia: l'uliveto nella luce del mattino e, in primo piano, un banco di
+ * pietra dritto. Claudia sta dietro il banco: la stessa fotografia, ritagliata dal bordo del banco in giù, le
+ * passa davanti. Un ramo d'olivo in alto, fronde sfocate in primo piano, foglie e pulviscolo nell'aria e,
+ * sul banco, la confezione di OLife.
  * Solo scenografia, nessuna logica.
  */
 import type { CSSProperties, ReactNode } from 'react';
@@ -20,9 +21,8 @@ export function Scene({ children }: { children: ReactNode }) {
       <div className="rs-veil" aria-hidden />
       <div className="th-person">{children}</div>
       <div className="th-globe" aria-hidden>
-        <div className="rs-disc" />
-        <div className="rs-top" />
-        <div className="rs-edge" />
+        <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
+        <div className="rs-cast" />
         <img className="rs-dapple" src={ramo} alt="" />
         <div className="th-shade" />
       </div>
@@ -37,6 +37,8 @@ export function Scene({ children }: { children: ReactNode }) {
           <i key={k} style={{ ['--n' as string]: k } as CSSProperties} />
         ))}
       </div>
+      <img className="rs-frond rs-frond--a" src={ramo} alt="" aria-hidden />
+      <img className="rs-frond rs-frond--b" src={ramo} alt="" aria-hidden />
       <div className="th-vignette" aria-hidden />
     </div>
   );
