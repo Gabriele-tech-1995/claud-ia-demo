@@ -224,60 +224,33 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   L'OMBRA DELL'ULIVO (schermi larghi) — niente velo bianco.
-   A sinistra la scena è in penombra, come sotto la chioma di un albero: verde profondo che sfuma nel
-   paesaggio, fronde fuori fuoco in alto, macchie di sole che filtrano e si muovono piano.
-   I testi che stanno sull'ombra diventano avorio; campi e pulsanti restano di carta.
+   LA LUCE DEL MATTINO (schermi larghi) — chiaro, ma non un velo bianco.
+   Un bagliore caldo color crema che nasce dall'angolo in alto a sinistra e si spegne nel paesaggio con un
+   contorno morbido e irregolare; dentro, i raggi del sole e le ombre delle foglie che si muovono piano.
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .rs-veil { background:
-      radial-gradient(34% 26% at 15% 4%, rgba(8, 20, 6, 0.55), rgba(8, 20, 6, 0) 100%),
-      linear-gradient(90deg, rgba(14, 30, 10, 0.88) 0%, rgba(16, 34, 11, 0.8) 18%, rgba(18, 38, 13, 0.56) 31%, rgba(20, 40, 14, 0.24) 41%, rgba(20, 40, 14, 0) 50%); }
+      radial-gradient(62% 78% at 0% 0%, rgba(255, 248, 228, 0.98) 0%, rgba(255, 246, 224, 0.93) 32%, rgba(255, 244, 220, 0.6) 58%, rgba(255, 244, 220, 0) 82%),
+      radial-gradient(46% 62% at 4% 100%, rgba(253, 246, 230, 0.82) 0%, rgba(253, 246, 230, 0.5) 46%, rgba(253, 246, 230, 0) 80%),
+      linear-gradient(90deg, rgba(253, 246, 230, 0.8) 0%, rgba(253, 246, 230, 0.62) 15%, rgba(253, 246, 230, 0.26) 28%, rgba(253, 246, 230, 0) 39%); }
   .th--roots[data-view='inside'] .rs-veil { background:
-      radial-gradient(34% 26% at 15% 4%, rgba(8, 20, 6, 0.55), rgba(8, 20, 6, 0) 100%),
-      linear-gradient(90deg, rgba(14, 30, 10, 0.88) 0%, rgba(16, 34, 11, 0.82) 30%, rgba(18, 38, 13, 0.6) 44%, rgba(20, 40, 14, 0.26) 53%, rgba(20, 40, 14, 0) 61%); }
-  /* la chioma che fa ombra: fronde scure e fuori fuoco, in alto a sinistra */
-  .th--roots .rs-veil::before { content: ''; position: absolute; left: -9vw; top: -13vh; width: 46vw; aspect-ratio: 1127 / 579; background: url('./assets/ramo.webp') center / contain no-repeat; transform: rotate(-9deg) scaleX(-1); filter: blur(7px) brightness(0.34) saturate(0.8); opacity: 0.92; animation: rsCanopy 12s ease-in-out infinite alternate; }
-  @keyframes rsCanopy { from { transform: rotate(-10deg) scaleX(-1); } to { transform: rotate(-7.5deg) scaleX(-1) translateY(0.6vh); } }
-  /* il sole che filtra tra le foglie */
-  .th--roots .rs-veil::after { content: ''; position: absolute; left: 0; top: 0; width: 50vw; height: 100%; mix-blend-mode: screen; opacity: 0.55; animation: rsFlecks 9s ease-in-out infinite alternate;
-    background: radial-gradient(5vw 3.4vw at 9% 30%, rgba(255, 240, 180, 0.3), transparent 70%), radial-gradient(7vw 4.5vw at 34% 14%, rgba(255, 240, 180, 0.26), transparent 70%), radial-gradient(4vw 3vw at 52% 44%, rgba(255, 240, 180, 0.22), transparent 70%), radial-gradient(6vw 3.6vw at 20% 66%, rgba(255, 240, 180, 0.2), transparent 70%), radial-gradient(5vw 3vw at 62% 82%, rgba(255, 240, 180, 0.2), transparent 70%), radial-gradient(3.4vw 2.4vw at 44% 58%, rgba(255, 240, 180, 0.16), transparent 70%); }
-  @keyframes rsFlecks { from { transform: translate(-0.6vw, 0.3vh); opacity: 0.4; } to { transform: translate(0.7vw, -0.4vh); opacity: 0.62; } }
-  /* l'ombra continua sul banco, sotto il modulo */
-  .th--roots .th-shade { background: linear-gradient(90deg, rgba(14, 30, 10, 0.82) 0%, rgba(16, 34, 11, 0.72) 18%, rgba(18, 38, 13, 0.46) 31%, rgba(20, 40, 14, 0.18) 41%, rgba(20, 40, 14, 0) 49%); }
-  .th--roots[data-view='inside'] .th-shade { background: linear-gradient(90deg, rgba(14, 30, 10, 0.82) 0%, rgba(16, 34, 11, 0.74) 30%, rgba(18, 38, 13, 0.5) 44%, rgba(20, 40, 14, 0.2) 53%, rgba(20, 40, 14, 0) 60%); }
-  .th--roots[data-view='entrance'][data-clear='0'] .rs-veil { opacity: 0.55; }
+      radial-gradient(74% 82% at 0% 0%, rgba(255, 248, 228, 0.98) 0%, rgba(255, 246, 224, 0.93) 36%, rgba(255, 244, 220, 0.62) 62%, rgba(255, 244, 220, 0) 86%),
+      radial-gradient(56% 62% at 4% 100%, rgba(253, 246, 230, 0.82) 0%, rgba(253, 246, 230, 0.5) 46%, rgba(253, 246, 230, 0) 80%),
+      linear-gradient(90deg, rgba(253, 246, 230, 0.82) 0%, rgba(253, 246, 230, 0.7) 28%, rgba(253, 246, 230, 0.32) 42%, rgba(253, 246, 230, 0) 54%); }
+  /* le ombre delle foglie nella luce: tenui, verde oliva, mosse dal vento */
+  .th--roots .rs-veil::before { content: ''; position: absolute; left: -6vw; top: -9vh; width: 52vw; aspect-ratio: 1127 / 579; background: url('./assets/ramo.webp') center / contain no-repeat; transform-origin: 10% 0; transform: rotate(-4deg);
+    filter: blur(10px) saturate(0.55) brightness(0.62); opacity: 0.2; mix-blend-mode: multiply; animation: rsShade 11s ease-in-out infinite alternate; }
+  @keyframes rsShade { from { transform: rotate(-5.5deg); } to { transform: rotate(-2deg) translateY(0.5vh); } }
+  /* i raggi: sottili, dall'alto a sinistra */
+  .th--roots .rs-veil::after { content: ''; position: absolute; left: -4vw; top: -6vh; width: 62vw; height: 96vh; mix-blend-mode: soft-light; opacity: 0.7; animation: rsRays 14s ease-in-out infinite alternate;
+    background: repeating-conic-gradient(from 118deg at 2% -4%, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.55) 1.6deg, rgba(255, 255, 255, 0) 4.2deg, rgba(190, 170, 110, 0.16) 6deg, rgba(255, 255, 255, 0) 8.5deg);
+    -webkit-mask-image: radial-gradient(86% 96% at 2% 0%, #000 12%, transparent 74%); mask-image: radial-gradient(86% 96% at 2% 0%, #000 12%, transparent 74%); }
+  /* sul banco la luce è più leggera: la pietra resta pietra */
+  .th--roots .th-shade { background: radial-gradient(48% 150% at 0% 60%, rgba(253, 246, 230, 0.78) 0%, rgba(253, 246, 230, 0.52) 44%, rgba(253, 246, 230, 0) 78%); }
+  .th--roots[data-view='inside'] .th-shade { background: radial-gradient(60% 150% at 0% 60%, rgba(253, 246, 230, 0.78) 0%, rgba(253, 246, 230, 0.52) 44%, rgba(253, 246, 230, 0) 78%); }
   .th--roots .rs-branch-shadow { display: none; }
-
-  /* ciò che sta sull'ombra si legge in avorio */
-  .th--roots .th-brand-co { color: #f4efdf; }
-  .th--roots .th-brand-ia { color: #e8e2cf; border-left-color: rgba(244, 239, 223, 0.35); }
-  .th--roots .th-brand-ia svg { color: #cfe6a8; }
-  .th--roots .th-say h1 { color: #f7f2e4; text-shadow: 0 2px 22px rgba(6, 16, 4, 0.55); }
-  .th--roots .th-say h1 b { background: linear-gradient(100deg, #ffffff 0%, #e4f3c2 30%, #b5d97c 62%, #eef8d8 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; }
   .th--roots .th-say h1::before, .th--roots .cc-hello::before { display: none; }
-  .th--roots .th-sub { color: rgba(244, 239, 223, 0.88); text-shadow: 0 1px 10px rgba(6, 16, 4, 0.6); }
-  .th--roots .th-form-title { color: #f7f2e4; }
-  .th--roots .th-field input { background: rgba(253, 250, 242, 0.94); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 10px 24px -16px rgba(4, 12, 2, 0.9); }
-  .th--roots .th-field input:focus { box-shadow: 0 0 0 3px rgba(207, 230, 168, 0.55), 0 10px 24px -16px rgba(4, 12, 2, 0.9); }
-  .th--roots .th-ctx legend { color: rgba(244, 239, 223, 0.86); }
-  .th--roots .th-ctx small, .th--roots .th-demo { color: rgba(244, 239, 223, 0.74); text-shadow: 0 1px 6px rgba(6, 16, 4, 0.7); }
-  .th--roots .th-ctx-opts { background: rgba(253, 250, 242, 0.92); border-color: rgba(255, 255, 255, 0.5); }
-  .th--roots .th-error { color: #ffd9b0; }
-  .th--roots .th-go { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 0 0 1px rgba(207, 230, 168, 0.35), 0 18px 34px -16px rgba(4, 12, 2, 0.95); }
-  .th--roots .th-link:not(.th-switch) { color: rgba(244, 239, 223, 0.85) !important; text-decoration-color: rgba(244, 239, 223, 0.4); }
-  .th--roots .th-skip { color: rgba(244, 239, 223, 0.9) !important; }
-  /* dentro: saluto e risposte sull'ombra */
-  .th--roots .cc-hello { color: #f7f2e4; text-shadow: 0 2px 20px rgba(6, 16, 4, 0.55); }
-  .th--roots .caret { background: #cfe6a8; }
-  .th--roots .turn-text { color: #f7f2e4; text-shadow: 0 1px 14px rgba(6, 16, 4, 0.6); }
-  .th--roots .turn-a.past .turn-text { color: rgba(244, 239, 223, 0.8); }
-  .th--roots .turn-who--sp { background: rgba(253, 250, 242, 0.92); }
-  .th--roots .handoff-note { color: #cfe6a8; }
-  .th--roots .thinking { color: rgba(244, 239, 223, 0.88); }
-  .th--roots .think-dots i { background: #cfe6a8; }
-  .th--roots .cc-foot { color: rgba(244, 239, 223, 0.7); }
-  .th--roots .cc-loading { color: rgba(40, 32, 18, 0.8); }
+  .th--roots .th-field input { background: rgba(255, 253, 248, 0.8); box-shadow: 0 10px 22px -18px rgba(90, 70, 30, 0.55); }
 }
 
 @media (prefers-reduced-motion: reduce) {
