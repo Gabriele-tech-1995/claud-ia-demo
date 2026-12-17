@@ -35,7 +35,7 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
-const T = { opening: 650, out: 1900, pass: 1250, settle: 1800, wave: 250, arrive: 1300, invite: 450, choice: 400 };
+const T = { opening: 650, out: 1900, pass: 700, settle: 2350, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
   avatar,
