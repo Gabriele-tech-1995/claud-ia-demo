@@ -5,7 +5,7 @@
  * uliveto, banco di pietra, ramo d'olivo, confezione OLife, carta avorio.
  * La sessione è dimostrativa e vive solo in memoria: nessuna credenziale viene salvata o inviata.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC, claudiaBundledConfig } from '../../src/config/bundled';
 import type { Session } from '../shared-ui/data';
@@ -24,6 +24,28 @@ export function App() {
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
+
+  // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const set = (x: number, y: number) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        world.current?.style.setProperty('--mx', Math.max(-1, Math.min(1, x)).toFixed(3));
+        world.current?.style.setProperty('--my', Math.max(-1, Math.min(1, y)).toFixed(3));
+      });
+    };
+    const move = (e: PointerEvent) => e.pointerType !== 'touch' && set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    const tilt = (e: DeviceOrientationEvent) => e.gamma != null && e.beta != null && set(e.gamma / 24, (e.beta - 50) / 30);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('deviceorientation', tilt);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('deviceorientation', tilt);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const go = (s: Session | null) => {
     setShift(true);

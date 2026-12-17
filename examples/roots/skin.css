@@ -253,6 +253,45 @@
   .th--roots .th-field input { background: rgba(255, 253, 248, 0.8); box-shadow: 0 10px 22px -18px rgba(90, 70, 30, 0.55); }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   LA SCENA VIVE CON CLAUDIA
+   1. Reagisce a lei: quando parla la luce alle sue spalle pulsa e le foglie si muovono di più; quando pensa
+      la luce si abbassa e tutto trattiene il respiro.
+   2. Profondità: fronde davanti, Claudia e banco al centro, colline dietro si spostano a velocità diverse
+      seguendo il puntatore (o l'inclinazione del telefono).
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* 2 — tre piani */
+.th--roots .rs-photo { translate: calc(var(--mx, 0) * -20px) calc(var(--my, 0) * -8px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1.2s ease; }
+.th--roots .th-dawn { translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -5px); }
+.th--roots .th-person { translate: calc(var(--mx, 0) * 9px) 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.th--roots .rs-bottle { translate: calc(var(--mx, 0) * 13px) 0; }
+.th--roots .rs-branch { translate: calc(var(--mx, 0) * 34px) calc(var(--my, 0) * 16px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), top 1s var(--move), opacity 0.6s; }
+.th--roots .rs-frond { translate: calc(var(--mx, 0) * 58px) calc(var(--my, 0) * 26px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
+.th--roots .rs-air { translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 10px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* 1 — quando Claudia parla: la luce pulsa, le foglie si muovono di più */
+.th--roots .th-dawn { transition: opacity 1.2s ease, scale 1.2s ease; }
+.th--roots:has(.cc[data-phase='speaking']) .th-dawn { animation: rsSpeakLight 2.4s ease-in-out infinite; }
+@keyframes rsSpeakLight { 0%, 100% { opacity: 0.9; scale: 1; } 50% { opacity: 1; scale: 1.1; } }
+.th--roots:has(.cc[data-phase='speaking']) .rs-rays { opacity: 0.85; animation-duration: 5s; }
+.th--roots:has(.cc[data-phase='speaking']) .rs-branch, .th--roots:has(.cc[data-phase='speaking']) .rs-frond { animation-duration: 3.6s; }
+.th--roots:has(.cc[data-phase='speaking']) .rs-air i { animation-duration: 7s; }
+.th--roots:has(.cc[data-phase='speaking']) .th-figure { filter: drop-shadow(calc(0.6 * var(--k)) calc(-0.25 * var(--k)) calc(1.3 * var(--k)) rgba(255, 246, 214, 0.78)) drop-shadow(0 0 calc(4.2 * var(--k)) rgba(255, 240, 200, 0.36)); }
+/* quando pensa: la luce si abbassa, il vento si ferma */
+.th--roots:has(.cc[data-phase='thinking']) .rs-photo { filter: saturate(1.02) contrast(1.02) brightness(0.88); }
+.th--roots:has(.cc[data-phase='thinking']) .th-dawn { opacity: 0.45; scale: 0.92; }
+.th--roots:has(.cc[data-phase='thinking']) .rs-rays { opacity: 0.18; }
+.th--roots:has(.cc[data-phase='thinking']) .rs-branch, .th--roots:has(.cc[data-phase='thinking']) .rs-frond, .th--roots:has(.cc[data-phase='thinking']) .rs-air i { animation-play-state: paused; }
+.th--roots .rs-rays { transition: opacity 1.2s ease; }
+.th--roots[data-busy='1'] .rs-rays { opacity: 0.5; animation-duration: 14s; }
+
+/* su telefono, senza puntatore: la scena respira da sola, appena */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .rs-photo { transition: filter 1.2s ease; animation: rsDrift 18s ease-in-out infinite alternate; }
+  .th--roots[data-first='1'] .rs-env > .rs-photo { animation: rsDrift 18s ease-in-out infinite alternate; }
+  @keyframes rsDrift { from { translate: -7px 0; } to { translate: 7px 0; } }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rs-air { display: none; }
 }
