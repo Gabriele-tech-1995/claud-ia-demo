@@ -14,6 +14,7 @@ import { Entrance } from '../command-center/entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
+import { BlownLeaf } from './BlownLeaf';
 import { GREETINGS, usePeriod } from './greeting';
 import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
@@ -69,6 +70,7 @@ export function App() {
         </div>
       </Scene>
 
+      <BlownLeaf avatar={avatar} />
       <header className="th-top">
         {/* marchio di Evergreen Life (dal sito ufficiale) e, accanto, quello di CLAUD-IA (fornito dal committente) */}
         <div className="th-brand rs-lockup">

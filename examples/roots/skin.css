@@ -572,3 +572,7 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th--roots .th-ai { font-size: 10.5px; color: rgba(29, 42, 24, 0.72); }
 }
+
+/* la foglia soffiata da Claudia (gesto firma): davanti a lei e al banco, sotto le parole */
+.rs-blown { position: absolute; z-index: 4; pointer-events: none; user-select: none; will-change: transform, opacity; transform-origin: 50% 50%;
+  filter: drop-shadow(0 4px 5px rgba(40, 46, 20, 0.3)) brightness(1.08) saturate(1.1); }
