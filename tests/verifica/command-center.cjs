@@ -1,0 +1,103 @@
+const { chromium } = require('playwright');
+const OUT = require('path').join(__dirname, '..', 'out') + '/';
+const URL = 'http://127.0.0.1:4174/command-center/';
+const res = [];
+const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const errs = [];
+  const page = async (opts = {}) => { const p = await b.newPage({ viewport: { width: 1440, height: 900 }, ...opts }); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); return p; };
+  const reqs = [];
+
+  // 1 — introduzione completa senza toccare nulla, poi tastiera
+  let p = await page();
+  p.on('request', (r) => { if (r.method() !== 'GET') reqs.push(r.method() + ' ' + r.url()); });
+  await p.goto(URL);
+  ok(await p.locator('.th-skip').count() === 1, 'prima visita: introduzione con «Salta»');
+  await p.waitForFunction(() => document.querySelector('.th')?.dataset.stage === 'ready', null, { timeout: 15000 });
+  ok(true, 'introduzione arriva da sola alla scelta');
+  ok(await p.locator('.th-skip').count() === 0, '«Salta» sparisce a introduzione finita');
+  await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'email'), 'modulo subito in scena: il primo Tab va sull’email');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'password'), 'Invio sull’email porta alla password');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  ok((await p.locator('.th-error').innerText()).length > 5, 'campi vuoti: messaggio, non si entra');
+  await p.keyboard.press('Shift+Tab');
+  await p.keyboard.type('laura.bianchi@example.com'); await p.keyboard.press('Tab'); await p.keyboard.type('x');
+  await p.waitForTimeout(300);
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 8000 });
+  await p.waitForTimeout(7000);
+  ok((await p.locator('.cc-hello').getAttribute('aria-label') || '').includes('Laura'), 'dentro: saluto per nome (Laura), profilo Cliente');
+  ok(await p.evaluate(() => !Object.keys(sessionStorage).concat(Object.keys(localStorage)).some((k) => /laura|bianchi/i.test((sessionStorage.getItem(k) || '') + (localStorage.getItem(k) || '')))), 'nessuna credenziale in sessionStorage/localStorage');
+  ok(reqs.length === 0, 'nessuna richiesta di invio dati (' + reqs.length + ')');
+  // la conversazione interna funziona ancora
+  await p.fill('.cmd-bar input', 'Dov’è il mio ordine?'); await p.press('.cmd-bar input', 'Enter');
+  await p.waitForFunction(() => document.querySelector('.cc:not(.th-ghost)')?.getAttribute('data-phase') === 'done', null, { timeout: 40000 });
+  ok((await p.locator('.voices').innerText()).includes('in viaggio') && await p.locator('.blk').count() === 0, 'Command Center: risposta a testo sull’ordine, nessun modulo');
+  // uscita → soglia senza introduzione
+  await p.click('[aria-label="Account e impostazioni"]'); await p.click('.pop-exit');
+  await p.waitForSelector('.th-col', { timeout: 9000 });
+  ok(await p.locator('.th-skip').count() === 0 && await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'uscita: ritorno alla soglia, introduzione non riproposta');
+  // lingua: i punti sull'orizzonte
+  await p.click('.th-langs button[lang=de]'); await p.waitForTimeout(500);
+  ok((await p.locator('.th-say h1').innerText()).includes('ich bin'), 'cambio lingua dall’orizzonte: tedesco');
+  ok(await p.evaluate(() => document.documentElement.lang === 'de'), 'attributo lang aggiornato');
+  ok(await p.locator('.th-langs button[aria-pressed=true]').getAttribute('lang') === 'de', 'lingua attiva evidenziata');
+  for (const l of ['en', 'fr', 'es', 'pt', 'ro', 'ru', 'lv', 'bg', 'it']) await p.click(`.th-langs button[lang=${l}]`);
+  await p.waitForTimeout(300);
+  ok((await p.locator('.th-say h1').innerText()).includes('Ciao'), 'tutte e dieci le lingue selezionabili, ritorno all’italiano');
+  // registrazione simulata con contesto IV
+  await p.waitForTimeout(3000);
+  await p.click('.th-switch'); await p.waitForTimeout(700);
+  const f = p.locator('.th-field input');
+  await f.nth(0).fill('Paolo'); await f.nth(1).fill('p@example.com'); await f.nth(2).fill('x');
+  await p.click('.th-ctx-opts label:nth-child(2)');
+  await p.screenshot({ path: OUT + 'qa-signup.png' });
+  await p.click('.th-act .th-go');
+  await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 9000 }); await p.waitForTimeout(1500);
+  ok((await p.locator('.who-text').innerText()).toLowerCase().includes('incaricato') && (await p.locator('.who-text').innerText()).includes('Paolo'), 'registrazione simulata + contesto IV: Paolo, Incaricato');
+  await p.close();
+
+  // 2 — ospite, con salto dell'introduzione
+  p = await page();
+  await p.goto(URL); await p.waitForTimeout(600);
+  ok(await p.locator('.th-guest').count() === 0, '«Accedi come ospite» non è in schermata');
+  await p.goto(URL + '?ospite=1'); await p.waitForTimeout(900); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'Esc salta l’introduzione');
+  await p.click('.th-guest');
+  await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 12000 }); await p.waitForTimeout(800);
+  ok((await p.locator('.who-text').innerText()).includes('Ospite'), 'ospite (solo con ?ospite=1): ingresso senza credenziali');
+  await p.reload(); await p.waitForTimeout(1500);
+  ok(await p.locator('.th-col').count() === 1 && await p.locator('.th-skip').count() === 0, 'ricarica: sessione solo in memoria → soglia, senza introduzione');
+  await p.close();
+
+  // 2b — smartphone: menu lingua in testata
+  p = await page({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await p.goto(URL); await p.waitForTimeout(900); await p.click('.th-skip'); await p.waitForTimeout(500);
+  await p.tap('.th-langs button[lang=fr]'); await p.waitForTimeout(400);
+  ok((await p.locator('.th-say h1').innerText()).includes('je suis'), 'smartphone: cambio lingua dalla fascia sul pianeta (francese)');
+  await p.tap('.th-start'); await p.waitForTimeout(1500);
+  const y0 = (await p.locator('.th-col').boundingBox()).y;
+  await p.tap('.th-field input[type=email]'); await p.waitForTimeout(700);
+  ok((await p.locator('.th-col').boundingBox()).y === y0, 'smartphone: toccando un campo il modulo resta fermo');
+  await p.keyboard.type('m@example.com'); await p.tap('.th-field input[type=password]'); await p.keyboard.type('x');
+  await p.tap('.th-act .th-go');
+  await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 9000 });
+  ok(true, 'smartphone: accesso dimostrativo → Command Center');
+  await p.close();
+
+  // 3 — movimento ridotto
+  p = await page({ reducedMotion: 'reduce' });
+  await p.goto(URL + '?ospite=1'); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready') && await p.locator('.th-skip').count() === 0, 'movimento ridotto: nessuna introduzione animata, scelta subito disponibile');
+  await p.screenshot({ path: OUT + 'qa-reduced.png' });
+  await p.click('.th-guest');
+  await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 8000 });
+  ok(true, 'movimento ridotto: ingresso come ospite');
+  await p.close();
+
+  console.log(res.join('\n')); console.log('errori console:', JSON.stringify(errs.slice(0, 6)));
+  await b.close();
+})();
