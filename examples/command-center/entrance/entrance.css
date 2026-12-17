@@ -99,15 +99,21 @@
   -webkit-mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R)), transparent calc(100% - 2px), #000 100%);
   mask-image: radial-gradient(circle var(--R) at var(--px) calc(var(--hy) + var(--R)), transparent calc(100% - 2px), #000 100%); }
 .th-figure { position: absolute; height: var(--fh); width: calc(var(--fh) * 0.5625); left: calc(var(--px) - var(--fh) * 0.28125); top: calc(var(--hy) - var(--fh) * var(--vis)); transform-origin: 0 0;
-  /* fuori scena sta oltre il bordo destro dello schermo; poi si sporge a sbirciare (inclinata, si vede solo la testa)
-     e infine viene al suo posto. Vale per ogni schermo: le distanze sono misurate sulla figura e sulla finestra. */
-  --fw: calc(var(--fh) * 0.5625); transform-origin: 50% 96%;
-  translate: calc(100vw - var(--px) + var(--fw) * 0.62) 0; rotate: 0deg;
-  transition: translate 1.05s cubic-bezier(0.3, 0.9, 0.25, 1), rotate 0.95s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.8s ease;
+  /* Entra con la sua clip «intro»: lì il corpo è nascosto dietro un bordo verticale al 9,44% del fotogramma.
+     Finché è affacciata (data-at off/edge) quel bordo coincide con il bordo sinistro dello schermo; poi la figura
+     scorre lentamente fino al suo posto. Su telefono le due posizioni quasi coincidono: sbuca dal bordo e ci resta. */
+  --fw: calc(var(--fh) * 0.5625);
+  translate: calc(var(--fw) * 0.4056 - var(--px)) 0; transition: translate 2.5s cubic-bezier(0.45, 0, 0.18, 1), opacity 0.8s ease;
   /* controluce: il sole alle sue spalle le disegna il profilo */
   filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.1 * var(--k)) rgba(236, 255, 218, 0.32)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(190, 250, 150, 0.16)); }
-.th[data-peek='1'] .th-figure { translate: calc(100vw - var(--px) + var(--fw) * 0.345) 0; rotate: -19deg; transition-duration: 0.7s, 0.7s, 0.8s; }
-.th[data-inside='1'] .th-figure { translate: 0 0; rotate: 0deg; transition-duration: 1.05s, 0.95s, 0.8s; }
+.th[data-at='place'] .th-figure { translate: 0 0; }
+/* schermi larghi: mentre lei attraversa, titolo e accesso aspettano; compaiono appena è passata */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th[data-view='entrance'][data-clear='0'] .th-col, .th[data-view='entrance'][data-clear='0'] .th-langs, .th[data-view='entrance'][data-clear='0'] .th-ai { opacity: 0; pointer-events: none; }
+  .th-col, .th-ai { transition: opacity 0.9s ease, top 0.6s var(--ease); }
+  /* sul bordo il pianeta curva verso il basso: lei sta un po' più giù e risale camminando lungo l'orizzonte */
+  .th:not(.th--roots):not([data-at='place']) .th-figure { translate: calc(var(--fw) * 0.4056 - var(--px)) calc(9 * var(--k)); }
+}
 .th-figure-slot { width: 100%; height: 100%; }
 
 /* ── testata ── */

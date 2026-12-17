@@ -177,6 +177,13 @@
 .th--roots .cmd-send { color: #fbf7ee; background: radial-gradient(circle at 35% 30%, #5d9a40, #315f23 60%, #1c3a15); box-shadow: 0 6px 14px -6px rgba(20, 40, 14, 0.7); }
 .th--roots .cc-foot { color: rgba(29, 42, 24, 0.6); }
 
+/* schermi larghi: mentre Claudia entra dal bordo sinistro e attraversa, il velo di luce si fa da parte; torna con il testo */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .rs-veil, .th--roots .th-shade { transition: opacity 1.1s ease; }
+  .th--roots[data-view='entrance'][data-clear='0'] .th-shade { opacity: 0; }
+  .th--roots[data-view='entrance'][data-clear='0'] .rs-veil { opacity: 0.35; }
+}
+
 /* ═════════ SMARTPHONE: stessa disposizione; il testo sta sul banco, che si schiarisce verso il basso ═════════ */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .rs-veil { background: linear-gradient(180deg, rgba(246, 240, 226, 0.82), rgba(246, 240, 226, 0) 15%); }

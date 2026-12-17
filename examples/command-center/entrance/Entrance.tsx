@@ -34,7 +34,8 @@ const GUEST = new URLSearchParams(window.location.search).has('ospite');
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 650, peek: 1350, walk: 950, wave: 250, arrive: 1300, invite: 450, choice: 400 };
+/** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
+const T = { opening: 650, out: 1900, pass: 1250, settle: 1800, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
   avatar,
@@ -58,7 +59,9 @@ export function Entrance({
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState(false); // dopo il primo istante i cambi di scena sono animati
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
-  const [peek, setPeek] = useState(false); // si sporge dal bordo dello schermo
+  // dove si trova Claudia: fuori scena, affacciata al bordo sinistro dello schermo (la sua clip «intro»), al suo posto
+  const [at, setAt] = useState<'off' | 'edge' | 'place'>('off');
+  const [clear, setClear] = useState(false); // è passata oltre la colonna del testo: titolo e accesso possono comparire
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = world;
@@ -87,22 +90,38 @@ export function Entrance({
     return () => clearTimeout(id);
   }, [stage]); // testo e modulo non aspettano il personaggio: Claudia sale appena le sue clip sono pronte
 
+  // sicurezza: titolo e accesso compaiono comunque entro pochi secondi, anche se le clip tardano a caricarsi
+  useEffect(() => {
+    const id = setTimeout(() => setClear(true), 5200);
+    return () => clearTimeout(id);
+  }, []);
+
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
   const onStage = ready && stage !== 'opening';
   useEffect(() => {
     if (!onStage) return;
     let alive = true;
     (async () => {
-      // entra da fuori schermo: prima si sporge a sbirciare dal bordo, poi viene al suo posto
-      if (!prefersReduced()) {
-        void avatar.setState('LISTENING'); // uno sguardo attento mentre sbircia
-        setPeek(true);
-        await sleep(T.peek);
+      // Entra con la SUA animazione: si affaccia con testa e mani dal bordo dello schermo, esce, si mette in
+      // posizione. La clip nasconde il corpo dietro un bordo verticale: lo si fa coincidere con il bordo sinistro
+      // dello schermo (CSS, data-at='edge'); quando ha lasciato il bordo la figura scorre fino al suo posto.
+      if (prefersReduced()) {
+        setAt('place');
+        setInside(true);
+        setClear(true);
+      } else {
+        setAt('edge');
+        setInside(true);
+        const intro = avatar.setState('IDLE'); // da fuori scena, IDLE parte dalla clip «intro»
+        await sleep(T.out);
+        if (!alive) return;
+        setAt('place');
+        await sleep(T.pass);
+        if (!alive) return;
+        setClear(true);
+        await Promise.all([Promise.race([intro, sleep(3400)]), sleep(T.settle)]);
         if (!alive) return;
       }
-      setInside(true); // il CSS la porta al suo posto
-      await sleep(prefersReduced() ? 0 : T.walk);
-      if (!alive) return;
       // il saluto con la mano è sempre il suo primo gesto, a ogni caricamento
       const hello = avatar.setState('GREETING');
       await sleep(prefersReduced() ? 0 : T.arrive - T.wave);
@@ -160,7 +179,11 @@ export function Entrance({
     };
   }, []);
 
-  const skip = useCallback(() => setStage('ready'), []);
+  const skip = useCallback(() => {
+    setStage('ready');
+    setClear(true);
+    setAt('place');
+  }, []);
   useEffect(() => {
     if (stage === 'ready') return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
@@ -207,8 +230,8 @@ export function Entrance({
 
   // lo stato di questa vista diventa attributi sulla radice del mondo
   useEffect(() => {
-    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, peek: peek ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
-  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live, peek]);
+    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, at, clear: clear ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
+  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live, at, clear]);
 
   return (
     <>
