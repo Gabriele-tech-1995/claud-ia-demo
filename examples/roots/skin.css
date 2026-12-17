@@ -33,13 +33,13 @@
 @keyframes rsRays { from { transform: rotate(-2.5deg); opacity: 0.34; } to { transform: rotate(3deg); opacity: 0.6; } }
 .th--roots[data-busy='1'] .rs-rays { opacity: 0.95; animation-duration: 3.5s; }   /* mentre pensa, la luce si muove */
 /* un velo di luce dove si legge: a sinistra, come un muro d'intonaco che sfuma nel paesaggio */
-.rs-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(246, 240, 226, 0.88) 0%, rgba(246, 240, 226, 0.72) 16%, rgba(246, 240, 226, 0.26) 28%, rgba(246, 240, 226, 0) 38%), linear-gradient(180deg, rgba(246, 240, 226, 0.6), rgba(246, 240, 226, 0) 12%); }
+.rs-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(246, 240, 226, 0.74) 0%, rgba(246, 240, 226, 0.58) 14%, rgba(246, 240, 226, 0.24) 27%, rgba(246, 240, 226, 0) 37%), linear-gradient(180deg, rgba(246, 240, 226, 0.5), rgba(246, 240, 226, 0) 10%); }
 
 /* ── il banco: è quello della fotografia, dritto. Sopra, l'ombra di Claudia e quella delle foglie ── */
 .rs-cast { position: absolute; left: calc(var(--px) - 16 * var(--k)); width: calc(32 * var(--k)); top: var(--hy); height: calc(var(--S) * 0.085); background: radial-gradient(60% 100% at 50% 0%, rgba(60, 46, 26, 0.45), rgba(60, 46, 26, 0) 76%); mix-blend-mode: multiply; }
 .rs-dapple { position: absolute; left: calc(var(--px) - 70 * var(--k)); top: calc(var(--hy) - 1 * var(--k)); width: calc(62 * var(--k)); filter: brightness(0) blur(calc(1.4 * var(--k))); opacity: 0.13; transform: rotate(10deg) scaleY(0.45); animation: rsSway 9s ease-in-out infinite alternate; }
 .th--roots .th-globe::before { display: none; }
-.th--roots .th-shade { background: linear-gradient(90deg, rgba(246, 240, 226, 0.88) 0%, rgba(246, 240, 226, 0.72) 16%, rgba(246, 240, 226, 0.26) 27%, rgba(246, 240, 226, 0) 36%); }   /* il velo di luce continua sul banco, sotto il modulo */
+.th--roots .th-shade { background: linear-gradient(90deg, rgba(246, 240, 226, 0.74) 0%, rgba(246, 240, 226, 0.58) 14%, rgba(246, 240, 226, 0.24) 26%, rgba(246, 240, 226, 0) 35%); }   /* il velo di luce continua sul banco, sotto il modulo */
 .th--roots[data-first='1'] .th-globe { animation: none; }
 /* Claudia è nascosta dal bordo del banco in giù (qui la maschera è una linea, non un cerchio) */
 .th--roots .th-person { -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--hy) + 1px), transparent calc(var(--hy) + 1px)); mask-image: linear-gradient(180deg, #000 calc(var(--hy) + 1px), transparent calc(var(--hy) + 1px)); }
@@ -48,8 +48,10 @@
 .rs-bottle { position: absolute; z-index: 3; left: calc(var(--px) - 33 * var(--k)); top: calc(var(--hy) + var(--S) * 0.052 - 15.5 * var(--k)); height: calc(15.5 * var(--k)); aspect-ratio: 383 / 1149; pointer-events: none; translate: calc(var(--mx, 0) * 4px) 0; transition: translate 0.6s ease-out, scale 0.8s var(--ease); transform-origin: 50% 100%; }
 .rs-bottle img { position: relative; display: block; width: 100%; height: 100%; filter: drop-shadow(0 calc(0.5 * var(--k)) calc(0.6 * var(--k)) rgba(50, 40, 22, 0.3)); }
 .rs-bottle i { position: absolute; left: -12%; right: -55%; bottom: -3%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 40, 22, 0.5), rgba(50, 40, 22, 0)); }
-.rs-bottle { transition: translate 0.6s ease-out, scale 0.8s var(--ease); }
-.th--roots[data-first='1'] .rs-bottle { animation: rsBottle 1.2s var(--ease) both 0.5s; }
+.rs-bottle { transition: translate 0.6s ease-out, scale 0.8s var(--ease), opacity 1.3s ease 0.4s; }
+/* la confezione compare dopo, insieme alle scritte, quando Claudia ha finito di entrare */
+.th--roots[data-view='entrance'][data-clear='0'] .rs-bottle { opacity: 0; scale: 0.94; transition-delay: 0s; }
+
 @keyframes rsBottle { from { opacity: 0; transform: translateY(18%) scale(0.92); } }
 .th--roots[data-speaker='specialist'] .rs-bottle { scale: 1.08; }         /* lo specialista: il prodotto fa un passo avanti */
 
@@ -117,15 +119,16 @@
 .th--roots .th-guest { color: var(--deep); background: rgba(255, 253, 247, 0.4); box-shadow: inset 0 0 0 1px rgba(33, 67, 26, 0.5); backdrop-filter: none; }
 .th--roots .th-guest:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--deep), 0 0 0 4px rgba(49, 95, 35, 0.1); }
 .th--roots .th-link { text-decoration-color: rgba(29, 42, 24, 0.35); }
-.th--roots .th-link.th-switch { box-shadow: inset 0 0 0 1px var(--line); background: rgba(255, 253, 247, 0.45); }
-.th--roots .th-switch::before { background: rgba(49, 95, 35, 0.14); }
-.th--roots .th-switch:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--lume); }
+/* non bianco: sul marmo si confonderebbe. Verde pieno ma chiaro, con il bordo del colore di marca */
+.th--roots .th-link.th-switch { box-shadow: inset 0 0 0 1px rgba(33, 67, 26, 0.55), 0 6px 14px -8px rgba(33, 67, 26, 0.55); background: #cfe0b4; color: var(--deep) !important; font-weight: 650; }
+.th--roots .th-switch::before { background: var(--lume); color: #fbf7ee; }
+.th--roots .th-switch:hover:not(:disabled) { background: #bdd49c; box-shadow: inset 0 0 0 1px var(--deep), 0 6px 14px -8px rgba(33, 67, 26, 0.7); color: var(--deep) !important; }
 .th--roots .th-skip { text-decoration-color: rgba(29, 42, 24, 0.35); }
 
 /* ── le dieci lingue: una linea sottile sul fronte del banco e, al posto dei pallini, dieci foglie d'olivo ── */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .th-net { display: none; }
-  .th--roots .th-langs { transform: none; left: 41vw; right: 10vw; top: calc(var(--hy) + var(--S) * 0.128); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
+  .th--roots .th-langs { transform: none; left: 36vw; right: 22vw; top: calc(var(--hy) + var(--S) * 0.128); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
   /* il rametto */
   .th--roots .th-langs::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 2px; background: #5b4a2e; opacity: 0.6; box-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
   .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 34px; height: 34px; filter: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.75)) drop-shadow(0 2px 3px rgba(40, 30, 12, 0.28)); }
