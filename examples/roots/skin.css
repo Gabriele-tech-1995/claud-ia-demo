@@ -285,11 +285,11 @@
 .th--roots .rs-rays { transition: opacity 1.2s ease; }
 .th--roots[data-busy='1'] .rs-rays { opacity: 0.5; animation-duration: 14s; }
 
-/* su telefono, senza puntatore: la scena respira da sola, appena */
+/* su telefono, senza puntatore */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th--roots .rs-photo { transition: filter 1.2s ease; animation: rsDrift 18s ease-in-out infinite alternate; }
-  .th--roots[data-first='1'] .rs-env > .rs-photo { animation: rsDrift 18s ease-in-out infinite alternate; }
-  @keyframes rsDrift { from { translate: -7px 0; } to { translate: 7px 0; } }
+  /* la foto resta un'immagine semplice (niente animazioni né livelli propri): su Safari per iPhone un livello
+     animato che cambia misura veniva ridisegnato a metà quando si apre il modulo */
+  .th--roots .rs-photo, .th--roots[data-first='1'] .rs-env > .rs-photo { animation: none; transition: none; translate: none; width: calc(var(--S) * 16 / 9); filter: none !important; }
 }
 
 /* entra con calma: il passo verso il centro del banco è più lungo e morbido */
