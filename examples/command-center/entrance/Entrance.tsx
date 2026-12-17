@@ -34,7 +34,7 @@ const GUEST = new URLSearchParams(window.location.search).has('ospite');
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
-const T = { opening: 650, wave: 250, arrive: 1300, invite: 450, choice: 400 };
+const T = { opening: 650, peek: 1350, walk: 950, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
   avatar,
@@ -58,6 +58,7 @@ export function Entrance({
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState(false); // dopo il primo istante i cambi di scena sono animati
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
+  const [peek, setPeek] = useState(false); // si sporge dal bordo dello schermo
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = world;
@@ -92,8 +93,15 @@ export function Entrance({
     if (!onStage) return;
     let alive = true;
     (async () => {
-      setInside(true); // il CSS la fa salire oltre l'orizzonte
-      await sleep(prefersReduced() ? 0 : T.wave);
+      // entra da fuori schermo: prima si sporge a sbirciare dal bordo, poi viene al suo posto
+      if (!prefersReduced()) {
+        void avatar.setState('LISTENING'); // uno sguardo attento mentre sbircia
+        setPeek(true);
+        await sleep(T.peek);
+        if (!alive) return;
+      }
+      setInside(true); // il CSS la porta al suo posto
+      await sleep(prefersReduced() ? 0 : T.walk);
       if (!alive) return;
       // il saluto con la mano è sempre il suo primo gesto, a ogni caricamento
       const hello = avatar.setState('GREETING');
@@ -199,8 +207,8 @@ export function Entrance({
 
   // lo stato di questa vista diventa attributi sulla radice del mondo
   useEffect(() => {
-    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
-  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live]);
+    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, peek: peek ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
+  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live, peek]);
 
   return (
     <>
