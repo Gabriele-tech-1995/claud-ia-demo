@@ -25,6 +25,14 @@
 | Materiale | Note | Dove |
 |---|---|---|
 | Fotografia della confezione OLife, scontornata | usata nella scena di Roots e nella scheda prodotto | `examples/roots/assets/olife.webp` |
+| Marchio CLAUD-IA (logo, simbolo, favicon), versione «piccole dimensioni» per la testata | fornito dal committente il 17 dicembre 2026, SVG originali non modificati | `examples/roots/assets/marchio/logo.svg`, `demo/roots/favicon*` |
+
+## Marchi di terzi
+| Materiale | Fonte | Dove |
+|---|---|---|
+| Logo Evergreen Life (PNG 2000×375, ridotto a 1000 px senza altre modifiche) | sito ufficiale evergreenlife.it (`/media/etecminds_assets/evergreen_logo_green.png`) | `examples/roots/assets/marchio/evergreen-life.webp` |
+
+Non è disponibile un vettoriale ufficiale del logo Evergreen Life: va chiesto all'azienda.
 
 I diritti d'uso dipendono dai termini di servizio di Figma Weave e dei fornitori dei modelli in vigore al momento della generazione: **vanno verificati per l'uso commerciale**. Un'immagine generata interamente da IA può non essere tutelata dal diritto d'autore.
 

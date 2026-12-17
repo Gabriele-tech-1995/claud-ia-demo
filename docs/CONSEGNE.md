@@ -77,6 +77,8 @@ Roots, nell'ordine in cui sono state fissate:
 - Niente «Prima volta? Crea un account». Nessun accesso ospite in Roots, nemmeno con `?ospite=1` (17 dicembre 2026).
 - Le risposte su prodotto, ordine e marketing mostrano le schede, solo in Roots (17 dicembre 2026). La scheda prodotto usa la fotografia OLife fornita dal committente.
 - La dichiarazione IA è visibile anche su telefono, in fondo all'accesso; sui telefoni bassi prende il posto della frase di presentazione.
+- Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
+- Fase in corso: login e marchio. Poi avatar (somiglianza, espressioni, gesti), poi esperienza interna, una fase alla volta con approvazione.
 - Al movimento del mouse si muovono solo i rami d'ulivo.
 
 Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pietra rotondo, parete a intonaco, versione scura «ombra dell'ulivo», ramo fotografico o disegnato per le lingue, velo bianco uniforme.
@@ -94,7 +96,7 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 
 ## 6. Punti aperti
 
-1. Logo ufficiale Evergreen Life e packshot degli altri prodotti: non sono nel repository, richiesti al committente. Finché non arrivano la testata usa la scritta «Evergreen Life» e non si inventano marchi.
+1. Asset ufficiali mancanti: logo Evergreen Life in vettoriale (oggi PNG dal sito ufficiale), eventuali indicazioni d'uso dei due marchi, packshot ufficiali ad alta risoluzione di OLife e degli altri prodotti. Non si inventano né si generano.
 2. Idee grafiche proposte e non ancora richieste: bottiglia che viene avanti nelle risposte sui prodotti; transizione «movimento di camera» tra accesso e chat; foto di sfondo verticale dedicata al telefono; immagine della bottiglia ad alta risoluzione.
 3. Confine con il backend: l'interfaccia oggi usa risposte simulate (`examples/shared-ui/useConversation.ts`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
 4. Sul Command Center restano il bottone «Crea un account» e la velocità d'ingresso precedente: è voluto, quella pagina è conclusa.

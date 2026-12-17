@@ -11,8 +11,9 @@ import { CLAUDIA_FALLBACK_SRC, claudiaBundledConfig } from '../../src/config/bun
 import type { Session } from '../shared-ui/data';
 import { CommandCenter } from '../command-center/CommandCenter';
 import { Entrance } from '../command-center/entrance/Entrance';
-import { ClaudiaMark } from '../command-center/entrance/Mark';
 import { Scene } from './Scene';
+import logo from './assets/marchio/logo.svg';
+import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
 const SHIFT_MS = 1100;
@@ -65,11 +66,11 @@ export function App() {
       </Scene>
 
       <header className="th-top">
-        <div className="th-brand">
-          <span className="th-brand-co">Evergreen Life</span>
-          <span className="th-brand-ia">
-            <ClaudiaMark size={20} /> CLAUD-IA
-          </span>
+        {/* marchio di Evergreen Life (dal sito ufficiale) e, accanto, quello di CLAUD-IA (fornito dal committente) */}
+        <div className="th-brand rs-lockup">
+          <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} />
+          <i className="rs-lockup-sep" aria-hidden />
+          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
         </div>
       </header>
       <div className="th-scrim" aria-hidden />
