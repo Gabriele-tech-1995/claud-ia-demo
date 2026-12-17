@@ -179,8 +179,9 @@ button:disabled { cursor: default; }
   .cc .prd-body { padding: 16px; }
   .cmd-bar { height: 56px; padding: 0 6px 0 18px; }
   /* su telefono, mentre si scrive la casella sale sopra la tastiera (altezza visibile − 255px): così aprendola
-     non si sposta nulla; finito di scrivere torna sotto ai messaggi */
-  .cmd:focus-within { position: absolute; left: 0; right: 0; bottom: 255px; margin: 0; }
+     non si sposta la scena; finito di scrivere torna sotto ai messaggi */
+  /* solo quando ci sono messaggi: a conversazione vuota la casella è già sopra la tastiera e deve restare ferma */
+  .cc[data-turn='1'] .cmd:focus-within { position: absolute; left: 0; right: 0; bottom: 255px; margin: 0; }
   .cmd-send { width: 44px; height: 44px; }
   .cc-foot { display: none; }
   .cc-sp { left: auto; right: 10px; top: 58px; width: auto; }
