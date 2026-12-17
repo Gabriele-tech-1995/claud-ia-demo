@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const fig = () => p.evaluate(() => { const r = document.querySelector('.th-figure').getBoundingClientRect(); const t = document.querySelector('.th'); return `x${Math.round(r.left)} y${Math.round(r.top)} at=${t.dataset.at} clear=${t.dataset.clear} view=${t.dataset.view}`; });
   await p.click('.tool--profile'); await p.click('.pop-exit');
   const log = []; const t0 = Date.now(); let k = 0;
-  while (Date.now() - t0 < 9000) { const s = await fig(); if (log[log.length - 1]?.split(' | ')[1] !== s) log.push(((Date.now() - t0) / 1000).toFixed(1) + 's | ' + s); if ([700, 2300, 3600, 6500].some((t, i) => i === k && Date.now() - t0 > t)) { await p.screenshot({ path: `exit-${tag}-${k}.png` }); k++; } await p.waitForTimeout(150); }
+  while (Date.now() - t0 < 9000) { const s = await fig(); if (log[log.length - 1]?.split(' | ')[1] !== s) log.push(((Date.now() - t0) / 1000).toFixed(1) + 's | ' + s); if ([700, 2300, 3600, 6500].some((t, i) => i === k && Date.now() - t0 > t)) { await p.screenshot({ path: require('path').join(__dirname, '..', 'out', `exit-${tag}-${k}.png`) }); k++; } await p.waitForTimeout(150); }
   console.log(tag, '\n  ' + log.filter((_, i) => i % 2 === 0 || i === log.length - 1).slice(0, 12).join('\n  '), '\n  form visibile:', await p.evaluate(() => !!document.querySelector('.th-form, .th-start')), 'errori', errs.length);
   await p.close(); }
  await b.close(); })();

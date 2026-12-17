@@ -1,6 +1,6 @@
 # CLAUD-IA · Consegne per chi riprende il lavoro
 
-Stato al 17 dicembre 2026. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
+Stato al 17 dicembre 2026 (fase di rifinitura finale di Roots). Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
 
 ## 1. Cosa c'è
 
@@ -29,6 +29,7 @@ Concetti da conoscere prima di toccare il CSS:
 - Geometria della scena in variabili: `--px` (posizione orizzontale di Claudia), `--hy` (altezza del bordo del banco), `--fh` (altezza della figura), `--S` (altezza della foto).
 - La foto `uliveto.jpg` è ancorata così che il bordo posteriore del banco (70,75% dell'altezza) cada su `--hy`. La stessa foto, ritagliata, passa davanti a Claudia.
 - Ingresso: Claudia entra con la sua clip `intro` (sbuca dal bordo sinistro e va al centro); testi, bottiglia e lingue restano nascosti finché `data-clear='1'`, poi scorrono da sinistra.
+- Schede (moduli): `CommandCenter` ha la proprietà `modules`. Roots la attiva e le veste in `skin.css` (variabili `--b-*` su `.th--roots.blk-scope--light`); il Command Center resta solo voce e testo. Con le schede attive la conversazione si ferma all'inizio della risposta (dello specialista, se c'è), non in fondo.
 - Avatar: non cambiare il **tipo** di filtro CSS sulla figura (in alcuni browser taglia la testa); si modifica solo l'intensità.
 - Tastiera su iPhone: nessun codice che insegue la tastiera; i campi stanno sopra la linea stimata (altezza visibile − 255 px).
 
@@ -59,7 +60,7 @@ tests/verifica/con-anteprima.sh node tests/verifica/tastiera-command-center.cjs
 
 Pubblicazione: ogni push su `main` avvia «Pagina dimostrativa». A volte fallisce con «No artifacts named github-pages»: è transitorio, basta rilanciare l'intera esecuzione (`gh run rerun <id>`).
 
-Ultimo esito noto (17 dicembre 2026): Roots 26/26; caricamento pulito su computer e telefono per entrambe le pagine. Le altre suite non sono state rilanciate dopo le ultime modifiche.
+Ultimo esito noto: vedi il messaggio del commit più recente che tocca Roots. Le verifiche salvano le immagini in `tests/out/` (ignorata da git).
 
 ## 4. Decisioni prese (da non rimettere in discussione senza motivo)
 
@@ -73,7 +74,9 @@ Roots, nell'ordine in cui sono state fissate:
 - Luce chiara e calda del mattino sul lato del testo.
 - Barra della chat sotto i messaggi.
 - All'uscita Claudia resta ferma e saluta.
-- Niente «Prima volta? Crea un account» e niente «Accedi come ospite» in schermata.
+- Niente «Prima volta? Crea un account». Nessun accesso ospite in Roots, nemmeno con `?ospite=1` (17 dicembre 2026).
+- Le risposte su prodotto, ordine e marketing mostrano le schede, solo in Roots (17 dicembre 2026). La scheda prodotto usa la fotografia OLife fornita dal committente.
+- La dichiarazione IA è visibile anche su telefono, in fondo all'accesso; sui telefoni bassi prende il posto della frase di presentazione.
 - Al movimento del mouse si muovono solo i rami d'ulivo.
 
 Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pietra rotondo, parete a intonaco, versione scura «ombra dell'ulivo», ramo fotografico o disegnato per le lingue, velo bianco uniforme.
@@ -91,7 +94,7 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 
 ## 6. Punti aperti
 
-1. **Safari su iPhone, apertura del modulo**: toccando «Accedi o registrati» la foto dell'uliveto veniva ridisegnata solo sulla parte sinistra. Sono state pubblicate due correzioni (modulo agganciato al banco; foto statica e senza filtri su telefono). **Non ancora confermato su un telefono vero.**
+1. Logo ufficiale Evergreen Life e packshot degli altri prodotti: non sono nel repository, richiesti al committente. Finché non arrivano la testata usa la scritta «Evergreen Life» e non si inventano marchi.
 2. Idee grafiche proposte e non ancora richieste: bottiglia che viene avanti nelle risposte sui prodotti; transizione «movimento di camera» tra accesso e chat; foto di sfondo verticale dedicata al telefono; immagine della bottiglia ad alta risoluzione.
 3. Confine con il backend: l'interfaccia oggi usa risposte simulate (`examples/shared-ui/useConversation.ts`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
 4. Sul Command Center restano il bottone «Crea un account» e la velocità d'ingresso precedente: è voluto, quella pagina è conclusa.

@@ -35,7 +35,7 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   // la conversazione interna funziona ancora
   await p.fill('.cmd-bar input', 'Dov’è il mio ordine?'); await p.press('.cmd-bar input', 'Enter');
   await p.waitForFunction(() => document.querySelector('.cc:not(.th-ghost)')?.getAttribute('data-phase') === 'done', null, { timeout: 40000 });
-  ok((await p.locator('.voices').innerText()).includes('in viaggio') && await p.locator('.blk').count() === 0, 'Command Center: risposta a testo sull’ordine, nessun modulo');
+  ok((await p.locator('.voices').innerText()).includes('in viaggio') && await p.locator('.blk--feature, .blk').count() > 0, 'risposta sull’ordine: testo e schede della spedizione');
   // uscita → soglia senza introduzione
   await p.click('[aria-label="Account e impostazioni"]'); await p.click('.pop-exit');
   await p.waitForSelector('.th-col', { timeout: 9000 });
@@ -59,15 +59,15 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   ok((await p.locator('.who-text').innerText()).toLowerCase().includes('incaricato'), 'accesso simulato + contesto IV: Incaricato');
   await p.close();
 
-  // 2 — ospite, con salto dell'introduzione
+  // 2 — niente ospite, con salto dell'introduzione
   p = await page();
   await p.goto(URL); await p.waitForTimeout(600);
   ok(await p.locator('.th-guest').count() === 0, '«Accedi come ospite» non è in schermata');
   await p.goto(URL + '?ospite=1'); await p.waitForTimeout(900); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'Esc salta l’introduzione');
-  await p.click('.th-guest');
+  ok(!(await p.locator('.th-guest').isVisible()), 'nessun accesso ospite, nemmeno con ?ospite=1');
+  await p.locator('.th-field input').nth(0).fill('g@example.com'); await p.locator('.th-field input').nth(1).fill('x'); await p.click('.th-act .th-go');
   await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 12000 }); await p.waitForTimeout(800);
-  ok((await p.locator('.who-text').innerText()).includes('Ospite'), 'ospite (solo con ?ospite=1): ingresso senza credenziali');
   await p.reload(); await p.waitForTimeout(1500);
   ok(await p.locator('.th-col').count() === 1 && await p.locator('.th-skip').count() === 0, 'ricarica: sessione solo in memoria → soglia, senza introduzione');
   await p.close();
@@ -89,12 +89,12 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
 
   // 3 — movimento ridotto
   p = await page({ reducedMotion: 'reduce' });
-  await p.goto(URL + '?ospite=1'); await p.waitForTimeout(2500);
+  await p.goto(URL); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready') && await p.locator('.th-skip').count() === 0, 'movimento ridotto: nessuna introduzione animata, scelta subito disponibile');
   await p.screenshot({ path: OUT + 'qa-reduced.png' });
-  await p.click('.th-guest');
+  await p.locator('.th-field input').nth(0).fill('r@example.com'); await p.locator('.th-field input').nth(1).fill('x'); await p.click('.th-act .th-go');
   await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 8000 });
-  ok(true, 'movimento ridotto: ingresso come ospite');
+  ok(true, 'movimento ridotto: accesso dimostrativo');
   await p.close();
 
   console.log(res.join('\n')); console.log('errori console:', JSON.stringify(errs.slice(0, 6)));

@@ -49,12 +49,15 @@ export function CommandCenter({
   session,
   setScene,
   onExit,
+  modules = SHOW_MODULES,
 }: {
   avatar: AvatarController;
   session: Session;
   /** stato della vista → attributi data-* sulla radice del mondo: così la scena reagisce (pensiero, specialista) */
   setScene: (attrs: Record<string, string | number>) => void;
   onExit: () => void;
+  /** mostra i moduli accanto alle risposte (Roots sì; il Command Center resta solo voce e testo) */
+  modules?: boolean;
 }) {
   const c = useConversation(avatar, session);
   const [input, setInput] = useState('');
@@ -75,12 +78,17 @@ export function CommandCenter({
   }, [setScene, busy, specialistOn, c.leaving]);
   useEffect(() => () => setScene({ busy: 0, speaker: 'claudia', leaving: 0 }), [setScene]);
 
-  // la risposta più recente resta in vista, appena sopra la casella
+  // la risposta più recente resta in vista, appena sopra la casella. Con i moduli in vista si ferma
+  // all'inizio della risposta: si legge prima quella, poi la scheda che segue
   const stageRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = stageRef.current;
-    if (el && live) el.scrollTop = el.scrollHeight;
-  }, [live, shown?.id, shown?.seg, shown?.chars, shown?.phase]);
+    if (!el || !live) return;
+    // con uno specialista in scena conta la sua risposta (non il congedo di Claudia che la segue)
+    const voices = modules ? [...el.querySelectorAll('.turn-a')] : [];
+    const last = voices.filter((v) => v.querySelector('.turn-who--sp')).pop() ?? voices.pop();
+    el.scrollTop = last ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 14 : el.scrollHeight;
+  }, [live, modules, shown?.id, shown?.seg, shown?.chars, shown?.phase]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -203,7 +211,7 @@ export function CommandCenter({
                 <span className="turn-who">Tu</span> {shown.q}
               </p>
               <Voices turn={shown} live={live} />
-              {SHOW_MODULES && (
+              {modules && (
                 <div className="grid">
                   {pack(shown.blocks).map(({ b, span }, k) => (
                     <div key={b.key} style={{ gridColumn: `span ${span}` }}>

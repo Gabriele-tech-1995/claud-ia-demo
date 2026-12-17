@@ -57,7 +57,7 @@ export function App() {
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
-    <div ref={world} className="th th--roots blk-scope" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
+    <div ref={world} className="th th--roots blk-scope blk-scope--light" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
       <Scene>
         <div className="th-figure">
           <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} style={{ width: '100%', height: '100%' }} />
@@ -75,7 +75,7 @@ export function App() {
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} />
+        <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} modules />
       ) : (
         <Entrance avatar={avatar} world={world} setScene={setScene} onEnter={go} />
       )}

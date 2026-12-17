@@ -18,6 +18,13 @@
 | Posa master e affaccio (tavole) | Nano Banana 3 tramite Figma Weave | `docs/reference/*_blue.png` |
 | 10 clip video | Kling (First & Last Frame) tramite Figma Weave, poi scontorno con `tools/a_key.py` | `src/assets/clips/` |
 | Immagine di fallback | primo fotogramma di `idle.mp4`, scontornato | `src/assets/fallback.webp` |
+| Roots: uliveto e banco di pietra (ricostruzione artistica, non un luogo dell'azienda) | generazione IA | `examples/roots/assets/uliveto.jpg` |
+| Roots: ramo d'olivo | generazione IA | `examples/roots/assets/ramo.webp` |
+
+## Materiale fornito dal committente
+| Materiale | Note | Dove |
+|---|---|---|
+| Fotografia della confezione OLife, scontornata | usata nella scena di Roots e nella scheda prodotto | `examples/roots/assets/olife.webp` |
 
 I diritti d'uso dipendono dai termini di servizio di Figma Weave e dei fornitori dei modelli in vigore al momento della generazione: **vanno verificati per l'uso commerciale**. Un'immagine generata interamente da IA può non essere tutelata dal diritto d'autore.
 
