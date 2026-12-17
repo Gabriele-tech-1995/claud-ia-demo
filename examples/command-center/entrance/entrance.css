@@ -107,10 +107,10 @@
   /* controluce: il sole alle sue spalle le disegna il profilo */
   filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.1 * var(--k)) rgba(236, 255, 218, 0.32)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(190, 250, 150, 0.16)); }
 .th[data-at='place'] .th-figure { translate: 0 0; }
-/* prima entra lei, da sola; quando ha finito compaiono titolo, lingue e accesso, con una dissolvenza lenta e leggera */
-.th-col, .th-ai { transition: opacity 1.5s ease, translate 1.6s cubic-bezier(0.22, 1, 0.36, 1), top 0.6s var(--ease); }
+/* prima entra lei, da sola; quando ha finito titolo, lingue e accesso entrano da sinistra verso destra, in dissolvenza */
+.th-col, .th-ai { transition: opacity 1.6s ease, translate 1.9s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s var(--ease); }
 .th-langs { transition: opacity 1.5s ease 0.25s; }
-.th[data-view='entrance'][data-clear='0'] .th-col, .th[data-view='entrance'][data-clear='0'] .th-ai { opacity: 0; translate: 0 14px; pointer-events: none; }
+.th[data-view='entrance'][data-clear='0'] .th-col, .th[data-view='entrance'][data-clear='0'] .th-ai { opacity: 0; translate: -56px 0; pointer-events: none; }
 .th[data-view='entrance'][data-clear='0'] .th-langs { opacity: 0; pointer-events: none; }
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   /* sul bordo il pianeta curva verso il basso: lei sta un po' più giù e risale camminando lungo l'orizzonte */
