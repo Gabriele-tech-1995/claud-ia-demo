@@ -61,7 +61,7 @@ export function Entrance({
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   // dove si trova Claudia: fuori scena, affacciata al bordo sinistro dello schermo (la sua clip «intro»), al suo posto
   const [at, setAt] = useState<'off' | 'edge' | 'place'>('off');
-  const [clear, setClear] = useState(false); // è passata oltre la colonna del testo: titolo e accesso possono comparire
+  const [clear, setClear] = useState(false); // ha finito di entrare: titolo e accesso possono comparire
   const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = world;
@@ -92,7 +92,7 @@ export function Entrance({
 
   // sicurezza: titolo e accesso compaiono comunque entro pochi secondi, anche se le clip tardano a caricarsi
   useEffect(() => {
-    const id = setTimeout(() => setClear(true), 5200);
+    const id = setTimeout(() => setClear(true), 8000);
     return () => clearTimeout(id);
   }, []);
 
@@ -116,11 +116,9 @@ export function Entrance({
         await sleep(T.out);
         if (!alive) return;
         setAt('place');
-        await sleep(T.pass);
+        await Promise.all([Promise.race([intro, sleep(3400)]), sleep(T.pass + T.settle)]);
         if (!alive) return;
-        setClear(true);
-        await Promise.all([Promise.race([intro, sleep(3400)]), sleep(T.settle)]);
-        if (!alive) return;
+        setClear(true); // ha finito di entrare: adesso compaiono titolo e accesso, mentre lei saluta
       }
       // il saluto con la mano è sempre il suo primo gesto, a ogni caricamento
       const hello = avatar.setState('GREETING');
