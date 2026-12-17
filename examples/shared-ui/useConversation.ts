@@ -26,7 +26,8 @@ export interface Turn {
 
 const CANCEL = Symbol('cancel');
 
-export function useConversation(avatar: AvatarController, session: Session) {
+/** `answer` permette a una proposta di aggiungere intenti propri prima delle regole comuni (predefinito: `respond`) */
+export function useConversation(avatar: AvatarController, session: Session, answer: typeof respond = respond) {
   const [ready, setReady] = useState(avatar.isLoaded('greet') && avatar.isLoaded('idle'));
   const [progress, setProgress] = useState(0);
   const [present, setPresent] = useState(false);
@@ -100,7 +101,7 @@ export function useConversation(avatar: AvatarController, session: Session) {
       const tid = ++ids.current;
       const prev = turnsRef.current;
       const last: Intent | undefined = prev.length ? prev[prev.length - 1].reply.intent : undefined;
-      const reply = respond(q, {
+      const reply = answer(q, {
         profile: session.profile,
         name: session.name,
         last,
