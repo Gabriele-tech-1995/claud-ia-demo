@@ -50,7 +50,7 @@
 .rs-bottle i { position: absolute; left: -12%; right: -55%; bottom: -3%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 40, 22, 0.5), rgba(50, 40, 22, 0)); }
 .rs-bottle { transition: translate 0.6s ease-out, scale 0.8s var(--ease), opacity 1.3s ease 0.4s; }
 /* la confezione compare dopo, insieme alle scritte, quando Claudia ha finito di entrare */
-.th--roots[data-view='entrance'][data-clear='0'] .rs-bottle { opacity: 0; scale: 0.94; transition-delay: 0s; }
+.th--roots[data-view='entrance']:not([data-clear='1']) .rs-bottle { opacity: 0; scale: 0.94; transition: none; }
 
 @keyframes rsBottle { from { opacity: 0; transform: translateY(18%) scale(0.92); } }
 .th--roots[data-speaker='specialist'] .rs-bottle { scale: 1.08; }         /* lo specialista: il prodotto fa un passo avanti */
@@ -191,8 +191,8 @@
 /* schermi larghi: mentre Claudia entra dal bordo sinistro e attraversa, il velo di luce si fa da parte; torna con il testo */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .rs-veil, .th--roots .th-shade { transition: opacity 1.6s ease; }
-  .th--roots[data-view='entrance'][data-clear='0'] .th-shade { opacity: 0; }
-  .th--roots[data-view='entrance'][data-clear='0'] .rs-veil { opacity: 0.35; }
+  .th--roots[data-view='entrance']:not([data-clear='1']) .th-shade { opacity: 0; }
+  .th--roots[data-view='entrance']:not([data-clear='1']) .rs-veil { opacity: 0.35; }
 }
 
 /* ═════════ SMARTPHONE: stessa disposizione; il testo sta sul banco, che si schiarisce verso il basso ═════════ */
