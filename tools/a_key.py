@@ -5,7 +5,8 @@ Also writes the first frame as a transparent WebP poster.
 Usage: python tools/a_key.py in.mp4 out_basename [width=720] [crf=16]
 
 Qualità (v2): denoise temporale leggero sul sorgente (toglie la grana di compressione di Kling),
-colore dei bordi ricostruito dai pixel pieni vicini (niente alone verde/blu sui capelli), crf 16.   (pip install -r tools/requirements.txt; needs ffmpeg)
+colore dei bordi ricostruito dai pixel pieni vicini (niente alone verde/blu sui capelli), crf 16.
+v3: tetto del blu anche rispetto al verde (niente bordo viola sulle dita mosse).   (pip install -r tools/requirements.txt; needs ffmpeg)
 """
 import subprocess, sys
 import numpy as np
@@ -36,14 +37,16 @@ def key(f):
     spill = b - np.maximum(r, g)              # background: ~190; skin/hair/dress: < 0
     a = 1.0 - np.clip((spill - 25.0) / (130.0 - 25.0), 0, 1)
     # despill: blue cannot exceed max(r,g) on the subject
-    nb = np.minimum(b, np.maximum(r, g) * 1.02)
-    f[..., 2] = np.where(a < 0.999, nb, b)
+    # (v3) il tetto è anche sul verde: su pelle rosata max(r,g) = r lasciava passare il blu nei bordi mossi
+    #      (dita in movimento) e il bordo diventava viola. Nel personaggio il blu non supera mai di molto il verde.
+    cap = np.minimum(np.maximum(r, g) * 1.02, g + 3)
+    f[..., 2] = np.minimum(b, cap)
     # un-premultiply the blue background out of edge pixels
     bg = np.array([0, 67, 250], np.float32)
     ae = np.clip(a, 0.05, 1)[..., None]
     rgbc = np.clip((f - bg * (1 - ae)) / ae, 0, 255)
     rgbc = np.where((a > 0.98)[..., None], f, rgbc)
-    rgbc[..., 2] = np.minimum(rgbc[..., 2], np.maximum(rgbc[..., 0], rgbc[..., 1]) * 1.02)
+    rgbc[..., 2] = np.minimum(rgbc[..., 2], np.minimum(np.maximum(rgbc[..., 0], rgbc[..., 1]) * 1.02, rgbc[..., 1] + 3))
     return rgbc, a
 
 n = 0
@@ -64,6 +67,7 @@ while True:
     fill = num / np.maximum(den, 1e-4)
     w = np.where(den > 0.02, np.clip((0.99 - a) / 0.35, 0, 1)[..., None], 0)
     rgbc = rgbc * (1 - w) + fill * w
+    rgbc[..., 2] = np.minimum(rgbc[..., 2], rgbc[..., 1] + 3)   # tetto finale del blu, dopo la ricostruzione dei bordi
     rgbc = rgbc * a[..., None]   # premultiplied colour, matte below
     rgbc = cv2.resize(rgbc, (OW, OH), interpolation=cv2.INTER_AREA)
     a = cv2.resize(a, (OW, OH), interpolation=cv2.INTER_AREA)
