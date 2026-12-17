@@ -185,7 +185,9 @@ export function useConversation(avatar: AvatarController, session: Session) {
       run.current++;
       hush();
       avatar.setSpeaking(false);
-      await Promise.race([avatar.setState('GOODBYE'), new Promise((r) => setTimeout(r, 3400))]);
+      // all'uscita Claudia saluta con la mano e resta al suo posto: non sparisce e non viene azzerata
+      void avatar.setState('GREETING');
+      await new Promise((r) => setTimeout(r, 1900));
       done();
     },
     [avatar],

@@ -60,9 +60,11 @@ export function Entrance({
   const [live, setLive] = useState(false); // dopo il primo istante i cambi di scena sono animati
   const [typing, setTyping] = useState(false); // mentre l'utente scrive, la rete della foglia si anima di più
   // dove si trova Claudia: fuori scena, affacciata al bordo sinistro dello schermo (la sua clip «intro»), al suo posto
-  const [at, setAt] = useState<'off' | 'edge' | 'place'>('off');
-  const [clear, setClear] = useState(false); // ha finito di entrare: titolo e accesso possono comparire
-  const [inside, setInside] = useState(false); // Claudia è salita oltre l'orizzonte
+  // se si torna qui dopo un'uscita lei è già in scena, al suo posto: niente nuovo ingresso
+  const [here] = useState(() => avatar.state !== 'OFFSTAGE');
+  const [at, setAt] = useState<'off' | 'edge' | 'place'>(here ? 'place' : 'off');
+  const [clear, setClear] = useState(here); // ha finito di entrare: titolo e accesso possono comparire
+  const [inside, setInside] = useState(here); // Claudia è salita oltre l'orizzonte
   const [ready, setReady] = useState(avatar.isLoaded('intro') && avatar.isLoaded('idle'));
   const root = world;
   const col = useRef<HTMLElement>(null);
@@ -101,6 +103,17 @@ export function Entrance({
   useEffect(() => {
     if (!onStage) return;
     let alive = true;
+    if (here) {
+      // sta già salutando (uscita): finisce il gesto e torna a riposo, senza muoversi
+      const id = setTimeout(() => {
+        insideRef.current = true;
+        if (alive && !leaving.current && avatar.state === 'GREETING') void avatar.setState('IDLE');
+      }, 3300);
+      return () => {
+        alive = false;
+        clearTimeout(id);
+      };
+    }
     (async () => {
       // Entra con la SUA animazione: si affaccia con testa e mani dal bordo dello schermo, esce, si mette in
       // posizione. La clip nasconde il corpo dietro un bordo verticale: lo si fa coincidere con il bordo sinistro
@@ -130,7 +143,7 @@ export function Entrance({
     return () => {
       alive = false;
     };
-  }, [onStage, avatar, first]);
+  }, [onStage, avatar, first, here]);
 
   // ── smartphone: niente scorrimento, mai ──
   // Si misura l'altezza reale di lingue + modulo e la si passa al CSS (--need): l'orizzonte scende solo quanto

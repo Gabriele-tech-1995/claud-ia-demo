@@ -30,10 +30,8 @@ export function App() {
     setTimeout(() => setShift(false), SHIFT_MS);
     setSession(s);
   };
-  const exit = () => {
-    avatar.reset();
-    go(null);
-  };
+  // all'uscita Claudia resta in scena a salutare: non viene azzerata, quindi non rifà l'ingresso
+  const exit = () => go(null);
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
