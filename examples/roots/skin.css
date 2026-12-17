@@ -128,7 +128,7 @@
 /* ── le dieci lingue: una linea sottile sul fronte del banco e, al posto dei pallini, dieci foglie d'olivo ── */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .th-net { display: none; }
-  .th--roots .th-langs { transform: none; left: 35vw; right: 17vw; top: calc(var(--hy) + var(--S) * 0.142); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
+  .th--roots .th-langs { transform: none; left: 35vw; right: 28vw; top: calc(var(--hy) + var(--S) * 0.142); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
   /* il rametto */
   .th--roots .th-langs::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 2px; background: #5b4a2e; opacity: 0.6; box-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
   .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 34px; height: 34px; filter: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.75)) drop-shadow(0 2px 3px rgba(40, 30, 12, 0.28)); }
