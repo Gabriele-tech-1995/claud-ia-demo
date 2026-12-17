@@ -104,7 +104,7 @@
 .th--roots .th-ctx-opts label.on { color: #fbf7ee; background: var(--lume); box-shadow: none; }
 .th--roots .th-ctx-opts label:has(input:focus-visible) { outline-color: var(--lume); }
 .th--roots .th-ctx small, .th--roots .th-demo { color: rgba(29, 42, 24, 0.62); }
-.th--roots .th-ai { color: rgba(40, 32, 18, 0.78); right: 10vw; bottom: 2.2vh; text-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
+.th--roots .th-ai { pointer-events: none; color: rgba(40, 32, 18, 0.78); right: 10vw; bottom: 2.2vh; text-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
 .th--roots .th-error { color: #8a3a22; }
 /* il pulsante: la stessa capsula con il filo di luce sul bordo e il nucleo, in verde Evergreen */
 .th--roots .th-go { color: #fbf7ee; background: linear-gradient(100deg, #4b8a35 0%, #315f23 40%, #1c3a15 100%); backdrop-filter: none;
@@ -122,32 +122,32 @@
 .th--roots .th-switch:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--lume); }
 .th--roots .th-skip { text-decoration-color: rgba(29, 42, 24, 0.35); }
 
-/* ── le dieci lingue: le foglie di un ramo d'olivo vero, appoggiato sul banco (su schermi larghi) ── */
+/* ── le dieci lingue: un rametto d'olivo appoggiato sul banco, con dieci foglie soltanto — una per lingua ── */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .th-net { display: none; }
-  .th--roots .th-langs { transform: none; left: 43vw; right: auto; width: 46vw; height: auto; aspect-ratio: 1216 / 330; top: calc(var(--hy) + var(--S) * 0.012); transition: opacity 1.5s ease 0.25s, translate 2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s; }
-  /* la fotografia del ramo, schiacciata come un oggetto steso su un piano, con la sua ombra sulla pietra */
-  .th--roots .th-langs::before { content: ''; position: absolute; inset: 0; background: url('./assets/ramo-banco.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 9px 6px rgba(52, 38, 16, 0.5)) drop-shadow(0 2px 2px rgba(52, 38, 16, 0.35)); pointer-events: none; }
-  .th--roots[data-view='entrance'][data-clear='0'] .th-langs { translate: -70px 0; }
-  .th--roots .th-langs button { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 38px; filter: none; }
-  .th--roots .th-langs button:nth-of-type(1) { left: 21%; top: 27%; }
-  .th--roots .th-langs button:nth-of-type(2) { left: 20%; top: 73%; }
-  .th--roots .th-langs button:nth-of-type(3) { left: 37%; top: 19%; }
-  .th--roots .th-langs button:nth-of-type(4) { left: 37%; top: 84%; }
-  .th--roots .th-langs button:nth-of-type(5) { left: 48%; top: 16%; }
-  .th--roots .th-langs button:nth-of-type(6) { left: 52%; top: 65%; }
-  .th--roots .th-langs button:nth-of-type(7) { left: 57%; top: 14%; }
-  .th--roots .th-langs button:nth-of-type(8) { left: 63%; top: 62%; }
-  .th--roots .th-langs button:nth-of-type(9) { left: 73%; top: 15%; }
-  .th--roots .th-langs button:nth-of-type(10) { left: 84%; top: 62%; }
-  /* ogni sigla è scritta sulla sua foglia; quella attiva si accende */
-  .th--roots .th-langs-dot { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 232, 0.95), rgba(255, 252, 232, 0.55) 55%, rgba(255, 252, 232, 0)); box-shadow: none; opacity: 0; transform: scale(0.6); transition: opacity 0.35s, transform 0.4s var(--ease); animation: none; -webkit-mask: none; mask: none; }
-  .th--roots .th-langs-code { position: relative; left: auto; bottom: auto; top: auto; transform: none; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; color: #fffbea; text-shadow: 0 0 5px rgba(20, 34, 10, 0.95), 0 1px 2px rgba(20, 34, 10, 0.9), 0 0 12px rgba(20, 34, 10, 0.6); }
-  .th--roots .th-langs-name { bottom: calc(100% + 6px); color: #fbf7ee; background: var(--lume); box-shadow: 0 8px 18px -8px rgba(33, 67, 26, 0.8); }
-  .th--roots .th-langs button:hover .th-langs-dot, .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { opacity: 1; transform: none; background: radial-gradient(closest-side, rgba(255, 252, 232, 0.95), rgba(255, 252, 232, 0.55) 55%, rgba(255, 252, 232, 0)); box-shadow: none; animation: none; }
-  .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { animation: rsLeafOn 2.6s ease-in-out infinite alternate; }
-  @keyframes rsLeafOn { from { transform: scale(0.9); } to { transform: scale(1.12); } }
-  .th--roots .th-langs button:hover .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-code { color: var(--deep); text-shadow: 0 0 4px #fffbea; }
+  .th--roots .th-langs { transform: rotate(-1.5deg); left: 42vw; right: auto; width: 48vw; height: 150px; top: calc(var(--hy) + var(--S) * 0.008); display: flex; justify-content: space-between; align-items: center; padding: 0 10px 0 34px;
+    filter: drop-shadow(0 9px 5px rgba(52, 38, 16, 0.45)) drop-shadow(0 2px 2px rgba(52, 38, 16, 0.3)); }
+  .th.th--roots .th-langs { transition: opacity 1.2s ease 0.3s, translate 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s; }
+  .th--roots[data-view='entrance'][data-clear='0'] .th-langs { translate: -40vw 0; }
+  /* il fusto */
+  .th--roots .th-langs::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 4.5px); height: 9px; border-radius: 8px 3px 3px 8px; background: linear-gradient(180deg, #a08c63 0%, #7a6744 45%, #564527 100%); clip-path: polygon(0 0, 100% 34%, 100% 66%, 0 100%); }
+  .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 30px; height: 30px; filter: none; }
+  /* la foglia: lanceolata, con la nervatura chiara al centro; una in su e una in giù, come sul ramo vero */
+  .th--roots .th-langs-dot { position: absolute; left: calc(50% - 14px); bottom: 50%; width: 28px; height: 74px; border-radius: 0; box-shadow: none; opacity: 1; animation: none;
+    background: linear-gradient(90deg, #2c4a20 0%, #3f6630 30%, #557f3e 46%, #dfe8c4 49.5%, #dfe8c4 50.5%, #4d7738 54%, #3a5e2b 78%, #2a461f 100%);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 70'%3E%3Cpath d='M13 0C24 16 25 44 13 70C1 44 2 16 13 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 70'%3E%3Cpath d='M13 0C24 16 25 44 13 70C1 44 2 16 13 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    transform-origin: 50% 100%; transform: rotate(40deg); transition: transform 0.4s var(--ease), background 0.3s; }
+  .th--roots .th-langs button:nth-of-type(even) .th-langs-dot { transform: rotate(140deg); background: linear-gradient(90deg, #5d7350 0%, #7f9670 30%, #93a983 46%, #eef2dc 49.5%, #eef2dc 50.5%, #8ba07b 54%, #71896250 100%), #6f8760; }
+  /* la sigla sta scritta sulla foglia */
+  .th--roots .th-langs-code { position: absolute; left: 50%; top: 50%; bottom: auto; transform: translate(calc(-50% + 24px), calc(-50% - 29px)); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #fffbea; text-shadow: 0 0 4px rgba(18, 32, 10, 0.95), 0 1px 2px rgba(18, 32, 10, 0.9); }
+  .th--roots .th-langs button:nth-of-type(even) .th-langs-code { transform: translate(calc(-50% + 24px), calc(-50% + 29px)); }
+  .th--roots .th-langs-name { bottom: calc(50% + 62px); color: #fbf7ee; background: var(--lume); box-shadow: 0 8px 18px -8px rgba(33, 67, 26, 0.8); }
+  .th--roots .th-langs button:nth-of-type(even) .th-langs-name { bottom: auto; top: calc(50% + 62px); }
+  /* la lingua attiva: la foglia si fa più grande e più viva */
+  .th--roots .th-langs button:hover .th-langs-dot, .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { opacity: 1; box-shadow: none; animation: none; transform: rotate(34deg) scale(1.22);
+    background: linear-gradient(90deg, #3b7a22 0%, #5aa336 30%, #7cc24e 46%, #f4fbdf 49.5%, #f4fbdf 50.5%, #6fb844 54%, #4f9230 78%, #356e1f 100%); }
+  .th--roots .th-langs button:nth-of-type(even):hover .th-langs-dot, .th--roots .th-langs button:nth-of-type(even)[aria-pressed='true'] .th-langs-dot { transform: rotate(146deg) scale(1.22); }
+  .th--roots .th-langs button:hover .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-code { color: #fff; }
 }
 
 /* ═════════ dentro: stessi strumenti e stessa conversazione, su carta ═════════ */
