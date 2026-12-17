@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   await p.addInitScript(() => { window.__seen = []; const tick = () => { const t = document.querySelector('.th'); if (t && t.dataset.clear !== '1') { for (const sel of ['.th-say h1', '.th-act', '.th-start', '.th-langs', '.rs-bottle', '.th-ai']) { const e = document.querySelector(sel); if (!e) continue; const cs = getComputedStyle(e); let o = 1, n = e; while (n && n !== document.body) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const r = e.getBoundingClientRect(); if (o > 0.02 && cs.display !== 'none' && r.width > 0 && r.right > 0 && r.left < innerWidth) window.__seen.push(sel + '@' + Math.round(performance.now())); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   for (const round of ['primo caricamento', 'aggiornamento']) {
    if (round === 'primo caricamento') await p.goto(`http://127.0.0.1:4174/${path}/`); else await p.reload();
-   await p.waitForTimeout(700); await p.screenshot({ path: `load-${tag}-${round[0]}.png` });
+   await p.waitForTimeout(700); await p.screenshot({ path: require("path").join(__dirname, "..", "out", `load-${tag}-${round[0]}.png`) });
    await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 20000 });
    const seen = await p.evaluate(() => [...new Set(window.__seen.map((x) => x.split('@')[0]))]);
    console.log(tag, round + ':', seen.length ? 'VISIBILI PRIMA: ' + seen.join(', ') : 'OK, prima si vede solo Claudia');
