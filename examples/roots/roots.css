@@ -422,7 +422,9 @@ html:has(.rt), html:has(.rt) body { overflow: hidden; overscroll-behavior: none;
   .rt[data-view='inside'] .rt-mast { left: 16px; top: 15px; }
   .rt-medal { left: calc(var(--fx) * 100% + 7.5%); top: 27%; width: 7.5%; }
   .rt-medal b { font-size: 4cqh; }
-  .rt-hero { left: calc(var(--fx) * 100% - 21%); height: 27%; }
+  /* la confezione sta a sinistra, libera: i sottotitoli le lasciano il posto */
+  .rt-hero { left: calc(50% - var(--ox) - 45cqw); height: 31%; }
+  .rt[data-kind='product'] .rt-spoken, .rt[data-kind='catalog'] .rt-spoken { left: 88px; padding-left: 12px; border-radius: 0 0 22px 0; background: linear-gradient(180deg, rgba(247, 242, 231, 0), rgba(247, 242, 231, 0.93) 46%); }
   .rt-tools { right: 6px; top: 8px; gap: 0; }
   .rt[data-view='inside'] .rt-mast-ia span { display: none; }
   .rt[data-view='inside'] .rt-mast { gap: 8px; }
