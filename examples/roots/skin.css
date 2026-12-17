@@ -261,13 +261,13 @@
       seguendo il puntatore (o l'inclinazione del telefono).
    ═══════════════════════════════════════════════════════════════════════════ */
 /* 2 — tre piani */
-.th--roots .rs-photo { translate: calc(var(--mx, 0) * -20px) calc(var(--my, 0) * -8px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1.2s ease; }
-.th--roots .th-dawn { translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -5px); }
-.th--roots .th-person { translate: calc(var(--mx, 0) * 9px) 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.th--roots .rs-bottle { translate: calc(var(--mx, 0) * 13px) 0; }
-.th--roots .rs-branch { translate: calc(var(--mx, 0) * 34px) calc(var(--my, 0) * 16px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), top 1s var(--move), opacity 0.6s; }
-.th--roots .rs-frond { translate: calc(var(--mx, 0) * 58px) calc(var(--my, 0) * 26px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
-.th--roots .rs-air { translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 10px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.th--roots .rs-photo { translate: 0 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1.2s ease; }
+.th--roots .th-dawn { translate: 0 0; }
+.th--roots .th-person { translate: 0 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.th--roots .rs-bottle { translate: 0 0; }
+.th--roots .rs-branch { translate: calc(var(--mx, 0) * 44px) calc(var(--my, 0) * 20px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), top 1s var(--move), opacity 0.6s; }
+.th--roots .rs-frond { translate: calc(var(--mx, 0) * 70px) calc(var(--my, 0) * 30px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
+.th--roots .rs-air { translate: 0 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
 
 /* 1 — quando Claudia parla: la luce pulsa, le foglie si muovono di più */
 .th--roots .th-dawn { transition: opacity 1.2s ease, scale 1.2s ease; }
