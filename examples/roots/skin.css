@@ -122,32 +122,25 @@
 .th--roots .th-switch:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--lume); }
 .th--roots .th-skip { text-decoration-color: rgba(29, 42, 24, 0.35); }
 
-/* ── le dieci lingue: un rametto d'olivo appoggiato sul banco, con dieci foglie soltanto — una per lingua ── */
+/* ── le dieci lingue: una linea sottile sul fronte del banco e, al posto dei pallini, dieci foglie d'olivo ── */
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .th-net { display: none; }
-  .th--roots .th-langs { transform: rotate(-1.5deg); left: 42vw; right: auto; width: 48vw; height: 150px; top: calc(var(--hy) + var(--S) * 0.008); display: flex; justify-content: space-between; align-items: center; padding: 0 10px 0 34px;
-    filter: drop-shadow(0 9px 5px rgba(52, 38, 16, 0.45)) drop-shadow(0 2px 2px rgba(52, 38, 16, 0.3)); }
-  .th.th--roots .th-langs { transition: opacity 1.2s ease 0.3s, translate 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s; }
-  .th--roots[data-view='entrance'][data-clear='0'] .th-langs { translate: -40vw 0; }
-  /* il fusto */
-  .th--roots .th-langs::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 4.5px); height: 9px; border-radius: 8px 3px 3px 8px; background: linear-gradient(180deg, #a08c63 0%, #7a6744 45%, #564527 100%); clip-path: polygon(0 0, 100% 34%, 100% 66%, 0 100%); }
-  .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 30px; height: 30px; filter: none; }
-  /* la foglia: lanceolata, con la nervatura chiara al centro; una in su e una in giù, come sul ramo vero */
-  .th--roots .th-langs-dot { position: absolute; left: calc(50% - 14px); bottom: 50%; width: 28px; height: 74px; border-radius: 0; box-shadow: none; opacity: 1; animation: none;
-    background: linear-gradient(90deg, #2c4a20 0%, #3f6630 30%, #557f3e 46%, #dfe8c4 49.5%, #dfe8c4 50.5%, #4d7738 54%, #3a5e2b 78%, #2a461f 100%);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 70'%3E%3Cpath d='M13 0C24 16 25 44 13 70C1 44 2 16 13 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 70'%3E%3Cpath d='M13 0C24 16 25 44 13 70C1 44 2 16 13 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-    transform-origin: 50% 100%; transform: rotate(40deg); transition: transform 0.4s var(--ease), background 0.3s; }
-  .th--roots .th-langs button:nth-of-type(even) .th-langs-dot { transform: rotate(140deg); background: linear-gradient(90deg, #5d7350 0%, #7f9670 30%, #93a983 46%, #eef2dc 49.5%, #eef2dc 50.5%, #8ba07b 54%, #71896250 100%), #6f8760; }
-  /* la sigla sta scritta sulla foglia */
-  .th--roots .th-langs-code { position: absolute; left: 50%; top: 50%; bottom: auto; transform: translate(calc(-50% + 24px), calc(-50% - 29px)); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #fffbea; text-shadow: 0 0 4px rgba(18, 32, 10, 0.95), 0 1px 2px rgba(18, 32, 10, 0.9); }
-  .th--roots .th-langs button:nth-of-type(even) .th-langs-code { transform: translate(calc(-50% + 24px), calc(-50% + 29px)); }
-  .th--roots .th-langs-name { bottom: calc(50% + 62px); color: #fbf7ee; background: var(--lume); box-shadow: 0 8px 18px -8px rgba(33, 67, 26, 0.8); }
-  .th--roots .th-langs button:nth-of-type(even) .th-langs-name { bottom: auto; top: calc(50% + 62px); }
-  /* la lingua attiva: la foglia si fa più grande e più viva */
-  .th--roots .th-langs button:hover .th-langs-dot, .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { opacity: 1; box-shadow: none; animation: none; transform: rotate(34deg) scale(1.22);
-    background: linear-gradient(90deg, #3b7a22 0%, #5aa336 30%, #7cc24e 46%, #f4fbdf 49.5%, #f4fbdf 50.5%, #6fb844 54%, #4f9230 78%, #356e1f 100%); }
-  .th--roots .th-langs button:nth-of-type(even):hover .th-langs-dot, .th--roots .th-langs button:nth-of-type(even)[aria-pressed='true'] .th-langs-dot { transform: rotate(146deg) scale(1.22); }
-  .th--roots .th-langs button:hover .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-code { color: #fff; }
+  .th--roots .th-langs { transform: none; left: 41vw; right: 10vw; top: calc(var(--hy) + var(--S) * 0.128); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
+  /* il rametto */
+  .th--roots .th-langs::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 2px; background: #5b4a2e; opacity: 0.6; box-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
+  .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 34px; height: 34px; filter: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.75)) drop-shadow(0 2px 3px rgba(40, 30, 12, 0.28)); }
+  /* ogni lingua è una foglia d'olivo attaccata al rametto, una per parte */
+  .th--roots .th-langs-dot { width: 14px; height: 31px; border-radius: 0; box-shadow: none; background: linear-gradient(100deg, #55703a 0 48%, #7f9a58 52% 100%); transform-origin: 50% 100%; transform: translateY(-15px) rotate(-26deg);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 24'%3E%3Cpath d='M5.5 0C10.6 6.500 10.600 16 5.500 24C.400 16 .400 6.500 5.500 0Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 24'%3E%3Cpath d='M5.5 0C10.6 6.500 10.600 16 5.500 24C.400 16 .400 6.500 5.500 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 0.35s var(--ease), background 0.3s; animation: none; }
+  .th--roots .th-langs button:nth-child(odd) .th-langs-dot { transform: translateY(-15px) rotate(26deg); }
+  .th--roots .th-langs-code { bottom: auto; top: calc(100% - 3px); font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; color: #2f2617; text-shadow: 0 1px 0 rgba(255, 250, 236, 0.75), 0 0 6px rgba(255, 250, 236, 0.6); }
+  .th--roots .th-langs-name { bottom: calc(100% + 30px); color: #fbf7ee; background: var(--lume); box-shadow: 0 8px 18px -8px rgba(33, 67, 26, 0.8); }
+  .th--roots .th-langs button:hover .th-langs-dot, .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { background: linear-gradient(100deg, #2c5a1f 0 48%, #4f8a2f 52% 100%); transform: translateY(-15px) rotate(-8deg) scale(1.45); box-shadow: none; animation: none; }
+  .th--roots .th-langs button:nth-child(odd):hover .th-langs-dot, .th--roots .th-langs button:nth-child(odd)[aria-pressed='true'] .th-langs-dot { transform: translateY(-15px) rotate(8deg) scale(1.45); }
+  .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { animation: rsLeafOn 3.2s ease-in-out infinite alternate; }
+  @keyframes rsLeafOn { from { rotate: -5deg; } to { rotate: 6deg; } }
+  .th--roots .th-langs button:hover .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-code { color: var(--deep); }
 }
 
 /* ═════════ dentro: stessi strumenti e stessa conversazione, su carta ═════════ */
