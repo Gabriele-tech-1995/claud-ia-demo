@@ -5,7 +5,7 @@
  * in linguaggio naturale compone una disposizione diversa di moduli controllati (Generative UI).
  * Riconoscimento delle richieste SIMULATO: vedi shared-ui/brain.ts.
  */
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { AvatarController } from '../../src/index';
 import { Icon } from '../shared-ui/brand';
 import { BlockEnvProvider, RenderBlock } from '../shared-ui/blocks';
@@ -74,6 +74,13 @@ export function CommandCenter({
     setScene({ crossing: 0, kb: 0, inside: 1, busy: busy ? 1 : 0, speaker: specialistOn ? 'specialist' : 'claudia', leaving: c.leaving ? 1 : 0 });
   }, [setScene, busy, specialistOn, c.leaving]);
   useEffect(() => () => setScene({ busy: 0, speaker: 'claudia', leaving: 0 }), [setScene]);
+
+  // la risposta più recente resta in vista, appena sopra la casella
+  const stageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (el && live) el.scrollTop = el.scrollHeight;
+  }, [live, shown?.id, shown?.seg, shown?.chars, shown?.phase]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -177,33 +184,13 @@ export function CommandCenter({
         </div>
       )}
 
-      {/* colonna: saluto con il nome, subito sotto la casella per scrivere, poi le risposte */}
+      {/* colonna: saluto con il nome, le risposte e, sotto ai messaggi, la casella per scrivere */}
       <div className="cc-main">
         <h1 className="cc-hello" aria-label={hello}>
           {c.welcome || hello}
           {!c.welcomeDone && <span className="caret" />}
         </h1>
-        <form className={`cmd${busy ? ' cmd--busy' : ''}`} onSubmit={submit}>
-          <div className="cmd-bar">
-            <ClaudiaMark size={22} className="cmd-leaf" working={busy} />
-            <input
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                c.typing(e.target.value);
-              }}
-              placeholder="Scrivi a CLAUD-IA…"
-              aria-label="Scrivi la tua richiesta a CLAUD-IA"
-              enterKeyHint="send"
-              autoComplete="off"
-              disabled={c.leaving}
-            />
-            <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>
-              <Icon name="arrow" size={19} />
-            </button>
-          </div>
-        </form>
-        <main className="stage" aria-live="polite">
+        <main className="stage" aria-live="polite" ref={stageRef}>
         {shown && (
           <BlockEnvProvider value={env}>
             <article className="turn" key={shown.id}>
@@ -229,6 +216,27 @@ export function CommandCenter({
           </BlockEnvProvider>
         )}
       </main>
+        {/* la casella per scrivere sta sotto ai messaggi */}
+        <form className={`cmd${busy ? ' cmd--busy' : ''}`} onSubmit={submit}>
+          <div className="cmd-bar">
+            <ClaudiaMark size={22} className="cmd-leaf" working={busy} />
+            <input
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                c.typing(e.target.value);
+              }}
+              placeholder="Scrivi a CLAUD-IA…"
+              aria-label="Scrivi la tua richiesta a CLAUD-IA"
+              enterKeyHint="send"
+              autoComplete="off"
+              disabled={c.leaving}
+            />
+            <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || c.leaving}>
+              <Icon name="arrow" size={19} />
+            </button>
+          </div>
+        </form>
       </div>
 
       {menu === 'history' && (
