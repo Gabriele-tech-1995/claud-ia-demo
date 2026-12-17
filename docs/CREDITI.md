@@ -20,6 +20,8 @@
 | Immagine di fallback | primo fotogramma di `idle.mp4`, scontornato | `src/assets/fallback.webp` |
 | Roots: uliveto e banco di pietra (ricostruzione artistica, non un luogo dell'azienda) | generazione IA | `examples/roots/assets/uliveto.jpg` |
 | Roots: ramo d'olivo | generazione IA | `examples/roots/assets/ramo.webp` |
+| Roots: le dieci foglie del selettore e il ramo senza di esse | ritagliate dalla stessa immagine del ramo (generazione IA), nessun nuovo contenuto generato | `examples/roots/assets/ramo/` |
+| Lettering CLAUD-IA nel titolo | tracciati copiati senza modifiche dal logo «principale» fornito dal committente | `examples/roots/Lettering.tsx` |
 
 ## Materiale fornito dal committente
 | Materiale | Note | Dove |

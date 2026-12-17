@@ -18,10 +18,14 @@ export function Scene({ children }: { children: ReactNode }) {
       <div className="th-dawn" aria-hidden />
       <div className="th-sun" aria-hidden />
       <div className="rs-rays" aria-hidden />
+      <div className="rs-depth" aria-hidden />
       <div className="rs-veil" aria-hidden />
+      {/* le foglie che cadono dal ramo vivente: dietro Claudia e dietro il banco */}
+      <div className="rs-fall" aria-hidden />
       <div className="th-person">{children}</div>
       <div className="th-globe" aria-hidden>
         <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
+        <div className="rs-bench-light" />
         <div className="rs-cast" />
         <img className="rs-dapple" src={ramo} alt="" />
         <div className="th-shade" />

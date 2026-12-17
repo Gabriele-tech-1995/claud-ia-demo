@@ -1,0 +1,51 @@
+/**
+ * Il saluto di CLAUD-IA in base all'ora locale del dispositivo. Tutta la logica è qui.
+ *   05:00–11:59 → mattino · 12:00–17:59 → pomeriggio · 18:00–04:59 → sera
+ * Per ogni lingua la formula che si usa davvero in quella fascia (in francese, per esempio, di pomeriggio si dice
+ * ancora «Bonjour»; in tedesco, russo, lettone, bulgaro e rumeno «buona giornata» vale per il pomeriggio).
+ * La seconda riga («sono CLAUD-IA.») resta quella del dizionario dell'ingresso.
+ */
+import { useEffect, useState } from 'react';
+import type { Lang } from '../command-center/entrance/locales';
+
+export type Period = 'morning' | 'afternoon' | 'evening';
+
+/** la fascia dell'ora (0–23) */
+export function periodOf(hour: number): Period {
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 18) return 'afternoon';
+  return 'evening';
+}
+
+export const GREETINGS: Record<Lang, Record<Period, string>> = {
+  it: { morning: 'Buongiorno,', afternoon: 'Buon pomeriggio,', evening: 'Buonasera,' },
+  en: { morning: 'Good morning,', afternoon: 'Good afternoon,', evening: 'Good evening,' },
+  fr: { morning: 'Bonjour,', afternoon: 'Bonjour,', evening: 'Bonsoir,' },
+  de: { morning: 'Guten Morgen,', afternoon: 'Guten Tag,', evening: 'Guten Abend,' },
+  es: { morning: 'Buenos días,', afternoon: 'Buenas tardes,', evening: 'Buenas noches,' },
+  pt: { morning: 'Bom dia,', afternoon: 'Boa tarde,', evening: 'Boa noite,' },
+  ro: { morning: 'Bună dimineața,', afternoon: 'Bună ziua,', evening: 'Bună seara,' },
+  ru: { morning: 'Доброе утро,', afternoon: 'Добрый день,', evening: 'Добрый вечер,' },
+  lv: { morning: 'Labrīt,', afternoon: 'Labdien,', evening: 'Labvakar,' },
+  bg: { morning: 'Добро утро,', afternoon: 'Добър ден,', evening: 'Добър вечер,' },
+};
+
+export const greetingFor = (lang: Lang, date: Date = new Date()) => GREETINGS[lang][periodOf(date.getHours())];
+
+/**
+ * La fascia attuale, aggiornata da sola al cambio d'ora senza ricaricare la pagina. Cambia solo il testo:
+ * nient'altro viene rimontato (l'avatar continua la sua animazione).
+ */
+export function usePeriod(): Period {
+  const [period, setPeriod] = useState<Period>(() => periodOf(new Date().getHours()));
+  useEffect(() => {
+    const check = () => setPeriod(periodOf(new Date().getHours()));
+    const id = window.setInterval(check, 20_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+  return period;
+}

@@ -5,22 +5,22 @@
  * (Environment), personaggio (AvatarStage), scelta e accesso (AuthPanel), lingue (locales, LanguageHorizon,
  * LanguagePicker), sessione dimostrativa (session), passaggio (crossing).
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import type { Session } from '../../shared-ui/data';
 import { AuthPanel, type AuthMode, type Credentials } from './AuthPanel';
 import { LanguageHorizon } from './LanguageHorizon';
-import { useLocale } from './locales';
+import { useLocale, type Lang, type Strings } from './locales';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
 /** il nome non va mai a capo sul trattino */
-const withName = (text: string) => {
+const withName = (text: string, mark?: ReactNode) => {
   const [a, b] = text.split('CLAUD-IA');
   return b === undefined ? text : (
     <>
       {a}
-      <b className="th-nb">CLAUD-IA</b>
+      {mark ?? <b className="th-nb">CLAUD-IA</b>}
       {b}
     </>
   );
@@ -42,6 +42,9 @@ export function Entrance({
   world,
   setScene,
   onEnter,
+  greet,
+  nameMark,
+  languages,
 }: {
   avatar: AvatarController;
   /** l'elemento radice del mondo (per le variabili CSS misurate) */
@@ -49,6 +52,11 @@ export function Entrance({
   /** stato della vista → attributi data-* sulla radice: è così che la scena reagisce */
   setScene: (attrs: Record<string, string | number>) => void;
   onEnter: (s: Session) => void;
+  /** facoltativi (li usa Roots; il Command Center resta com'è): la prima riga del titolo, il nome reso come
+   *  marchio, e un selettore di lingua al posto della rete sul pianeta (reso fuori dalla colonna) */
+  greet?: (lang: Lang) => string;
+  nameMark?: ReactNode;
+  languages?: (p: { lang: Lang; setLang: (l: Lang) => void; t: Strings }) => ReactNode;
 }) {
   const { lang, setLang, t } = useLocale();
   const [first] = useState(() => !introSeen() && !prefersReduced());
@@ -261,10 +269,10 @@ export function Entrance({
             <>
               <h1 key={lang}>
                 <span className="th-line">
-                  <span>{t.hello}</span>
+                  <span>{greet ? greet(lang) : t.hello}</span>
                 </span>
                 <span className="th-line">
-                  <span>{withName(t.iam)}</span>
+                  <span>{withName(t.iam, nameMark)}</span>
                 </span>
               </h1>
               <p className="th-sub">{t.sub}</p>
@@ -291,8 +299,9 @@ export function Entrance({
           </p>
         </section>
         {/* dopo il modulo nell'ordine di tastiera; su smartphone il CSS la riporta in cima alla colonna */}
-        <LanguageHorizon lang={lang} onPick={setLang} t={t} />
+        {!languages && <LanguageHorizon lang={lang} onPick={setLang} t={t} />}
       </main>
+      {languages?.({ lang, setLang, t })}
 
       <p className="th-ai">{t.ai}</p>
 

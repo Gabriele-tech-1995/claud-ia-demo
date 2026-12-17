@@ -12,6 +12,9 @@ import type { Session } from '../shared-ui/data';
 import { CommandCenter } from '../command-center/CommandCenter';
 import { Entrance } from '../command-center/entrance/Entrance';
 import { Scene } from './Scene';
+import { Lettering } from './Lettering';
+import { LivingBranch } from './LivingBranch';
+import { GREETINGS, usePeriod } from './greeting';
 import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
@@ -24,6 +27,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
+  const period = usePeriod(); // il saluto segue l'ora del dispositivo (Buongiorno / Buon pomeriggio / Buonasera)
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
@@ -78,7 +82,15 @@ export function App() {
       {session ? (
         <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} modules />
       ) : (
-        <Entrance avatar={avatar} world={world} setScene={setScene} onEnter={go} />
+        <Entrance
+          avatar={avatar}
+          world={world}
+          setScene={setScene}
+          onEnter={go}
+          greet={(lang) => GREETINGS[lang][period]}
+          nameMark={<Lettering />}
+          languages={(p) => <LivingBranch {...p} />}
+        />
       )}
     </div>
   );

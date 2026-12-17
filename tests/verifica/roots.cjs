@@ -40,17 +40,20 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   await p.click('[aria-label="Account e impostazioni"]'); await p.click('.pop-exit');
   await p.waitForSelector('.th-col', { timeout: 9000 });
   ok(await p.locator('.th-skip').count() === 0 && await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'uscita: ritorno alla soglia, introduzione non riproposta');
-  // lingua: i punti sull'orizzonte
-  await p.click('.th-langs button[lang=de]'); await p.waitForTimeout(500);
-  ok((await p.locator('.th-say h1').innerText()).includes('ich bin'), 'cambio lingua dall’orizzonte: tedesco');
+  // lingua: le foglie del ramo vivente (il ramo ondeggia: clic forzato)
+  await p.click('.rs-leaf[lang=de]', { force: true }); await p.waitForTimeout(500);
+  ok((await p.locator('.th-say h1').innerText()).includes('ich bin'), 'cambio lingua dal ramo: tedesco');
   ok(await p.evaluate(() => document.documentElement.lang === 'de'), 'attributo lang aggiornato');
-  ok(await p.locator('.th-langs button[aria-pressed=true]').getAttribute('lang') === 'de', 'lingua attiva evidenziata');
-  for (const l of ['en', 'fr', 'es', 'pt', 'ro', 'ru', 'lv', 'bg', 'it']) await p.click(`.th-langs button[lang=${l}]`);
+  ok(await p.locator('.rs-leaf[aria-pressed=true]').getAttribute('lang') === 'de', 'lingua attiva evidenziata');
+  for (const l of ['en', 'fr', 'es', 'pt', 'ro', 'ru', 'lv', 'bg', 'it']) await p.click(`.rs-leaf[lang=${l}]`, { force: true });
   await p.waitForTimeout(300);
-  ok((await p.locator('.th-say h1').innerText()).includes('Ciao'), 'tutte e dieci le lingue selezionabili, ritorno all’italiano');
-  // in Roots l'accesso è uno solo: niente «Crea un account»; accesso simulato con contesto IV
+  ok((await p.locator('.th-say h1').innerText()).includes('sono'), 'tutte e dieci le lingue selezionabili, ritorno all’italiano');
+  // la registrazione è raggiungibile anche da computer
   await p.waitForTimeout(3000);
-  ok(!(await p.locator('.th-switch').isVisible()), '«Prima volta? Crea un account» non compare');
+  ok(await p.locator('.th-switch').isVisible(), '«Prima volta? Crea un account» visibile su computer');
+  await p.click('.th-switch'); await p.waitForTimeout(500);
+  ok(await p.locator('.th-form-title').isVisible(), 'registrazione: si apre il modulo «Crea il tuo account»');
+  await p.click('.th-switch'); await p.waitForTimeout(500);
   const f = p.locator('.th-field input');
   await f.nth(0).fill('p@example.com'); await f.nth(1).fill('x');
   await p.click('.th-ctx-opts label:nth-child(2)');
@@ -75,8 +78,9 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   // 2b — smartphone: menu lingua in testata
   p = await page({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await p.goto(URL); await p.waitForTimeout(900); await p.click('.th-skip'); await p.waitForTimeout(500);
-  await p.tap('.th-langs button[lang=fr]'); await p.waitForTimeout(400);
-  ok((await p.locator('.th-say h1').innerText()).includes('je suis'), 'smartphone: cambio lingua dalla fascia sul pianeta (francese)');
+  await p.tap('.rs-chip'); await p.waitForTimeout(500);
+  await p.tap('.rs-sprig button[lang=fr]'); await p.waitForTimeout(400);
+  ok((await p.locator('.th-say h1').innerText()).includes('je suis'), 'smartphone: cambio lingua dal rametto (francese)');
   await p.tap('.th-start'); await p.waitForTimeout(1500);
   const y0 = (await p.locator('.th-col').boundingBox()).y;
   await p.tap('.th-field input[type=email]'); await p.waitForTimeout(700);

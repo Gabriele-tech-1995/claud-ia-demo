@@ -51,6 +51,7 @@ tests/verifica/con-anteprima.sh node tests/verifica/caricamento.cjs             
 tests/verifica/con-anteprima.sh node tests/verifica/uscita.cjs                   # uscita dalla chat
 tests/verifica/con-anteprima.sh node tests/verifica/command-center.cjs           # funzioni del Command Center
 tests/verifica/con-anteprima.sh node tests/verifica/tastiera-command-center.cjs
+tests/verifica/con-anteprima.sh node tests/verifica/ramo-vivente.cjs             # selettore lingue (ramo) e saluto per orario, ~9 min
 ```
 
 - Una verifica alla volta: usano la stessa porta.
@@ -68,17 +69,17 @@ Roots, nell'ordine in cui sono state fissate:
 
 - Claudia e gli effetti sono al centro; niente pagine di testo sulla storia aziendale.
 - Stessa struttura e stessi testi del Command Center, con scena diversa. Niente pianeta: banco di pietra dritto e fronde.
-- Titolo «Ciao, sono CLAUD-IA.» (non «Piacere»); non cambiarlo.
+- Titolo con saluto in base all'ora del dispositivo (17 dicembre 2026, sostituisce «Ciao»): 05:00–11:59 «Buongiorno», 12:00–17:59 «Buon pomeriggio», 18:00–04:59 «Buonasera», adattato alle abitudini di ogni lingua (`examples/roots/greeting.ts`). Il nome CLAUD-IA nel titolo è il lettering vettoriale originale del marchio, senza simbolo (`Lettering.tsx`).
 - Ingresso lento con la clip originale di Claudia; il passo verso il centro del banco dura 3,8 s.
-- Lingue come foglie d'ulivo su una linea sottile, sotto il piano del banco, a sinistra e lontane dalla fronda di destra.
+- Lingue: «il ramo vivente» (17 dicembre 2026). Su computer dieci foglie vere del ramo in alto sono i pulsanti; al clic la lingua cambia subito, la foglia cade dietro Claudia e ricresce, conferma nella nuova lingua. Su telefono e tablet un'etichetta in alto a destra apre un rametto con cinque foglie per parte. Le foglie sono ritagliate da `ramo.webp` (`assets/ramo/`).
 - Luce chiara e calda del mattino sul lato del testo.
 - Barra della chat sotto i messaggi.
 - All'uscita Claudia resta ferma e saluta.
-- Niente «Prima volta? Crea un account». Nessun accesso ospite in Roots, nemmeno con `?ospite=1` (17 dicembre 2026).
+- «Prima volta? Crea un account» di nuovo visibile, anche su computer (17 dicembre 2026). Nessun accesso ospite in Roots, nemmeno con `?ospite=1`.
 - Le risposte su prodotto, ordine e marketing mostrano le schede, solo in Roots (17 dicembre 2026). La scheda prodotto usa la fotografia OLife fornita dal committente.
-- La dichiarazione IA è visibile anche su telefono, in fondo all'accesso; sui telefoni bassi prende il posto della frase di presentazione.
+- La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
-- Fase in corso: login e marchio. Poi avatar (somiglianza, espressioni, gesti), poi esperienza interna, una fase alla volta con approvazione.
+- Fase in corso: login e marchio (consegna «perfezionamento definitivo» del 17 dicembre 2026, in attesa di approvazione). Poi avatar (somiglianza, espressioni, gesti), poi esperienza interna, una fase alla volta con approvazione.
 - Al movimento del mouse si muovono solo i rami d'ulivo.
 
 Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pietra rotondo, parete a intonaco, versione scura «ombra dell'ulivo», ramo fotografico o disegnato per le lingue, velo bianco uniforme.

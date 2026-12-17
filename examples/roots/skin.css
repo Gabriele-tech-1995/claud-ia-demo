@@ -125,27 +125,6 @@
 .th--roots .th-switch:hover:not(:disabled) { background: #bdd49c; box-shadow: inset 0 0 0 1px var(--deep), 0 6px 14px -8px rgba(33, 67, 26, 0.7); color: var(--deep) !important; }
 .th--roots .th-skip { text-decoration-color: rgba(29, 42, 24, 0.35); }
 
-/* ── le dieci lingue: una linea sottile sul fronte del banco e, al posto dei pallini, dieci foglie d'olivo ── */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
-  .th--roots .th-net { display: none; }
-  .th--roots .th-langs { transform: none; left: 35vw; right: 28vw; top: calc(var(--hy) + var(--S) * 0.142); width: auto; height: auto; display: flex; justify-content: space-between; align-items: center; }
-  /* il rametto */
-  .th--roots .th-langs::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 2px; background: #5b4a2e; opacity: 0.6; box-shadow: 0 1px 0 rgba(255, 250, 236, 0.5); }
-  .th--roots .th-langs button { position: relative; left: auto; top: auto; transform: none; width: 34px; height: 34px; filter: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.75)) drop-shadow(0 2px 3px rgba(40, 30, 12, 0.28)); }
-  /* ogni lingua è una foglia d'olivo attaccata al rametto, una per parte */
-  .th--roots .th-langs-dot { width: 17px; height: 38px; border-radius: 0; box-shadow: none; background: linear-gradient(100deg, #55703a 0 48%, #7f9a58 52% 100%); transform-origin: 50% 100%; transform: translateY(-18px) rotate(-26deg);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 24'%3E%3Cpath d='M5.5 0C10.6 6.500 10.600 16 5.500 24C.400 16 .400 6.500 5.500 0Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 24'%3E%3Cpath d='M5.5 0C10.6 6.500 10.600 16 5.500 24C.400 16 .400 6.500 5.500 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: transform 0.35s var(--ease), background 0.3s; animation: none; }
-  .th--roots .th-langs button:nth-child(odd) .th-langs-dot { transform: translateY(-18px) rotate(26deg); }
-  .th--roots .th-langs-code { bottom: auto; top: calc(100% + 1px); font-size: 14px; font-weight: 800; letter-spacing: 0.1em; color: #2f2617; text-shadow: 0 1px 0 rgba(255, 250, 236, 0.75), 0 0 6px rgba(255, 250, 236, 0.6); }
-  .th--roots .th-langs-name { bottom: calc(100% + 36px); color: #fbf7ee; background: var(--lume); box-shadow: 0 8px 18px -8px rgba(33, 67, 26, 0.8); }
-  .th--roots .th-langs button:hover .th-langs-dot, .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { background: linear-gradient(100deg, #2c5a1f 0 48%, #4f8a2f 52% 100%); transform: translateY(-18px) rotate(-8deg) scale(1.45); box-shadow: none; animation: none; }
-  .th--roots .th-langs button:nth-child(odd):hover .th-langs-dot, .th--roots .th-langs button:nth-child(odd)[aria-pressed='true'] .th-langs-dot { transform: translateY(-18px) rotate(8deg) scale(1.45); }
-  .th--roots .th-langs button[aria-pressed='true'] .th-langs-dot { animation: rsLeafOn 3.2s ease-in-out infinite alternate; }
-  @keyframes rsLeafOn { from { rotate: -5deg; } to { rotate: 6deg; } }
-  .th--roots .th-langs button:hover .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-code { color: var(--deep); }
-}
-
 /* ═════════ dentro: stessi strumenti e stessa conversazione, su carta ═════════ */
 .th--roots .cc { --glass: rgba(252, 249, 241, 0.82); --edge: rgba(29, 42, 24, 0.16); color: var(--ink); }
 .th--roots .dot { background: #4f9a35; box-shadow: 0 0 0 3px rgba(79, 154, 53, 0.22); }
@@ -208,10 +187,6 @@
   .th--roots[data-first='1'] .rs-branch { animation: thFade 1.2s ease both 0.4s; }
   .rs-branch-shadow, .rs-dapple { display: none; }
   .rs-bottle { left: calc(var(--px) + 26vw); top: calc(var(--hy) + var(--S) * 0.012 - 17 * var(--k)); height: calc(17 * var(--k)); }
-  .th--roots .th-langs-code { color: #3d3323; font-weight: 700; }
-  .th--roots .th-langs button[aria-pressed='true'] { background: var(--lume); box-shadow: 0 8px 16px -8px rgba(33, 67, 26, 0.8); }
-  .th--roots .th-langs button[aria-pressed='true'] .th-langs-code, .th--roots .th-langs button[aria-pressed='true'] .th-langs-name { color: #fbf7ee; text-shadow: none; }
-  .th--roots .th-langs-code { text-shadow: none; }
   .th--roots .th-ctx-opts { background: rgba(255, 253, 247, 0.5); border-color: var(--line); }
   .th--roots .th-ctx-opts label.on { color: #fbf7ee; background: var(--lume); box-shadow: none; }
 }
@@ -300,8 +275,6 @@
   .th--roots:not([data-crossing='1']) .th-col { transition: none; }
 }
 
-/* in Roots l'accesso è uno solo: niente «Prima volta? Crea un account» */
-.th--roots .th-link.th-switch { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .rs-air { display: none; }
@@ -319,9 +292,6 @@
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   /* la nota demo si ferma prima della fila delle lingue */
   .th--roots .th-demo { max-width: min(30vw, 440px); }
-  /* la dichiarazione IA: su un cartiglio di carta, leggibile anche sopra la pietra e le fronde */
-  .th--roots .th-ai { right: clamp(18px, 5vh, 56px); bottom: 2.4vh; padding: 7px 14px; border-radius: 12px; color: rgba(29, 42, 24, 0.8); text-shadow: none;
-    background: rgba(251, 247, 238, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(29, 42, 24, 0.1), 0 8px 20px -14px rgba(50, 40, 20, 0.6); }
   /* conversazione e casella restano nella luce, senza entrare tra gli ulivi né coprire la confezione */
   .th--roots .cc { --wide: min(40vw, 640px); }
   /* la nota in fondo: stesso cartiglio della dichiarazione IA */
@@ -335,10 +305,6 @@
   .th--roots .turn-who { font-size: 9px; letter-spacing: 0.13em; padding: 4px 8px; }
   .th--roots .turn-who--ai { margin-right: 8px; gap: 5px; }
   .th--roots .turn-who--ai svg { width: 11px; height: 11px; }
-}
-/* telefoni bassi: la dichiarazione IA vale più della frase di presentazione, che lascia il posto */
-@media (max-aspect-ratio: 3/2) and (max-height: 759px), (max-width: 760px) and (max-height: 759px) {
-  .th--roots .th-sub { display: none; }
 }
 
 /* in Roots non esiste l'accesso ospite, nemmeno con ?ospite=1 */
@@ -379,20 +345,20 @@
    CLAUD-IA è un filo più grande: è il protagonista, Evergreen Life la firma che lo garantisce. */
 .th--roots .rs-lockup { display: flex; flex-direction: row; align-items: center; gap: 0; }
 .th--roots .rs-lockup img { display: block; width: auto; user-select: none; -webkit-user-drag: none; }
-.th--roots .rs-lockup-co { height: clamp(28px, 3vh, 38px); }
-.th--roots .rs-lockup-sep { width: 1px; height: clamp(24px, 2.6vh, 33px); margin: 0 clamp(16px, 1.4vw, 24px) 0 clamp(18px, 1.6vw, 26px); background: rgba(23, 61, 42, 0.28); }
-.th--roots .rs-lockup-ia { height: clamp(25px, 2.7vh, 34px); }
+.th--roots .rs-lockup-co { height: clamp(33px, 3.55vh, 45px); }
+.th--roots .rs-lockup-sep { width: 1px; height: clamp(28px, 3.05vh, 39px); margin: 0 clamp(18px, 1.6vw, 27px) 0 clamp(20px, 1.8vw, 30px); background: rgba(23, 61, 42, 0.28); }
+.th--roots .rs-lockup-ia { height: clamp(29.5px, 3.2vh, 40px); }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th--roots .th-top { padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 8px)); }
   .th--roots .rs-lockup { flex-direction: row; }
-  .th--roots .rs-lockup-co { height: 22px; }
-  .th--roots .rs-lockup-sep { height: 19px; margin: 0 12px 0 14px; }
-  .th--roots .rs-lockup-ia { height: 20px; }
+  .th--roots .rs-lockup-co { height: 23.8px; }
+  .th--roots .rs-lockup-sep { height: 20.5px; margin: 0 13px 0 15px; }
+  .th--roots .rs-lockup-ia { height: 21.6px; }
 }
 @media (max-width: 345px) {
-  .th--roots .rs-lockup-co { height: 19px; }
-  .th--roots .rs-lockup-sep { height: 16px; margin: 0 10px 0 11px; }
-  .th--roots .rs-lockup-ia { height: 17px; }
+  .th--roots .rs-lockup-co { height: 20.5px; }
+  .th--roots .rs-lockup-sep { height: 17.5px; margin: 0 11px 0 12px; }
+  .th--roots .rs-lockup-ia { height: 18.4px; }
 }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   /* dentro, su telefono, a destra ci sono gli strumenti: resta solo il marchio Evergreen Life, come prima */
@@ -427,4 +393,182 @@
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   /* la dichiarazione IA va in basso a sinistra, allineata alla colonna: lontana dalle lingue e dalle fronde */
   .th--roots .th-ai { left: clamp(18px, 5vh, 56px); right: auto; max-width: min(31vw, 410px); text-align: left; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PERFEZIONAMENTO DEFINITIVO DEL LOGIN
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 01 · il nome nel titolo: il lettering originale del marchio, alto quanto le maiuscole del testo ── */
+.th--roots .th-say h1 { --cap: 0.7em; }
+.th--roots .rs-name { display: inline-block; white-space: nowrap; }
+.th--roots .rs-name-svg { display: inline-block; height: calc(var(--cap) * 1.0343); width: calc(var(--cap) * 7.257); vertical-align: calc(var(--cap) * -0.0171); margin-right: 0.035em; overflow: visible; }
+.rs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── 07 · il ramo vivente (schermi larghi): prende il posto del ramo decorativo, nello stesso punto ── */
+.rs-tree, .rs-chip, .rs-sprig-anchor { display: none; }
+.rs-fall { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.rs-falling { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; transform-origin: 50% 20%;
+  filter: drop-shadow(0 3px 3px rgba(40, 46, 20, 0.22)); }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots:has(.rs-tree) .rs-branch { visibility: hidden; }
+  .rs-tree { display: block; position: absolute; z-index: 3; left: calc(var(--px) - 54 * var(--k)); top: calc(-4.5 * var(--k)); width: calc(45 * var(--k)); aspect-ratio: 1127 / 579; rotate: -9deg; transform-origin: 0 0;
+    translate: calc(var(--mx, 0) * 22px) calc(var(--my, 0) * 10px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .rs-tree-sway { position: absolute; inset: 0; transform-origin: 4% 6%; animation: rsSway 9s ease-in-out infinite alternate; }
+  .th--roots[data-first='1'] .rs-tree-sway { animation: rsBranchIn 1.7s var(--ease) both 0.2s, rsSway 9s ease-in-out infinite alternate 1.9s; }
+  .rs-tree-base { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none;
+    filter: drop-shadow(0 calc(1.2 * var(--k)) calc(1.6 * var(--k)) rgba(40, 46, 20, 0.22)); }
+  /* ogni foglia è un pulsante: si muove dal punto in cui è attaccata */
+  .rs-leaf { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; transform-origin: var(--ox) var(--oy); -webkit-tap-highlight-color: transparent;
+    transition: rotate 0.7s cubic-bezier(0.3, 1.4, 0.5, 1), translate 0.6s var(--ease); }
+  .rs-leaf img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; transform-origin: var(--ox) var(--oy);
+    filter: drop-shadow(0 calc(1.2 * var(--k)) calc(1.4 * var(--k)) rgba(40, 46, 20, 0.24)); transition: opacity 0.8s ease, scale 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.15), filter 0.4s; }
+  .rs-leaf:hover, .rs-leaf:focus-visible { rotate: 7deg; translate: 0 -2px; }
+  .rs-leaf[data-side='r']:hover, .rs-leaf[data-side='r']:focus-visible { rotate: -7deg; }
+  .rs-leaf:hover img, .rs-leaf:focus-visible img { filter: drop-shadow(0 calc(1.8 * var(--k)) calc(1.8 * var(--k)) rgba(40, 46, 20, 0.3)) brightness(1.06) saturate(1.08); }
+  .rs-leaf:focus-visible { outline: 2px solid var(--lume); outline-offset: 3px; }
+  /* staccata: il posto resta vuoto per un attimo, poi la foglia nuova ricresce dal rametto */
+  .rs-leaf[data-gone='1'] img { opacity: 0; scale: 0.35; transition: none; }
+  /* la sigla sotto la punta della foglia; passandoci sopra compare il nome */
+  .rs-leaf-tag { position: absolute; left: var(--tx); top: var(--ty); translate: -50% 3px; rotate: 9deg; transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; white-space: nowrap;
+    text-shadow: 0 0 6px rgba(253, 246, 230, 0.95), 0 0 2px rgba(253, 246, 230, 0.95), 0 1px 0 rgba(253, 246, 230, 0.9); }
+  .rs-leaf-code { font: 700 11px/1 var(--sans); letter-spacing: 0.13em; text-transform: uppercase; color: rgba(36, 54, 26, 0.78); transition: color 0.3s; }
+  .rs-leaf-name { font: italic 450 13px/1.1 var(--serif); color: var(--deep); opacity: 0; translate: 0 -3px; transition: opacity 0.3s, translate 0.4s var(--ease); }
+  .rs-leaf:hover .rs-leaf-name, .rs-leaf:focus-visible .rs-leaf-name { opacity: 1; translate: 0 0; }
+  /* la lingua attiva: sigla piena e un piccolo segno sotto */
+  .rs-leaf[aria-pressed='true'] .rs-leaf-code { color: var(--deep); font-weight: 800; }
+  .rs-leaf[aria-pressed='true'] .rs-leaf-code::after { content: ''; display: block; width: 14px; height: 2px; margin: 3px auto 0; border-radius: 2px; background: var(--lume); }
+  .th--roots[data-view='entrance']:not([data-clear='1']) .rs-leaf-tag { opacity: 0; }
+  .rs-leaf-tag { transition: opacity 1s ease 0.3s; }
+  /* la conferma: una riga in corsivo sotto il ramo, nessun riquadro */
+  .rs-lang-note { position: absolute; z-index: 7; right: calc(100vw - var(--px) + 12 * var(--k)); top: calc(17 * var(--k)); margin: 0; pointer-events: none; text-align: right; white-space: nowrap;
+    font: italic 450 15px/1.2 var(--serif); color: var(--deep); text-shadow: 0 0 8px rgba(253, 246, 230, 1), 0 0 3px rgba(253, 246, 230, 1); }
+}
+.rs-lang-note > span { display: inline-block; animation: rsNote 2.6s ease both; }
+@keyframes rsNote { 0% { opacity: 0; translate: 0 6px; } 12%, 78% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -4px; } }
+
+/* ── 08 · telefono e tablet: il ramo in alto a destra è il punto d'accesso; le lingue si aprono come un rametto ── */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .rs-sprig-anchor { display: block; position: absolute; z-index: 0; right: 15%; top: calc(14 * var(--k)); width: 22px; height: 58px; pointer-events: none; }
+  .rs-chip { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 9; right: max(12px, env(safe-area-inset-right, 0px)); top: max(10px, calc(env(safe-area-inset-top, 0px) + 2px));
+    min-width: 44px; height: 44px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: rgba(251, 247, 238, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgba(33, 67, 26, 0.16), 0 6px 16px -10px rgba(50, 40, 20, 0.6); color: var(--deep); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.3s, box-shadow 0.3s; }
+  .rs-chip:active { background: rgba(251, 247, 238, 0.95); }
+  .rs-chip:focus-visible { outline: 2px solid var(--lume); outline-offset: 2px; }
+  .rs-chip-leaf { width: 9px; height: 18px; rotate: 24deg; }
+  .rs-chip-leaf path:first-child { fill: #5e8a3a; }
+  .rs-chip-leaf path:last-child { fill: none; stroke: rgba(251, 247, 238, 0.7); stroke-width: 0.8; }
+  .rs-chip-code { font: 750 12.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+  .th--roots[data-view='entrance']:not([data-clear='1']) .rs-chip { opacity: 0; pointer-events: none; }
+  .rs-chip { transition: opacity 0.8s ease 0.3s, background 0.3s; }
+  /* il rametto aperto: la scena si vela appena, le dieci foglie scendono da un ramo sottile, cinque per parte */
+  .rs-sprig { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 70% at 85% 0%, rgba(251, 247, 238, 0.94), rgba(243, 236, 221, 0.86) 55%, rgba(243, 236, 221, 0.6));
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: thFade 0.35s ease both; }
+  .rs-sprig-box { position: absolute; left: 0; right: 0; margin: 0 auto; top: max(64px, calc(env(safe-area-inset-top, 0px) + 58px)); width: min(100% - 28px, 420px); padding: 4px 0 10px; }
+  .rs-sprig-title { margin: 0 0 6px; text-align: center; font: italic 400 19px/1.2 var(--serif); color: var(--deep); }
+  .rs-sprig-close { position: fixed; z-index: 3; right: max(12px, env(safe-area-inset-right, 0px)); top: max(10px, calc(env(safe-area-inset-top, 0px) + 2px)); width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgba(251, 247, 238, 0.9); box-shadow: inset 0 0 0 1px rgba(33, 67, 26, 0.18); color: var(--deep); display: grid; place-items: center; cursor: pointer; }
+  .rs-sprig-close svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .rs-sprig-close:focus-visible { outline: 2px solid var(--lume); outline-offset: 2px; }
+  .rs-sprig-stem { position: absolute; left: calc(50% - 10px); top: 34px; width: 20px; height: calc(100% - 40px); overflow: visible; }
+  .rs-sprig-stem path { fill: none; stroke: #7d6a45; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.8; }
+  .rs-sprig ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: 2px; }
+  .rs-sprig li { animation: rsSprigIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; animation-delay: calc(var(--n) * 28ms + 80ms); }
+  .rs-sprig li.r { translate: 0 18px; }
+  @keyframes rsSprigIn { from { opacity: 0; scale: 0.6; } }
+  .rs-sprig li button { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 52px; padding: 4px 6px; border: 0; border-radius: 14px; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; text-align: left; }
+  .rs-sprig li.l button { flex-direction: row-reverse; text-align: right; }
+  .rs-sprig-leaf { flex: none; position: relative; width: 34px; height: 44px; }
+  .rs-sprig-leaf img { position: absolute; left: 50%; top: 50%; height: 50px; width: auto; max-width: none; translate: -50% -50%; rotate: calc(var(--a) - 52deg); filter: drop-shadow(0 2px 2px rgba(40, 46, 20, 0.25)); }
+  .rs-sprig li.l .rs-sprig-leaf img { rotate: calc(var(--a) + 52deg); }
+  .rs-sprig-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .rs-sprig-code { font: 750 10.5px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(36, 54, 26, 0.66); }
+  .rs-sprig-name { font: 400 16px/1.15 var(--serif); color: var(--deep); white-space: nowrap; }
+  .rs-sprig li button:active { background: rgba(49, 95, 35, 0.08); }
+  .rs-sprig li button:focus-visible { outline: 2px solid var(--lume); outline-offset: -2px; }
+  .rs-sprig li button[aria-pressed='true'] { background: rgba(49, 95, 35, 0.1); box-shadow: inset 0 0 0 1px rgba(49, 95, 35, 0.35); }
+  .rs-sprig li button[aria-pressed='true'] .rs-sprig-code { color: var(--deep); }
+  .rs-sprig li button[aria-pressed='true'] .rs-sprig-name { font-weight: 600; }
+  /* la conferma: sotto l'etichetta della lingua, in alto a destra */
+  .rs-lang-note { position: absolute; z-index: 9; right: max(14px, env(safe-area-inset-right, 0px)); top: max(60px, calc(env(safe-area-inset-top, 0px) + 54px)); margin: 0; pointer-events: none; text-align: right;
+    font: italic 450 14px/1.2 var(--serif); color: var(--deep); text-shadow: 0 0 8px rgba(253, 246, 230, 1), 0 0 3px rgba(253, 246, 230, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-tree-sway, .th--roots[data-first='1'] .rs-tree-sway { animation: none; }
+  .rs-leaf, .rs-leaf img, .rs-leaf-name { transition: none; }
+  .rs-leaf:hover, .rs-leaf:focus-visible { rotate: none; translate: none; }
+  .rs-sprig, .rs-sprig li { animation: none; }
+  .rs-lang-note > span { animation: rsNoteStill 2.6s step-end both; }
+  @keyframes rsNoteStill { 0% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* ── 09 · telefono: in copertina titolo, frase di presentazione, pulsante; Claudia un poco più vicina ai marchi ── */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots { --fh: min(calc((var(--hy) - calc(var(--u) * 7.2)) / var(--vis)), 172vw); }
+  .th--roots[data-open='0'] .th-sub { order: 0; margin-top: 12px; }
+  .th--roots[data-open='0'] .th-start { margin-top: 22px; }
+}
+@media (max-width: 345px) {
+  .rs-sprig-name { font-size: 15px; }
+  .rs-sprig ul { column-gap: 20px; }
+}
+
+/* ── 04 · campi e controlli: carta chiara, bordo sottile, stati evidenti ma sobri ── */
+.th--roots .th-field input { -webkit-tap-highlight-color: transparent; border-color: rgba(29, 42, 24, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 22px -18px rgba(90, 70, 30, 0.5); }
+.th--roots .th-field input:hover:not(:focus):not(:disabled) { border-color: rgba(29, 42, 24, 0.3); }
+.th--roots .th-field input:focus { border-color: var(--lume); background: #fffdf7; box-shadow: 0 0 0 3px rgba(49, 95, 35, 0.15), 0 10px 22px -18px rgba(90, 70, 30, 0.5); }
+.th--roots .th-field > span { color: rgba(29, 42, 24, 0.62); }
+.th--roots .th-field input:focus + span, .th--roots .th-field input:not(:placeholder-shown) + span { color: var(--lume); font-weight: 600; }
+.th--roots .th-eye { min-height: 36px; padding: 6px 10px; border-radius: 9px; font-weight: 550; color: rgba(29, 42, 24, 0.66) !important; transition: background 0.25s, color 0.25s; -webkit-tap-highlight-color: transparent; }
+.th--roots .th-eye:hover { background: rgba(49, 95, 35, 0.08); }
+.th--roots .th-eye:focus-visible { outline: 2px solid var(--lume); outline-offset: 1px; }
+.th--roots .th-ctx-opts { background: rgba(255, 253, 247, 0.62); border-color: rgba(29, 42, 24, 0.14); box-shadow: inset 0 1px 2px rgba(60, 46, 20, 0.06); }
+.th--roots .th-ctx-opts label { color: rgba(29, 42, 24, 0.72); -webkit-tap-highlight-color: transparent; }
+.th--roots .th-ctx-opts label:hover:not(.on) { color: var(--deep); background: rgba(49, 95, 35, 0.07); }
+.th--roots .th-ctx-opts label.on { box-shadow: 0 4px 10px -6px rgba(33, 67, 26, 0.8); }
+.th--roots .th-ctx-opts label:has(input:focus-visible) { outline: 2px solid var(--lume); outline-offset: 2px; }
+/* la registrazione: un invito chiaro sotto il pulsante, sobrio (non un secondo pulsante) */
+.th--roots .th-link.th-switch { display: inline-flex; margin-top: 14px; padding: 7px 14px 7px 8px; background: rgba(255, 253, 247, 0.6); box-shadow: inset 0 0 0 1px rgba(33, 67, 26, 0.28); font-weight: 600; letter-spacing: 0.04em; font-size: 12.5px; color: var(--deep) !important; }
+.th--roots .th-link.th-switch:hover:not(:disabled) { background: rgba(255, 253, 247, 0.92); box-shadow: inset 0 0 0 1px var(--lume), 0 6px 14px -10px rgba(33, 67, 26, 0.7); }
+.th--roots .th-link.th-switch:focus-visible { outline: 2px solid var(--lume); outline-offset: 2px; }
+.th--roots .th-switch::before { width: 18px; height: 18px; }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .th-eye { min-height: 44px; right: 4px; }
+  .th--roots .th-ctx-opts label { padding: 9px 13px; }
+  .th--roots .th-link.th-switch { align-self: center; margin-top: 12px; min-height: 40px; }
+}
+
+/* ── 05 · il passaggio tra la luce del modulo e il paesaggio: profondità di campo, non un velo ── */
+.rs-depth { position: absolute; inset: 0; pointer-events: none; }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  /* dietro le parole il paesaggio è appena fuori fuoco, come in una fotografia: la nitidezza torna verso Claudia */
+  .rs-depth { -webkit-backdrop-filter: blur(2.5px) saturate(0.96); backdrop-filter: blur(2.5px) saturate(0.96);
+    -webkit-mask-image: radial-gradient(70% 120% at 0% 40%, #000 30%, rgba(0, 0, 0, 0.6) 52%, transparent 74%); mask-image: radial-gradient(70% 120% at 0% 40%, #000 30%, rgba(0, 0, 0, 0.6) 52%, transparent 74%); }
+  /* la luce: più calda e irregolare, con un secondo bagliore che sfuma tra gli ulivi */
+  .th--roots .rs-veil { background:
+      radial-gradient(58% 74% at 0% 4%, rgba(255, 248, 228, 0.97) 0%, rgba(255, 246, 224, 0.9) 34%, rgba(255, 244, 220, 0.52) 60%, rgba(255, 244, 220, 0) 84%),
+      radial-gradient(36% 46% at 30% 40%, rgba(255, 247, 226, 0.34) 0%, rgba(255, 247, 226, 0) 100%),
+      radial-gradient(46% 62% at 4% 100%, rgba(253, 246, 230, 0.8) 0%, rgba(253, 246, 230, 0.48) 46%, rgba(253, 246, 230, 0) 80%),
+      linear-gradient(90deg, rgba(253, 246, 230, 0.76) 0%, rgba(253, 246, 230, 0.58) 16%, rgba(253, 246, 230, 0.22) 30%, rgba(253, 246, 230, 0) 42%); }
+  .th--roots .rs-veil::before { opacity: 0.26; filter: blur(8px) saturate(0.55) brightness(0.6); }
+}
+
+/* ── 06 · il banco: più luce sul fronte (meno peso), uno spigolo che prende il sole; OLife appoggiata davvero ── */
+.rs-bench-light { position: absolute; left: 0; right: 0; top: var(--hy); bottom: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 251, 238, 0.5) 0, rgba(255, 251, 238, 0.12) 3px, rgba(255, 251, 238, 0) calc(var(--S) * 0.02), rgba(255, 248, 232, 0) calc(var(--S) * 0.075), rgba(255, 248, 232, 0.14) calc(var(--S) * 0.09), rgba(255, 246, 228, 0.24) 100%); }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .rs-bottle { height: calc(17 * var(--k)); top: calc(var(--hy) + var(--S) * 0.056 - 17 * var(--k)); }
+}
+/* ombra di contatto: un nucleo scuro e stretto sotto il fondo, poi l'ombra morbida portata verso destra (la luce viene da sinistra) */
+.rs-bottle i { left: -6%; right: -70%; bottom: -2.5%; height: 7%; background: radial-gradient(50% 50% at 38% 50%, rgba(50, 38, 20, 0.42), rgba(50, 38, 20, 0.14) 60%, rgba(50, 38, 20, 0)); }
+.rs-bottle::after { content: ''; z-index: -1; position: absolute; left: 4%; right: 4%; bottom: -0.8%; height: 2.2%; border-radius: 50%; background: rgba(36, 28, 14, 0.55); filter: blur(1.5px); }
+.rs-bottle img { filter: drop-shadow(0 calc(0.3 * var(--k)) calc(0.35 * var(--k)) rgba(50, 40, 22, 0.32)) brightness(1.02) contrast(1.02); }
+
+/* ── 10 · dichiarazioni IA: testo pieno, nessun riquadro; un alone color carta le rende leggibili sulla pietra ── */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .th-ai { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 12px; color: rgba(29, 42, 24, 0.86);
+    text-shadow: 0 0 8px rgba(253, 246, 230, 0.95), 0 0 3px rgba(253, 246, 230, 0.95), 0 1px 0 rgba(253, 246, 230, 0.8); }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .th-ai { font-size: 10.5px; color: rgba(29, 42, 24, 0.72); }
 }
