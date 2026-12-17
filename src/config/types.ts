@@ -62,3 +62,46 @@ export interface AvatarConfig {
   frameHeight?: number;
   choreography?: Partial<Choreography>;
 }
+
+// ─────────────────────────── eventi dell'interfaccia (cue) ───────────────────────────
+
+/** Composizione della pagina: decide la variante dei gesti che indicano un elemento (es. cambio lingua). */
+export type AvatarLayout = 'desktop' | 'mobile';
+
+/** Una clip, un insieme da alternare, oppure varianti per composizione. */
+export type CueClip =
+  | string
+  | readonly string[]
+  | { readonly desktop: string | readonly string[]; readonly mobile: string | readonly string[] };
+
+/**
+ * Regola di un evento dell'interfaccia (cue): quale clip suonare e con quale precedenza.
+ * Ogni clip parte e finisce sulla posa di riposo, quindi i cue si possono richiamare in qualsiasi ordine.
+ */
+export interface CueRule {
+  clip: CueClip;
+  /** precedenza: un cue interrompe quello in corso solo se ha priorità STRETTAMENTE maggiore */
+  priority: number;
+  /** ms massimi di attesa se c'è un cue in corso; oltre, il cue è obsoleto e viene scartato. Default 1500 */
+  ttlMs?: number;
+  /** una sola volta per ingresso nell'esperienza (es. benvenuto); si riattiva con `enterExperience()` */
+  oncePerEntry?: boolean;
+  /** dissolvenza quando interrompe una clip a metà (ms). Default 220 */
+  crossfade?: number;
+  rate?: number;
+  /** 'leave' = dopo la clip il personaggio esce di scena (dissolvenza) fino al prossimo `enterExperience()` */
+  then?: 'rest' | 'leave';
+}
+
+export type CueRules<C extends string = string> = Readonly<Record<C, CueRule>>;
+
+/** Un personaggio completo: clip, regia degli stati, eventi e poster. Il motore è lo stesso per tutti. */
+export interface CharacterDefinition<C extends string = string> {
+  id: string;
+  /** testo per lettori di schermo: deve dichiarare che è un personaggio virtuale generato con IA */
+  ariaLabel: string;
+  config: AvatarConfig;
+  cues: CueRules<C>;
+  /** immagine statica (posa di riposo, sfondo trasparente) per fallback e reduced motion */
+  posterSrc?: string;
+}

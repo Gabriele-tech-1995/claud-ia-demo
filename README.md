@@ -253,6 +253,51 @@ Le stesse informazioni sono disponibili come props del componente: `onReady`, `o
 
 ---
 
+## Eventi dell'interfaccia (cue) e personaggio master
+
+Per il personaggio master (fase 2.4) ogni gesto è una clip indipendente da 5 s, che parte e finisce sulla stessa
+posa di riposo. L'interfaccia non sceglie le clip: invia **eventi** e il `CueDirector` decide cosa suonare.
+
+```tsx
+import { ClaudiaAvatar, AvatarDebugPanel, useAvatarController, useAvatarCues, createClaudiaMasterCharacter } from '@evergreen/claudia-avatar';
+
+const character = createClaudiaMasterCharacter({ baseUrl: '/claudia-master/clips', posterSrc: '/claudia-master/poster.webp' });
+
+function Assistente() {
+  const ctl = useAvatarController(character.config, { lazyStrategy: 'idle' });
+  const cues = useAvatarCues(ctl, character.cues);          // composizione desktop/mobile automatica
+  useEffect(() => { cues.enterExperience(); void cues.trigger('welcome'); }, [cues]);
+  return (
+    <>
+      <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" />
+      {new URLSearchParams(location.search).has('debug') && <AvatarDebugPanel controller={ctl} cues={cues} />}
+    </>
+  );
+}
+// altrove: cues.trigger('listen') · 'think' · 'explain' · 'confirm' · 'smile' · 'language' · 'error' · 'goodbye'
+```
+
+Regole (in `src/config/claudiaMaster.ts`, tipizzate):
+
+| Regola | Comportamento |
+|---|---|
+| Priorità | Un cue interrompe quello in corso solo se ha priorità maggiore (congedo 100 > errore 90 > lingua 80 > ascolto e riflessione 70 > conferma 60 > benvenuto 50 > sorriso 40 > spiegazione 30). |
+| Niente code obsolete | Al massimo un cue in attesa: l'ultimo vince, uno meno importante viene scartato, e dopo `ttlMs` è obsoleto. |
+| Benvenuto | `oncePerEntry`: una sola volta per ingresso; `enterExperience()` lo riattiva. |
+| Riposo | A fine cue si torna a riposo; `idle` e `idle2` si alternano senza pause e senza ripetersi. |
+| Cambio lingua | Variante `language-desktop` o `language-mobile` secondo la composizione, per non indicare nella direzione sbagliata. |
+| Labiale | Nessuna clip muove la bocca come se parlasse: il parlato vero arriverà con la voce. |
+| Congedo | `then: 'leave'`: dopo la clip il personaggio esce di scena con una dissolvenza. |
+| Caricamento | Prima `idle` e `welcome`, il resto quando il browser è libero. Serie 720 di default; HD solo su schermi ≥ 1024 px senza risparmio dati. |
+| Fallback | Poster statico finché non è disegnato il primo fotogramma, senza WebGL o con `forceFallback`. |
+
+Un altro personaggio si aggiunge con un nuovo `CharacterDefinition` (clip, regia, cue, poster): il motore è lo stesso.
+Test della regia degli eventi: `npm run test:unit`.
+
+Strumenti per le clip del master: `tools/pin_track.py` (spilla originale seguita sul rever), `tools/check_motion.py`
+(continuità del movimento: salti, fotogrammi congelati, attacco e chiusura morbidi, raccordo), `tools/check_hd.py`
+(dettaglio HD nativo o solo ingrandito).
+
 ## Aggiungere una nuova animazione
 
 1. Produrre la clip secondo [`docs/CLIP_SPEC.md`](docs/CLIP_SPEC.md) e verificarla:

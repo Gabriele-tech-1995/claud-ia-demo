@@ -7,11 +7,13 @@
  */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from 'react';
 import { AvatarController } from '../controller/AvatarController';
-import type { AvatarConfig } from '../config/types';
+import type { AvatarConfig, CharacterDefinition } from '../config/types';
 import type { AvatarEventMap, AvatarState, ControllerOptions } from '../controller/types';
 
 export interface ClaudiaAvatarProps {
-  /** configurazione clip (obbligatoria se non si passa `controller`) */
+  /** personaggio completo (clip, regia, poster, testo alternativo): alternativa a `config` */
+  character?: CharacterDefinition<string>;
+  /** configurazione clip (obbligatoria se non si passa `controller` né `character`) */
   config?: AvatarConfig;
   /** controller esterno (da useAvatarController). Se assente il componente ne crea uno interno. */
   controller?: AvatarController;
@@ -39,11 +41,14 @@ export interface ClaudiaAvatarProps {
 const DEFAULT_LABEL = 'CLAUD-IA, assistente virtuale AI di Evergreen Life: personaggio animato generato con intelligenza artificiale';
 
 export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(function ClaudiaAvatar(props, ref) {
-  const { config, controller: external, initialState, fallbackSrc, forceFallback = false, reducedMotion = 'auto', lazyStrategy, ariaLabel = DEFAULT_LABEL, className, style } = props;
+  const { character, controller: external, initialState, forceFallback = false, reducedMotion = 'auto', lazyStrategy, className, style } = props;
+  const config = props.config ?? character?.config;
+  const fallbackSrc = props.fallbackSrc ?? character?.posterSrc;
+  const ariaLabel = props.ariaLabel ?? character?.ariaLabel ?? DEFAULT_LABEL;
 
   const [internal] = useState(() => {
     if (external) return null;
-    if (!config) throw new Error('<ClaudiaAvatar> richiede `config` oppure `controller`');
+    if (!config) throw new Error('<ClaudiaAvatar> richiede `character`, `config` oppure `controller`');
     return new AvatarController(config, { lazyStrategy });
   });
   const ctl = (external ?? internal)!;
@@ -51,6 +56,8 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
 
   const hostRef = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
+  // il poster copre il canvas finché non è disegnato il primo fotogramma (niente riquadro vuoto in caricamento)
+  const [drawn, setDrawn] = useState(false);
   const cb = useRef(props);
   cb.current = props;
 
@@ -62,6 +69,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       ctl.on('clipend', (e) => cb.current.onClipEnd?.(e)),
       ctl.on('error', (e) => cb.current.onError?.(e)),
       ctl.on('statechange', (e) => cb.current.onStateChange?.(e)),
+      ctl.on('firstframe', () => setDrawn(true)),
       ctl.on('fallback', (e) => {
         setFallback(true);
         cb.current.onFallback?.(e);
@@ -104,6 +112,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
   }, [ctl, forceFallback]);
 
   const showFallback = forceFallback || fallback;
+  const showPoster = showFallback || !drawn;
   return (
     <div
       ref={hostRef}
@@ -114,7 +123,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       data-fallback={showFallback ? '' : undefined}
       style={{ position: 'relative', aspectRatio: `${ctl.frameWidth} / ${ctl.frameHeight}`, ...style }}
     >
-      {showFallback && fallbackSrc && (
+      {showPoster && fallbackSrc && (
         <img
           src={fallbackSrc}
           alt=""
