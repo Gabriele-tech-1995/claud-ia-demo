@@ -295,6 +295,11 @@
 /* entra con calma: il passo verso il centro del banco è più lungo e morbido */
 .th--roots .th-figure { transition: translate 3.8s cubic-bezier(0.42, 0, 0.2, 1), opacity 0.8s ease; }
 
+/* telefono: il modulo resta attaccato al banco mentre la scena sale (niente fascia chiara scoperta) */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots:not([data-crossing='1']) .th-col { transition: none; }
+}
+
 /* in Roots l'accesso è uno solo: niente «Prima volta? Crea un account» */
 .th--roots .th-link.th-switch { display: none; }
 
