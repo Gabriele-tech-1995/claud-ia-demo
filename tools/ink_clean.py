@@ -3,8 +3,11 @@ saluto) dentro un riquadro, fotogramma per fotogramma. Va lanciato PRIMA di tatt
 che non comprenda la mano a riposo.
 
 Uso:  python tools/ink_clean.py sorgente.mp4 uscita.mp4 x1 y1 x2 y2
-Una macchia è un gruppo di pixel grigio-blu (R-B < 40) circondato da pelle (R-B mediano > 60 nell'anello
+Una macchia è un gruppo di pixel grigio-blu (R-B < 40), lontano dal fondo blu (gli spazi tra le dita
+non si toccano) e circondato da pelle (R-B mediano > 60 nell'anello
 intorno), di 12–900 pixel. Viene riempita dai bordi (inpainting) con la luminosità della pelle intorno.
+Controllare sempre a occhio i fotogrammi ripuliti: su mani sfocate il filtro può scambiare per inchiostro
+lo spazio tra le dita (con fondo blu vicino la macchia viene scartata).
 Requisiti: ffmpeg, numpy, opencv-python.
 """
 import subprocess, sys
@@ -33,6 +36,8 @@ while True:
         if not 12 <= st[i, cv2.CC_STAT_AREA] <= 900: continue
         bl = (lab == i).astype(np.uint8)
         ring = cv2.dilate(bl, np.ones((9, 9), np.uint8)) - cv2.dilate(bl, np.ones((3, 3), np.uint8))
+        near = cv2.dilate(bl, np.ones((25, 25), np.uint8)) > 0
+        if (d[..., 2] - np.maximum(d[..., 0], d[..., 1]))[near].max() > 30: continue   # tocca il fondo blu: è uno spazio tra le dita, non inchiostro
         if ring.sum() and np.median(rb[ring > 0]) > 60 and np.mean(rb[ring > 0] > 50) > 0.85:
             mask |= bl
     if mask.any():
