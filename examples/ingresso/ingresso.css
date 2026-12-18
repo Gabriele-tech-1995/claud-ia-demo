@@ -14,3 +14,6 @@
   .ig-login{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px;gap:6px}
   .ig-demo{font-size:11px}
 }
+/* il velo chiaro a sinistra (leggibilità del modulo) starebbe sopra di lei mentre si affaccia: compare dopo l'ingresso */
+.ig .th--roots .th-shade{transition:opacity 1.2s ease}
+.ig[data-phase=entering] .th--roots .th-shade{opacity:0}

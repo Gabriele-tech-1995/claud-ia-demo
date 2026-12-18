@@ -1,7 +1,7 @@
 /**
  * Anteprima dell'animazione di ingresso del personaggio master definitivo nella scena di Roots.
- * Regia: scena vuota; dal bordo destro compare piano solo la testa (spalle e busto restano dietro il bordo),
- * sorride, una breve pausa, poi entra camminando, si ferma dietro il banco, saluta e torna alla posa neutra.
+ * Regia (come l'ingresso online, ma camminando): dal bordo sinistro si affaccia subito con metà busto e una mano
+ * appoggiata al bordo, sorride, poi esce e cammina, si ferma dietro il banco, saluta e torna alla posa neutra.
  * Una sola clip (pezzi generati e raccordati sullo stesso fotogramma del master). Lo spostamento orizzontale
  * della figura segue il tempo del video fotogramma per fotogramma (anche rallentato o se il video si ferma).
  * Si ripete, si rallenta (0,5× e 0,25×) e si salta interagendo con la pagina: il modulo di prova resta sempre
@@ -18,17 +18,27 @@ const HD = location.hash === '#hd' || (location.hash !== '#720' && window.matchM
 const BASE = './clips' + (HD ? '/hd' : '');
 
 /** Tempi della clip, in secondi. */
-const EMPTY = 2 / 24; // scena vuota (brevissima: la testa inizia subito ad affacciarsi)
-const PEEK = 14 / 24; // fine dell'affaccio della testa: da qui parte la camminata generata
-const WALK_FROM = PEEK + 1.3; // il corpo inizia a spostarsi verso sinistra
-const WALK_TO = PEEK + 5.4; // arrivo dietro il banco
-const OUT_FROM = PEEK + 18 / 24; // dopo il sorriso e la pausa esce da dietro il bordo
-const OUT_TO = PEEK + 1.75;
-/** Spostamenti in pixel del fotogramma (1080 di larghezza): tutta nascosta, poi solo la testa visibile. */
-const HIDDEN = 430;
-const HEAD_ONLY = 120;
+const EMPTY = 2 / 24; // scena vuota (brevissima: si affaccia subito)
+const PEEK = 12 / 24; // fine dell'affaccio dal bordo sinistro: da qui parte la camminata generata
+const WALK_FROM = PEEK + 60 / 24; // nella clip il corpo è ormai uscito dal bordo: parte lo spostamento
+const WALK_TO = PEEK + 100 / 24; // arrivo dietro il banco
+/** Spostamento in pixel del fotogramma (1080 di larghezza) per averla tutta oltre il bordo sinistro. */
+const HIDDEN = 480;
+/** Nella clip il corpo è tagliato da un bordo verticale (dietro cui si affaccia) a ~98 px del fotogramma:
+ *  la figura viene spostata in modo che quel taglio coincida col bordo dello schermo, e lo segue mentre
+ *  esce allo scoperto. Coppie [fotogramma della camminata, posizione del taglio], misurate sulla clip. */
+const CUT: [number, number][] = [[0, 98], [46, 92], [48, 88], [50, 82], [52, 76], [54, 66], [56, 52], [58, 40], [60, 24], [62, 16], [68, 0]];
+function cutAt(t: number) {
+  const f = (t - PEEK) * 24;
+  if (f <= 0) return CUT[0][1];
+  for (let i = 1; i < CUT.length; i++) {
+    const [f1, c1] = CUT[i];
+    const [f0, c0] = CUT[i - 1];
+    if (f <= f1) return c0 + ((c1 - c0) * (f - f0)) / (f1 - f0);
+  }
+  return 0;
+}
 
-const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const easeOut = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3);
 /** curva di Bézier come la cubic-bezier() dei CSS */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -49,16 +59,14 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
 const walkEase = bezier(0.37, 0, 0.42, 1);
 const span = (t: number, a: number, b: number) => (t - a) / (b - a);
 
-/** Spostamento verso destra (px CSS) al tempo `t` della clip: `edge` porta il bordo del fotogramma sul bordo
- *  della scena, `k` converte i pixel del fotogramma in pixel CSS. */
+/** Spostamento orizzontale (px CSS) al tempo `t` della clip. `edge` (≤ 0) porta il bordo sinistro del
+ *  fotogramma, dietro cui lei si affaccia, sul bordo sinistro della scena; `k` converte i pixel del fotogramma (riferiti a 1080 di larghezza)
+ *  in pixel CSS. Durante la camminata la figura raggiunge il suo posto seguendo i passi della clip. */
 function offsetAt(t: number, edge: number, k: number) {
-  // se il fotogramma sporge oltre la scena (edge < 0) la differenza si recupera nell'uscita da dietro il bordo,
-  // mai con uno spostamento verso destra durante la camminata
-  const walk = Math.max(0, edge) * (1 - walkEase(span(t, WALK_FROM, WALK_TO)));
-  const neg = Math.min(0, edge);
-  if (t < EMPTY) return walk + neg + k * HIDDEN;
-  if (t < PEEK) return walk + neg + k * (HIDDEN + (HEAD_ONLY - HIDDEN) * easeOut(span(t, EMPTY, PEEK)));
-  return walk + (neg + k * HEAD_ONLY) * (1 - smooth(span(t, OUT_FROM, OUT_TO)));
+  const walk = Math.min(0, edge) * (1 - walkEase(span(t, WALK_FROM, WALK_TO))) - k * cutAt(t);
+  if (t < EMPTY) return walk - k * HIDDEN;
+  if (t < PEEK) return walk - k * HIDDEN * (1 - easeOut(span(t, EMPTY, PEEK)));
+  return walk;
 }
 
 const character: CharacterDefinition<never> = {
@@ -93,14 +101,14 @@ export function Ingresso() {
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  /** Distanza tra il bordo destro del fotogramma e il bordo destro della scena, e scala fotogramma → CSS. */
+  /** Distanza tra il bordo sinistro della scena e quello del fotogramma, e scala fotogramma → CSS. */
   const measure = () => {
     const el = fig.current;
     const stage = el?.closest('.ig-stage');
     if (!el || !stage) return { edge: 0, k: 1 };
     el.style.translate = '0 0';
     const r = el.getBoundingClientRect();
-    return { edge: stage.getBoundingClientRect().right - r.right, k: r.width / ctl.frameWidth };
+    return { edge: stage.getBoundingClientRect().left - r.left, k: r.width / 1080 };
   };
 
   const start = useCallback(
