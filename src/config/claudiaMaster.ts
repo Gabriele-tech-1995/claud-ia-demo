@@ -1,5 +1,5 @@
 /**
- * CLAUD-IA, personaggio master quasi fotorealistico (fase 2.4).
+ * CLAUD-IA, personaggio master in 3D intermedio, volto «occhi più grandi» (fase 2.4).
  * Libreria di clip indipendenti da 5 s: tutte partono e finiscono sulla stessa posa di riposo.
  * Le clip non hanno labiale: la bocca resta chiusa o si muove solo per sorridere, così nessun movimento
  * casuale contraddice una futura risposta vocale sincronizzata.
@@ -13,6 +13,15 @@ export const CLAUDIA_MASTER_CLIPS = [
   'language-desktop', 'language-mobile', 'explain', 'explain2', 'error', 'goodbye',
 ] as const;
 export type ClaudiaMasterClip = (typeof CLAUDIA_MASTER_CLIPS)[number];
+
+/**
+ * Clip che riusano il file di un'altra: il congedo usa il saluto del benvenuto, il cambio lingua su telefono
+ * usa lo sguardo verso l'alto della versione da computer (le versioni generate apposta non erano all'altezza).
+ */
+export const CLAUDIA_MASTER_ALIASES: Partial<Record<ClaudiaMasterClip, ClaudiaMasterClip>> = {
+  goodbye: 'welcome',
+  'language-mobile': 'language-desktop',
+};
 
 /** Eventi dell'interfaccia che il personaggio sa interpretare. */
 export const CLAUDIA_CUES = ['welcome', 'smile', 'listen', 'think', 'confirm', 'language', 'explain', 'error', 'goodbye'] as const;
@@ -61,7 +70,7 @@ export function prefersHdSeries(): boolean {
 export function createClaudiaMasterCharacter(o: ClaudiaMasterOptions): CharacterDefinition<ClaudiaCue> {
   const hd = o.hd ?? prefersHdSeries();
   const base = o.baseUrl.replace(/\/+$/, '') + (hd ? '/hd' : '');
-  const clips: ClipConfig[] = CLAUDIA_MASTER_CLIPS.map((name) => ({ name, src: `${base}/${name}.mp4`, preload: PRELOAD[name] }));
+  const clips: ClipConfig[] = CLAUDIA_MASTER_CLIPS.map((name) => ({ name, src: `${base}/${CLAUDIA_MASTER_ALIASES[name] ?? name}.mp4`, preload: PRELOAD[name] }));
   const config = createClaudiaConfig(clips, {
     ...(hd ? { frameWidth: 1080, frameHeight: 1920 } : {}),
     choreography: {
