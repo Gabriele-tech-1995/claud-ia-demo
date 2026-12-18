@@ -30,6 +30,15 @@ for k in range(len(K)):
     bgf = np.clip((B-G-(F[...,0]-F[...,1]))/(182-(F[...,0]-F[...,1])),0,1)
     na = np.where(m, np.minimum(a, 1-bgf), a)
     c = np.where(m[...,None], F*na[...,None], c)
+    # fessure sottili tra dita accostate: non sono sfondo ma una piega della pelle.
+    # Dentro la sagoma chiusa la fessura diventa opaca, col colore originale senza il blu.
+    solid = (a > 0.6).astype(np.uint8)
+    closed = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))
+    crease = ((closed > 0) & (a < 0.98) & (cv2.erode(closed, np.ones((3,3),np.uint8)) > 0)).astype(np.float32)
+    crease = cv2.GaussianBlur(crease,(0,0),0.7) * np.clip((R-90)/90,0,1)   # solo pixel con pelle, non il blu puro
+    ds = p.copy(); ds[...,0] = np.minimum(B, G*0.8); ds = ds*0.5 + F*0.85*0.5
+    na = na*(1-crease) + crease
+    c = c*(1-crease[...,None]) + ds*crease[...,None]
     tot += m.sum()
     e.stdin.write(np.vstack([c.astype(np.uint8), np.dstack([(na*255+.5).astype(np.uint8)]*3)]).tobytes())
 e.stdin.close(); e.wait(); print('pixel corretti', tot)
