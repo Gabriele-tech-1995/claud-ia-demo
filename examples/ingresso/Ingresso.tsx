@@ -19,9 +19,17 @@ const BASE = './clips' + (HD ? '/hd' : '');
 
 /** Tempi della clip, in secondi. */
 const EMPTY = 2 / 24; // scena vuota (brevissima: si affaccia subito)
-const PEEK = 12 / 24; // fine dell'affaccio dal bordo sinistro: da qui parte la camminata generata
-const WALK_FROM = PEEK + 60 / 24; // nella clip il corpo è ormai uscito dal bordo: parte lo spostamento
-const WALK_TO = PEEK + 100 / 24; // arrivo dietro il banco
+const PEEK = 20 / 24; // fine della comparsa dal bordo sinistro: da qui parte la clip generata
+/** I primi 24 fotogrammi della clip generata (lei che sbircia) sono montati a metà velocità. */
+const SLOW = 24;
+/** Fotogramma della clip generata (camminata) mostrato al tempo `t`. */
+function walkFrame(t: number) {
+  const c = t * 24 - PEEK * 24;
+  if (c <= 0) return 0;
+  return c < 2 * SLOW ? c / 2 : c - SLOW;
+}
+const WALK_FROM = 60; // fotogramma della camminata: il corpo è ormai uscito dal bordo, parte lo spostamento
+const WALK_TO = 100; // arrivo dietro il banco
 /** Spostamento in pixel del fotogramma (1080 di larghezza) per averla tutta oltre il bordo sinistro. */
 const HIDDEN = 480;
 /** Nella clip il corpo è tagliato da un bordo verticale (dietro cui si affaccia) a ~98 px del fotogramma:
@@ -29,7 +37,7 @@ const HIDDEN = 480;
  *  esce allo scoperto. Coppie [fotogramma della camminata, posizione del taglio], misurate sulla clip. */
 const CUT: [number, number][] = [[0, 98], [46, 92], [48, 88], [50, 82], [52, 76], [54, 66], [56, 52], [58, 40], [60, 24], [62, 16], [68, 0]];
 function cutAt(t: number) {
-  const f = (t - PEEK) * 24;
+  const f = walkFrame(t);
   if (f <= 0) return CUT[0][1];
   for (let i = 1; i < CUT.length; i++) {
     const [f1, c1] = CUT[i];
@@ -63,7 +71,7 @@ const span = (t: number, a: number, b: number) => (t - a) / (b - a);
  *  fotogramma, dietro cui lei si affaccia, sul bordo sinistro della scena; `k` converte i pixel del fotogramma (riferiti a 1080 di larghezza)
  *  in pixel CSS. Durante la camminata la figura raggiunge il suo posto seguendo i passi della clip. */
 function offsetAt(t: number, edge: number, k: number) {
-  const walk = Math.min(0, edge) * (1 - walkEase(span(t, WALK_FROM, WALK_TO))) - k * cutAt(t);
+  const walk = Math.min(0, edge) * (1 - walkEase(span(walkFrame(t), WALK_FROM, WALK_TO))) - k * cutAt(t);
   if (t < EMPTY) return walk - k * HIDDEN;
   if (t < PEEK) return walk - k * HIDDEN * (1 - easeOut(span(t, EMPTY, PEEK)));
   return walk;
