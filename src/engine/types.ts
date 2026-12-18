@@ -14,6 +14,9 @@ export interface EnginePlayOptions {
   crossfade?: number;
   /** velocità di riproduzione (default 1) */
   rate?: number;
+  /** svuota subito il canvas e non mostra nulla finché non è pronto il primo fotogramma della nuova clip
+   *  (per le entrate da fuori scena: niente fotogramma precedente lasciato a schermo durante il caricamento) */
+  blank?: boolean;
 }
 
 /** esito di una riproduzione */

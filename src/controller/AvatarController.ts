@@ -148,6 +148,7 @@ export class AvatarController {
           },
           onBlocked: (name) => this.emitter.emit('blocked', { name }),
           onFirstFrame: () => this.emitter.emit('firstframe', {}),
+          onFrame: (name, time) => this.emitter.emit('frame', { name, time }),
         },
         ownsCanvas,
       );
@@ -325,7 +326,7 @@ export class AvatarController {
       this.emitter.emit('error', { name, error: new Error(`clip "${name}" non configurata`), fatal: false });
       return Promise.resolve('error');
     }
-    const merged = { loop: opts.loop ?? c.loop ?? false, crossfade: opts.crossfade ?? c.crossfade ?? 250, rate: opts.rate ?? c.rate ?? 1 };
+    const merged = { loop: opts.loop ?? c.loop ?? false, crossfade: opts.crossfade ?? c.crossfade ?? 250, rate: opts.rate ?? c.rate ?? 1, blank: opts.blank ?? false };
     if (!this.player || this._fallback) {
       if (this._fallback) return Promise.resolve('error');
       // non ancora collegato: si conserva solo l'ultima richiesta

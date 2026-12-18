@@ -53,6 +53,8 @@ export class StackedAlphaPlayer {
   /** dopo un cambio clip, finché il seek a 0 non è completato texA non contiene un fotogramma valido */
   private seeking = false;
   private drewZero = false;
+  /** canvas tenuto vuoto finché la clip corrente non ha caricato il suo primo fotogramma */
+  private blank = false;
   private lastFade = -1;
   private firstFrameSent = false;
   private playToken = 0;
@@ -353,6 +355,11 @@ export class StackedAlphaPlayer {
     }
     if (prev && prev.video !== v) prev.video.pause();
     this.pausedByVisibility = false;
+    if (opts.blank) {
+      this.previous = null;
+      this.blank = true;
+      this.clearCanvas();
+    }
 
     v.loop = false; // il loop è gestito a mano per poter contare le iterazioni
     v.playbackRate = opts.rate ?? 1;
@@ -431,6 +438,7 @@ export class StackedAlphaPlayer {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
         this.uploaded = { v, t: v.currentTime };
         changed = true;
+        this.blank = false;
         if (!this.firstFrameSent) {
           this.firstFrameSent = true;
           this.ev.onFirstFrame?.();
@@ -453,6 +461,7 @@ export class StackedAlphaPlayer {
       this.ev.onFrame?.(cur.name, v.currentTime);
     }
 
+    if (this.blank) return;
     // nulla da ridisegnare: stesso fotogramma, nessuna dissolvenza in corso
     if (!changed && !this.previous && this.fade === this.lastFade) return;
     if (this.fade === 0 && !this.previous) {
@@ -487,6 +496,16 @@ export class StackedAlphaPlayer {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /** Canvas trasparente subito (senza attendere il prossimo giro del ciclo di disegno). */
+  private clearCanvas() {
+    const gl = this.gl;
+    if (this.lost || gl.isContextLost()) return;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.lastFade = -1;
   }
 
   // ─────────────────────────── rilascio ───────────────────────────

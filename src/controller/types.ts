@@ -24,6 +24,8 @@ export interface PlayOptions {
   crossfade?: number;
   /** velocità (default: configurazione, poi 1) */
   rate?: number;
+  /** canvas vuoto finché la nuova clip non ha il suo primo fotogramma (default false) */
+  blank?: boolean;
 }
 
 export type { PlayOutcome };
@@ -50,6 +52,8 @@ export interface AvatarEventMap {
   blocked: { name: string };
   /** primo fotogramma disegnato */
   firstframe: Record<string, never>;
+  /** a ogni giro di disegno: clip corrente e suo tempo (s), per sincronizzare movimenti di pagina col video */
+  frame: { name: string; time: number };
   /** il controller ha rinunciato a WebGL: mostrare l'immagine statica */
   fallback: { reason: string; error?: Error };
 }

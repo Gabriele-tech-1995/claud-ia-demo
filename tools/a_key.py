@@ -6,11 +6,16 @@ Usage: python tools/a_key.py in.mp4 out_basename [width=720] [crf=16]
 
 Qualità (v2): denoise temporale leggero sul sorgente (toglie la grana di compressione di Kling),
 colore dei bordi ricostruito dai pixel pieni vicini (niente alone verde/blu sui capelli), crf 16.
-v3: tetto del blu anche rispetto al verde (niente bordo viola sulle dita mosse).   (pip install -r tools/requirements.txt; needs ffmpeg)
+v3: tetto del blu anche rispetto al verde (niente bordo viola sulle dita mosse).
+v4: sui bordi della pelle (dita mosse) l'alpha si stima proiettando il pixel sul segmento tra il blu dello sfondo
+    e il colore pieno della pelle vicina (matting a colori noti): i pixel misti pelle+blu diventano semitrasparenti
+    con il colore vero della pelle, invece che opachi e lilla. Niente sfocatura, erosione o desaturazione;
+    capelli, abito e accessori invariati.   (pip install -r tools/requirements.txt; needs ffmpeg)
 """
 import subprocess, sys
 import numpy as np
 from PIL import Image
+import cv2
 
 src, out = sys.argv[1], sys.argv[2]
 OW = int(sys.argv[3]) if len(sys.argv) > 3 else 720
@@ -33,6 +38,7 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
 
 def key(f):
     f = f.astype(np.float32)
+    raw = f.copy()
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     spill = b - np.maximum(r, g)              # background: ~190; skin/hair/dress: < 0
     a = 1.0 - np.clip((spill - 25.0) / (130.0 - 25.0), 0, 1)
@@ -47,7 +53,21 @@ def key(f):
     rgbc = np.clip((f - bg * (1 - ae)) / ae, 0, 255)
     rgbc = np.where((a > 0.98)[..., None], f, rgbc)
     rgbc[..., 2] = np.minimum(rgbc[..., 2], np.minimum(np.maximum(rgbc[..., 0], rgbc[..., 1]) * 1.02, rgbc[..., 1] + 3))
-    return rgbc, a
+    return skin_edges(raw, rgbc, a, bg)
+
+def skin_edges(raw, rgbc, a, bg):
+    """(v4) matting a colori noti sui bordi della pelle: alpha = proiezione su sfondo→colore pieno locale."""
+    sure = cv2.erode((a > 0.999).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32)
+    den = cv2.GaussianBlur(sure, (0, 0), 4.0)
+    F = cv2.GaussianBlur(raw * sure[..., None], (0, 0), 4.0) / np.maximum(den[..., None], 1e-4)
+    d = F - bg
+    ap = np.clip(((raw - bg) * d).sum(-1) / np.maximum((d * d).sum(-1), 1), 0, 1)
+    nearbg = cv2.dilate((a < 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    skin = (F[..., 0] > 120) & (F[..., 0] > F[..., 1] + 25) & (F[..., 1] > F[..., 2] - 10)
+    band = nearbg & (den > 0.03) & skin
+    a2 = np.where(band, np.minimum(a, np.where(ap > 0.97, 1.0, ap)), a)
+    red = band & (a2 < a - 0.02)
+    return np.where(red[..., None], F, rgbc), a2
 
 n = 0
 fs = W * H * 3
