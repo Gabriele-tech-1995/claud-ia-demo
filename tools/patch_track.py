@@ -11,12 +11,19 @@ anello di pelle attorno alla zona.
 Il movimento è stimato con similitudine (traslazione, rotazione, scala) su punti di pelle attorno alla zona,
 in avanti dal primo fotogramma e all'indietro dall'ultimo; per ogni fotogramma vale la traccia più affidabile.
 Se la mano gira (non si vede più il dorso) o il tracciamento cede, la correzione sfuma e si ferma.
+--gap N: colma buchi del tracciamento fino a N fotogrammi interpolando la trasformazione.
+--occl: non disegna dove qualcosa passa davanti (differenza dal fotogramma di riposo allineato).
+--fill N: considera pelle anche i buchi più piccoli di N px nella pelle (per esempio un tatuaggio da
+  sostituire), così la toppa li copre; senza, i pixel non di pelle (mano sopra, giacca) restano intatti.
 Requisiti: ffmpeg, numpy, opencv-python.
 """
 import subprocess, sys
 import numpy as np, cv2
 
 src, out, ppath, mpath = sys.argv[1:5]; X0, Y0 = int(sys.argv[5]), int(sys.argv[6])
+OCCL = '--occl' in sys.argv
+GAP = int(sys.argv[sys.argv.index('--gap') + 1]) if '--gap' in sys.argv else 0
+FILL = int(sys.argv[sys.argv.index('--fill') + 1]) if '--fill' in sys.argv else 0
 P = cv2.imread(ppath)[..., ::-1].astype(np.float32)
 MK = cv2.imread(mpath, 0).astype(np.float32) / 255
 h, w = P.shape[:2]
@@ -24,6 +31,7 @@ RING = cv2.dilate((MK > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)).astype
 W, H = 1080, 1920
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
 F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3).copy()
+F0 = {0: F[0].copy(), len(F) - 1: F[-1].copy()}
 G = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in F]
 n = len(F)
 cx, cy = X0 + w / 2, Y0 + h / 2
@@ -65,6 +73,15 @@ for k in range(n):
     wm = cv2.warpAffine(MK, T, (W, H), flags=cv2.INTER_LINEAR)
     frac = skin(F[k])[wm > 0.5].mean() if (wm > 0.5).any() else 0
     plan[k] = (T, float(np.clip((frac - 0.75) / 0.2, 0, 1)))
+# 1b) buchi brevi del tracciamento (mano che passa davanti, sfocatura): trasformazione interpolata tra i vicini
+if GAP:
+    ks = sorted(plan)
+    for a_, b_ in zip(ks[:-1], ks[1:]):
+        if 1 < b_ - a_ <= GAP + 1:
+            Ta, Tb = plan[a_][0], plan[b_][0]
+            for k in range(a_ + 1, b_):
+                t = (k - a_) / (b_ - a_)
+                plan[k] = ((1 - t) * Ta + t * Tb, min(plan[a_][1], plan[b_][1]))
 # 2) niente scatti: il peso sale e scende al massimo di 1/3 per fotogramma
 wt = np.array([plan[k][1] if k in plan else 0.0 for k in range(n)])
 for _ in range(2):
@@ -80,7 +97,18 @@ for k in range(n):
     if rg.sum() < 30: continue
     fr = F[k].astype(np.float32)
     gain = fr[rg].mean(0) / np.maximum(pw[rg].mean(0), 1)
-    a = (wt[k] * wm * cv2.GaussianBlur(skin(F[k]).astype(np.float32), (0, 0), 1.0))[..., None]
+    sk = skin(F[k]).astype(np.uint8)
+    if OCCL:
+        # ciò che passa davanti (l'altra mano) non c'era nel fotogramma di riferimento: lì la toppa non si disegna
+        r = 0 if k < n / 2 else n - 1
+        Tr = plan[r][0] if r in plan else T
+        A = np.vstack([T, [0, 0, 1]]) @ np.linalg.inv(np.vstack([Tr, [0, 0, 1]]))
+        ref = cv2.warpAffine(F0[r], A[:2], (W, H), flags=cv2.INTER_LINEAR)
+        d = np.abs(F[k].astype(np.int16) - ref.astype(np.int16)).mean(2)
+        occ = cv2.GaussianBlur(cv2.dilate((d > 26).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 2)
+        sk = (sk * (occ < 0.5)).astype(np.uint8)
+    if FILL: sk = cv2.morphologyEx(sk, cv2.MORPH_CLOSE, np.ones((FILL, FILL), np.uint8))
+    a = (wt[k] * wm * cv2.GaussianBlur(sk.astype(np.float32), (0, 0), 1.0))[..., None]
     F[k] = np.clip(fr * (1 - a) + pw * gain * a, 0, 255).astype(np.uint8)
     applied.append(k)
 
