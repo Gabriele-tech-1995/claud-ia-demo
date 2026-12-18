@@ -3,11 +3,11 @@
  * rallentata, e si guarda il ritorno automatico al riposo. Fondi: la scena di Roots, chiaro, scuro, scacchiera
  * (per vedere la trasparenza). Solo dimostrazione: nessun dato raccolto, nessuna rete oltre alle clip.
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ClaudiaAvatar } from '../../src/index';
 import { AvatarController } from '../../src/controller/AvatarController';
 import { CueDirector } from '../../src/controller/CueDirector';
-import { createClaudiaMasterCharacter, type ClaudiaCue } from '../../src/config/claudiaMaster';
+import { CLAUDIA_MASTER_INTRO_EDGE, createClaudiaMasterCharacter, type ClaudiaCue } from '../../src/config/claudiaMaster';
 import { useAvatarLayout } from '../../src/react/useAvatarCues';
 import { Scene } from '../roots/Scene';
 
@@ -26,7 +26,7 @@ const CUES: [ClaudiaCue, string][] = [
   ['error', 'Errore'], ['goodbye', 'Congedo'],
 ];
 const CLIPS: [string, string][] = [
-  ['idle', 'Riposo'], ['idle2', 'Riposo 2'], ['welcome', 'Benvenuto'], ['listen', 'Ascolto'], ['think', 'Riflessione'],
+  ['intro', 'Entrata (solo clip)'], ['idle', 'Riposo'], ['idle2', 'Riposo 2'], ['welcome', 'Benvenuto'], ['listen', 'Ascolto'], ['think', 'Riflessione'],
   ['smile', 'Sorriso'], ['confirm', 'Conferma'], ['language-desktop', 'Cambio lingua'], ['explain', 'Spiegazione 1'],
   ['explain2', 'Spiegazione 2'], ['error', 'Errore'],
 ];
@@ -76,6 +76,29 @@ export function Collaudo() {
     for (const [c] of CUES.filter(([c]) => c !== 'goodbye')) await dir.trigger(c);
     setBusy(false);
   };
+  // l'entrata come in Roots: affacciata con il bordo della clip sul bordo sinistro dello schermo, poi la figura
+  // scorre fino al suo posto mentre lei cammina, infine saluta
+  const mover = useRef<HTMLDivElement>(null);
+  const entrance = async () => {
+    const el = mover.current;
+    const stage = el?.closest('.cl-stage');
+    if (!el || !stage) return;
+    setBusy(true);
+    el.style.transition = 'none';
+    el.style.translate = '0 0';
+    const r = el.getBoundingClientRect();
+    const s0 = stage.getBoundingClientRect();
+    el.style.translate = `${-(r.left - s0.left + r.width * CLAUDIA_MASTER_INTRO_EDGE)}px 0`;
+    void el.offsetWidth;
+    dir.enterExperience();
+    const walk = ctl.play('intro', { rate: speed, crossfade: 0 });
+    await new Promise((ok) => setTimeout(ok, 1400 / speed));
+    el.style.transition = `translate ${2600 / speed}ms cubic-bezier(0.45, 0, 0.25, 1)`;
+    el.style.translate = '0 0';
+    await walk;
+    await dir.trigger('welcome');
+    setBusy(false);
+  };
   const reenter = () => {
     dir.enterExperience();
     void ctl.setState('IDLE');
@@ -87,16 +110,20 @@ export function Collaudo() {
     <div className={`cl cl--${back}`}>
       <div className="cl-stage">
         {back === 'roots' ? (
-          <div className="th th--roots blk-scope blk-scope--light" data-view="entrance">
+          <div className="th th--roots blk-scope blk-scope--light" data-view="entrance" data-at="place">
             <Scene>
               <div className="th-figure">
-                <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" style={{ width: '100%', height: '100%' }} />
+                <div ref={mover} className="cl-move">
+                  <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" style={{ width: '100%', height: '100%' }} />
+                </div>
               </div>
             </Scene>
           </div>
         ) : (
           <div className="cl-plain">
-            <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" style={{ width: '100%', height: '100%' }} />
+            <div ref={mover} className="cl-move">
+              <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" style={{ width: '100%', height: '100%' }} />
+            </div>
           </div>
         )}
       </div>
@@ -110,6 +137,7 @@ export function Collaudo() {
           ))}
         </div>
         <div className="cl-row">
+          <button onClick={() => void entrance()} disabled={busy}>Entrata come in Roots</button>
           <button onClick={() => void all()} disabled={busy}>Tutti in fila</button>
           <button onClick={reenter}>Nuovo ingresso</button>
         </div>

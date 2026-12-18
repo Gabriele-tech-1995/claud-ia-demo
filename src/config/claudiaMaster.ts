@@ -9,7 +9,7 @@ import type { CharacterDefinition, ClipConfig, CueRules, PreloadPolicy } from '.
 import { createClaudiaConfig } from './claudia';
 
 export const CLAUDIA_MASTER_CLIPS = [
-  'idle', 'idle2', 'welcome', 'smile', 'listen', 'think', 'confirm',
+  'intro', 'idle', 'idle2', 'welcome', 'smile', 'listen', 'think', 'confirm',
   'language-desktop', 'language-mobile', 'explain', 'explain2', 'error', 'goodbye',
 ] as const;
 export type ClaudiaMasterClip = (typeof CLAUDIA_MASTER_CLIPS)[number];
@@ -22,6 +22,10 @@ export const CLAUDIA_MASTER_ALIASES: Partial<Record<ClaudiaMasterClip, ClaudiaMa
   goodbye: 'welcome',
   'language-mobile': 'language-desktop',
 };
+
+/** Nella clip «intro» il corpo è nascosto dietro un bordo verticale a questa frazione della larghezza del
+ *  fotogramma: finché è affacciata, quel bordo va fatto coincidere con il bordo sinistro dello schermo. */
+export const CLAUDIA_MASTER_INTRO_EDGE = 0.0972;
 
 /** Eventi dell'interfaccia che il personaggio sa interpretare. */
 export const CLAUDIA_CUES = ['welcome', 'smile', 'listen', 'think', 'confirm', 'language', 'explain', 'error', 'goodbye'] as const;
@@ -42,7 +46,7 @@ export const CLAUDIA_CUE_RULES: CueRules<ClaudiaCue> = {
 
 /** Caricamento progressivo: prima riposo e benvenuto (l'esperienza può partire), poi il resto quando il browser è libero. */
 const PRELOAD: Record<ClaudiaMasterClip, PreloadPolicy> = {
-  idle: 'eager', welcome: 'eager',
+  intro: 'eager', idle: 'eager', welcome: 'eager',
   idle2: 'lazy', listen: 'lazy', think: 'lazy', confirm: 'lazy', smile: 'lazy', explain: 'lazy', explain2: 'lazy',
   error: 'lazy', 'language-desktop': 'lazy', 'language-mobile': 'lazy', goodbye: 'lazy',
 };
@@ -74,7 +78,8 @@ export function createClaudiaMasterCharacter(o: ClaudiaMasterOptions): Character
   const config = createClaudiaConfig(clips, {
     ...(hd ? { frameWidth: 1080, frameHeight: 1920 } : {}),
     choreography: {
-      intro: 'idle',
+      // entra camminando da dietro un bordo verticale al 9,72% del fotogramma (CLAUDIA_MASTER_INTRO_EDGE)
+      intro: 'intro',
       greet: 'welcome',
       idle: 'idle',
       // attesa viva: le due clip di riposo si alternano senza pause, mai la stessa due volte di fila
