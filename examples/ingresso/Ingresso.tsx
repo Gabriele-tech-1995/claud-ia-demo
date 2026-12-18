@@ -18,15 +18,15 @@ const HD = location.hash === '#hd' || (location.hash !== '#720' && window.matchM
 const BASE = './clips' + (HD ? '/hd' : '');
 
 /** Tempi della clip, in secondi. */
-const EMPTY = 8 / 24; // scena vuota
-const PEEK = 26 / 24; // fine dell'affaccio della testa: da qui parte la camminata generata
+const EMPTY = 2 / 24; // scena vuota (brevissima: la testa inizia subito ad affacciarsi)
+const PEEK = 14 / 24; // fine dell'affaccio della testa: da qui parte la camminata generata
 const WALK_FROM = PEEK + 1.3; // il corpo inizia a spostarsi verso sinistra
 const WALK_TO = PEEK + 5.4; // arrivo dietro il banco
 const OUT_FROM = PEEK + 18 / 24; // dopo il sorriso e la pausa esce da dietro il bordo
 const OUT_TO = PEEK + 1.75;
 /** Spostamenti in pixel del fotogramma (1080 di larghezza): tutta nascosta, poi solo la testa visibile. */
 const HIDDEN = 430;
-const HEAD_ONLY = 180;
+const HEAD_ONLY = 120;
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const easeOut = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3);
