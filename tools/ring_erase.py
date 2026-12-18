@@ -3,6 +3,7 @@ seguendolo nel movimento: lo si indica in UN fotogramma, il programma lo insegue
 flusso ottico (traslazione + rotazione della mano) e in ogni fotogramma lo copre ricostruendo la pelle.
 
 Uso:  python tools/ring_erase.py sorgente.mp4 uscita.mp4 fotogramma x y [larghezza=26] [altezza=8] [angolo=0] [--range da a] [--log]
+  --tutto = copre tutta l'ellisse, anche i pixel che non sembrano pelle (anello chiaro, ombra scura)
   --range da a = tratta solo questi fotogrammi (quelli in cui il dettaglio è visibile); --log stampa la traccia
   fotogramma, (x, y) = dove il dettaglio si vede bene (numerazione da 0, pixel del sorgente 1080x1920)
   larghezza, altezza, angolo = ellisse da coprire (gradi, antiorario come in OpenCV)
@@ -21,6 +22,7 @@ EW = float(pos[3]) if len(pos) > 3 else 26
 EH = float(pos[4]) if len(pos) > 4 else 8
 A0 = float(pos[5]) if len(pos) > 5 else 0
 W, H = 1080, 1920
+ALL = '--tutto' in sys.argv
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
 F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3).copy()
 G = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in F]
@@ -63,8 +65,8 @@ for j, (x, y, a) in sorted(track.items()):
     m = np.zeros((H, W), np.uint8)
     cv2.ellipse(m, ((x, y), (EW, EH), a), 255, -1)
     sk = skin(F[j])
-    if (sk[m > 0]).mean() < 0.7: continue          # sotto non c'è (quasi) solo pelle: non si tocca
-    m[~sk] = 0
+    if (sk[m > 0]).mean() < (0.45 if ALL else 0.7): continue   # sotto non c'è (quasi) solo pelle: non si tocca
+    if not ALL: m[~sk] = 0                          # --tutto: copre l'intera ellisse (anello chiaro o con ombra, non color pelle)
     y1, y2, x1, x2 = int(y) - 40, int(y) + 40, int(x) - 40, int(x) + 40
     reg = F[j][y1:y2, x1:x2]
     patch = cv2.inpaint(reg, m[y1:y2, x1:x2], 3, cv2.INPAINT_TELEA).astype(np.float32)
