@@ -118,8 +118,6 @@ button:disabled { cursor: default; }
   .cc[data-turn='1'].cc--writing .cc-hello { display: none; }
   .cc[data-turn='1'].cc--writing .stage { margin-top: 0; padding-bottom: 6px; }
   .cmd-send { width: 44px; height: 44px; }
-  .cc-foot { display: none; }
-  .th[data-view='inside'] .th-brand-ia { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

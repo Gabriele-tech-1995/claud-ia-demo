@@ -299,10 +299,6 @@
   .th--roots .rs-lockup-sep { height: 17.5px; margin: 0 11px 0 12px; }
   .th--roots .rs-lockup-ia { height: 18.4px; }
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  /* dentro, su telefono, a destra ci sono gli strumenti: resta solo il marchio Evergreen Life, come prima */
-  .th--roots[data-view='inside'] .rs-lockup-sep, .th--roots[data-view='inside'] .rs-lockup-ia { display: none; }
-}
 
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   /* la colonna lascia il posto alla dichiarazione IA: così il calcolo dello spazio (--need) ne tiene conto
@@ -524,4 +520,15 @@
 /* su telefono il messaggio scritto è carta quasi opaca: niente sfocatura dello sfondo dietro (costa a ogni fotogramma) */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th--roots .cc .turn-q { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(253, 250, 243, 0.9); }
+}
+
+/* ═════════ vista dopo l'accesso: stessa grammatica del form di accesso ═════════
+   in alto i due marchi anche su telefono (la dichiarazione IA scende in fondo, come nell'accesso); in fondo il testo
+   pieno della dichiarazione, senza riquadri */
+.th--roots .cc-foot { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; max-width: none; font-size: 12px; line-height: 1.5;
+  color: rgba(29, 42, 24, 0.86); text-shadow: 0 0 8px rgba(253, 246, 230, 0.95), 0 0 3px rgba(253, 246, 230, 0.95), 0 1px 0 rgba(253, 246, 230, 0.8); }
+.th--roots .cc-foot span { display: block; }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .cc .ai-badge { display: none; }
+  .th--roots .cc-foot { display: block; left: 26px; right: 26px; max-width: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); font-size: 10.5px; line-height: 1.45; text-align: center; color: rgba(29, 42, 24, 0.72); text-shadow: none; }
 }

@@ -177,7 +177,11 @@ export function Chat({
         </form>
       </div>
 
-      <footer className="cc-foot">Anteprima dimostrativa · chat non ancora attiva · personaggio e video generati con IA</footer>
+      <footer className="cc-foot">
+        <span>CLAUD-IA è un’assistente virtuale basata su intelligenza artificiale.</span>
+        <span>Personaggio generato con IA.</span>
+        <span>Anteprima dimostrativa: la chat non è ancora attiva.</span>
+      </footer>
     </div>
   );
 }
