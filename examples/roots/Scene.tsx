@@ -4,7 +4,7 @@
  * pietra dritto. Claudia sta dietro il banco: la stessa fotografia, ritagliata dal bordo del banco in giù, le
  * passa davanti. Un ramo d'olivo in alto, fronde sfocate in primo piano, foglie e pulviscolo nell'aria e,
  * sul banco, la confezione di OLife.
- * Dopo l'accesso la stessa fotografia cambia luce con l'ora (atmosphere/): due versioni alla volta, una sopra
+ * La stessa fotografia cambia luce con l'ora (atmosphere/): due versioni alla volta, una sopra
  * l'altra, sfumano tra loro. I colori di tutto il resto arrivano dalle variabili `--a-…`.
  * Solo scenografia, nessuna logica.
  */
@@ -16,23 +16,23 @@ import type { Atmosphere } from './atmosphere/phases';
 import { PHOTOS } from './atmosphere/photos';
 
 /** La fotografia nella luce dell'ora: il momento in corso e, sopra, quello verso cui si sta andando. */
-function Light({ atm, on, front }: { atm: Atmosphere; on: boolean; front?: boolean }) {
+function Light({ atm, front }: { atm: Atmosphere; front?: boolean }) {
   const still = atm.from === atm.to || atm.mix === 0;
   const layers: Array<[keyof typeof PHOTOS, number]> = still ? [[atm.from, 1]] : [[atm.from, 1], [atm.to, atm.mix]];
   return (
     <div className="rs-atm" aria-hidden>
       {layers.map(([phase, opacity], i) => (
-        <img key={phase} className={`rs-photo rs-photo--atm${front ? ' rs-photo--front' : ''}`} src={PHOTOS[phase]} alt="" style={{ opacity: on ? opacity : 0, zIndex: i }} />
+        <img key={phase} className={`rs-photo rs-photo--atm${front ? ' rs-photo--front' : ''}`} src={PHOTOS[phase]} alt="" style={{ opacity, zIndex: i }} />
       ))}
     </div>
   );
 }
 
-export function Scene({ children, atm, inside }: { children: ReactNode; atm: Atmosphere; inside: boolean }) {
+export function Scene({ children, atm }: { children: ReactNode; atm: Atmosphere }) {
   return (
     <div className="th-env rs-env">
       <img className="rs-photo" src={uliveto} alt="" aria-hidden />
-      <Light atm={atm} on={inside} />
+      <Light atm={atm} />
       <div className="th-dawn" aria-hidden />
       <div className="th-sun" aria-hidden />
       <div className="rs-rays" aria-hidden />
@@ -45,7 +45,7 @@ export function Scene({ children, atm, inside }: { children: ReactNode; atm: Atm
       <div className="th-person">{children}</div>
       <div className="th-globe" aria-hidden>
         <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
-        <Light atm={atm} on={inside} front />
+        <Light atm={atm} front />
         <div className="rs-bench-light" />
         {/* sul banco: il riflesso satinato di Claudia e, la sera, un lume caldo davanti a lei */}
         <div className="rs-reflect" />

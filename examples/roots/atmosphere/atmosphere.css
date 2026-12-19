@@ -52,9 +52,12 @@
 /* ── le luci della scena ── */
 .th--roots[data-view='inside'] .th-dawn { opacity: var(--a-glow); }
 .th--roots[data-view='inside'] .th-sun { opacity: var(--a-sun); }
-.th--roots[data-view='inside'] .rs-rays { opacity: var(--a-rays); animation-name: rsRaysAtm; }
+.th--roots[data-view='entrance'] .th-dawn { opacity: calc(var(--a-glow) * 0.7); }
+.th--roots[data-view='entrance'] .th-sun { opacity: calc(var(--a-sun) * 0.5); }
+.th--roots[data-first='1'] .rs-env > .rs-atm { animation: rsReveal 1.6s ease both; }
+.th--roots .rs-rays { opacity: var(--a-rays); animation-name: rsRaysAtm; }
 @keyframes rsRaysAtm { from { transform: rotate(-2.5deg); opacity: calc(var(--a-rays) * 0.68); } to { transform: rotate(3deg); opacity: calc(var(--a-rays) * 1.2); } }
-.th--roots[data-view='inside'] .rs-bench-light { opacity: var(--a-bench-light); }
+.th--roots .rs-bench-light { opacity: var(--a-bench-light); }
 .th--roots .th-vignette { background: radial-gradient(120% 90% at 55% 45%, transparent 58%, var(--a-vignette) 100%); }
 /* la sera, un lume caldo sul banco davanti a Claudia: è la luce che la tiene visibile */
 .rs-pool { position: absolute; left: calc(var(--px) - 50 * var(--k)); width: calc(100 * var(--k)); top: var(--hy); height: calc(var(--S) * 0.2925); pointer-events: none;
@@ -151,3 +154,45 @@
 .atm-debug-row button:disabled { opacity: 0.4; }
 .atm-debug input { display: block; width: 100%; margin: 6px 0 2px; accent-color: #9ec470; }
 .atm-debug small { opacity: 0.7; }
+
+/* ═════════ l'ingresso segue l'ora ═════════
+   Di giorno resta com'è stato approvato (velo chiaro, carta avorio). La sera il velo chiaro lascia il posto alla
+   stessa foschia scura della conversazione, e testi, campi e comandi passano ai colori della sera. */
+.th--roots[data-tone='scuro'] .rs-veil, .th--roots[data-tone='scuro'] .th-shade, .th--roots[data-tone='scuro'] .rs-depth { opacity: 0 !important; }
+.th--roots[data-tone='scuro'][data-view='entrance'] .rs-mist { opacity: 1; }
+.th--roots[data-tone='scuro'][data-view='entrance'] .rs-ground { opacity: 1; }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots[data-view='entrance'] .rs-mist { background:
+      radial-gradient(52% 78% at 8% 46%, var(--a-mist) 0%, var(--a-mist) 46%, var(--a-mist-far) 100%),
+      radial-gradient(36% 22% at 10% 0%, var(--a-mist-top) 0%, var(--a-mist-top) 28%, var(--a-mist-far) 100%); }
+}
+.th--roots[data-tone='scuro'] .th-stage, .th--roots[data-tone='scuro'] .th-col { --ink: var(--a-ink); --deep: var(--a-ink); --quiet: var(--a-ink-soft); --lume: var(--a-accent); --line: var(--a-edge); color: var(--a-ink); }
+.th--roots[data-tone='scuro'] .th-say h1 { color: var(--a-ink); text-shadow: 0 0 14px var(--a-halo), 0 0 3px var(--a-halo); }
+.th--roots[data-tone='scuro'] .th-say h1::before { background: var(--a-halo); }
+.th--roots[data-tone='scuro'] .th-say p, .th--roots[data-tone='scuro'] .th-sub { color: var(--a-ink-soft); text-shadow: 0 0 10px var(--a-halo); }
+.th--roots[data-tone='scuro'] .th-field input { background: var(--a-surface); color: var(--a-ink); border-color: var(--a-edge); box-shadow: inset 0 1px 0 var(--a-surface-top), 0 10px 22px -18px var(--a-shadow); caret-color: var(--a-accent); }
+.th--roots[data-tone='scuro'] .th-field input:focus { background: var(--a-panel); border-color: var(--a-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-accent) 22%, transparent), 0 10px 22px -18px var(--a-shadow); }
+.th--roots[data-tone='scuro'] .th-field input:-webkit-autofill { -webkit-text-fill-color: var(--a-ink); }
+.th--roots[data-tone='scuro'] .th-field > span, .th--roots[data-tone='scuro'] .th-field button { color: var(--a-ink-soft); }
+.th--roots[data-tone='scuro'] .th-field input:focus + span, .th--roots[data-tone='scuro'] .th-field input:not(:placeholder-shown) + span { color: var(--a-accent); }
+.th--roots[data-tone='scuro'] .th-ctx-opts { background: var(--a-surface); border-color: var(--a-edge); box-shadow: none; }
+.th--roots[data-tone='scuro'] .th-ctx-opts label { color: var(--a-ink-soft); }
+.th--roots[data-tone='scuro'] .th-ctx-opts label.on { color: #fbf7ee; background: radial-gradient(circle at 35% 30%, var(--a-btn-a), var(--a-btn-b) 80%); }
+.th--roots[data-tone='scuro'] .th-ctx small, .th--roots[data-tone='scuro'] .th-ctx legend, .th--roots[data-tone='scuro'] .th-demo { color: var(--a-ink-soft); text-shadow: 0 0 8px var(--a-halo); }
+.th--roots .rs-name-svg path { transition: fill 1.6s ease; }
+.th--roots[data-tone='scuro'] .rs-name-svg path[fill='#173D2A'] { fill: #fbf7ee; }
+.th--roots[data-tone='scuro'] .rs-name-svg path[fill='#5E9B3C'] { fill: #a9db7e; }
+.th--roots[data-tone='scuro'] .th-eye { color: var(--a-ink-soft) !important; }
+.th--roots[data-tone='scuro'] .th-link { color: var(--a-ink) !important; text-decoration-color: var(--a-edge); }
+.th--roots[data-tone='scuro'] .th-link.th-switch { background: var(--a-surface); color: var(--a-ink) !important; box-shadow: inset 0 0 0 1px var(--a-edge); }
+.th--roots[data-tone='scuro'] .th-ai { color: var(--a-ink-soft); text-shadow: 0 0 10px var(--a-halo); }
+.th--roots[data-tone='scuro'] .rs-leaf-code, .th--roots[data-tone='scuro'] .rs-lang-note { color: var(--a-ink-soft); text-shadow: 0 0 8px var(--a-halo); }
+.th--roots[data-tone='scuro'] .rs-leaf[aria-pressed='true'] .rs-leaf-code { color: var(--a-ink); }
+.th--roots[data-tone='scuro'] .rs-chip { background: var(--a-surface); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-edge); }
+.th--roots[data-tone='scuro'] .rs-sprig { background: radial-gradient(120% 70% at 85% 0%, rgba(14, 20, 32, 0.96), rgba(12, 18, 30, 0.92) 55%, rgba(12, 18, 30, 0.78)); color: var(--a-ink); }
+.th--roots[data-tone='scuro'] .rs-sprig-close { background: var(--a-surface); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-edge); }
+.th--roots[data-tone='scuro'] .rs-sprig-code, .th--roots[data-tone='scuro'] .rs-sprig-name, .th--roots[data-tone='scuro'] .rs-sprig-title { color: var(--a-ink); }
+/* il ramo delle lingue (foglie vive) prende la luce dell'ora come il resto del primo piano */
+.th--roots .rs-tree-base, .th--roots .rs-leaf > img { filter: brightness(var(--a-prop-bright)) saturate(var(--a-prop-sat)); }
+.th--roots[data-tone='scuro'] .th-scrim { background: rgba(8, 12, 22, 0.8); }
+.th--roots[data-tone='scuro'] .rs-leaf-name { color: var(--a-ink); }

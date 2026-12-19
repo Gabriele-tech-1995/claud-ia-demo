@@ -33,7 +33,7 @@ export function App() {
   const [shift, setShift] = useState(false);
   const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
-  const atm = useAtmosphere(world, clock, !!session); // la luce dell'uliveto e i colori dell'interfaccia, dopo l'accesso
+  const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
@@ -69,7 +69,7 @@ export function App() {
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
     <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
-      <Scene atm={atm} inside={!!session}>
+      <Scene atm={atm}>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
           <div className="rs-walk">
