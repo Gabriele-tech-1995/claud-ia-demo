@@ -18,7 +18,7 @@ Sito pubblicato: https://gabriele-tech-1995.github.io/claud-ia-demo/
 
 - `examples/roots/`: `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`, il ramo delle lingue e il saluto per orario.
 - `examples/roots/entrance/`: ingresso (entrata di Claudia, accesso simulato, lingue). `walk.ts` sposta la figura durante l'entrata.
-- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: CLAUD-IA risponde solo al saluto («ciao…»); a ogni altro messaggio compare l'avviso «La chat non è ancora attiva». Nessuna scheda, nessuna reazione di Claudia. C'è la cronologia (solo in questa finestra). Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
+- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: CLAUD-IA risponde solo al saluto («ciao…» → «Ciao <nome>, sono l’assistente virtuale di Evergreen Life.», con il marchio al posto dell’etichetta); a ogni altro messaggio compare l'avviso «La chat non è ancora attiva». Nessuna scheda, nessuna reazione di Claudia. C'è la cronologia (solo in questa finestra). Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
 - `src/`: il componente avatar (motore, controller, configurazione di Claudia in `src/config/claudia.ts`).
 - Per cambiare l'aspetto si lavora in `skin.css` con selettori `.th--roots …`; `entrance/entrance.css` e `chat/chat.css` danno struttura e geometria.
 

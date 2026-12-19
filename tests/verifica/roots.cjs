@@ -36,7 +36,7 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   // la chat non è ancora collegata: il messaggio compare con l'avviso
   await p.fill('.cmd-bar input', 'Ciao CLAUD-IA'); await p.press('.cmd-bar input', 'Enter');
   await p.waitForSelector('.turn-a', { timeout: 5000 }); await p.waitForTimeout(6000);
-  ok((await p.locator('.turn-a').innerText()).includes('Ciao Laura') && await p.locator('.cc-soon').count() === 0, 'al saluto «ciao» CLAUD-IA risponde');
+  ok((await p.locator('.turn-a').innerText()).includes('Ciao Laura, sono l’assistente virtuale di Evergreen Life') && await p.locator('.turn-logo').count() === 1 && await p.locator('.cc-soon').count() === 0, 'al saluto «ciao» CLAUD-IA risponde');
   await p.fill('.cmd-bar input', 'Dov’è il mio ordine?'); await p.press('.cmd-bar input', 'Enter');
   await p.waitForSelector('.cc-soon', { timeout: 5000 });
   ok((await p.locator('.turn-q').innerText()).includes('ordine') && (await p.locator('.cc-soon').innerText()).includes('non è ancora attiva') && await p.locator('.turn-a, .blk').count() === 0, 'altro messaggio: compare con l’avviso «chat non ancora attiva», nessuna risposta simulata');

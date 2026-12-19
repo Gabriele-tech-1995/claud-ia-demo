@@ -584,3 +584,6 @@
   .th--roots .cc-sub { display: block; flex: none; max-width: 34em; margin: -0.6vh 0 3vh; font-size: clamp(15px, 1.75vh, 18px); line-height: 1.5; color: rgba(29, 42, 24, 0.82);
     text-shadow: 0 0 12px rgba(250, 246, 236, 0.95), 0 0 3px rgba(250, 246, 236, 0.9); animation: rsIn 0.9s var(--ease) both 0.28s; }
 }
+
+/* chi risponde: il marchio CLAUD-IA, allineato alla riga del testo */
+.turn-logo { display: inline-block; height: 1.05em; width: auto; margin-right: 0.5em; vertical-align: -0.17em; user-select: none; -webkit-user-drag: none; }

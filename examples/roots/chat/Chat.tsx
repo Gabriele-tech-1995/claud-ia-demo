@@ -15,11 +15,12 @@ import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
 import { GREETINGS, usePeriod } from '../greeting';
+import logo from '../assets/marchio/logo.svg';
 
 /** l'unica domanda a cui CLAUD-IA risponde, per ora: il saluto */
 const isHello = (q: string) => /^\s*ciao\b/i.test(q);
 const helloReply = (s: S) =>
-  `Ciao${s.name ? ` ${s.name}` : ''}, piacere di conoscerti! Sono CLAUD-IA, l’assistente virtuale di Evergreen Life. La chat completa arriverà presto: per ora posso solo salutarti.`;
+  `Ciao${s.name ? ` ${s.name}` : ''}, sono l’assistente virtuale di Evergreen Life.`;
 
 interface Turn {
   id: number;
@@ -182,7 +183,7 @@ export function Chat({
           <br />
           Chiedimi quello che vuoi.
         </h1>
-        <p className="cc-sub">Sono CLAUD-IA, l’assistente virtuale di Evergreen Life. Scrivimi qui sotto.</p>
+        <p className="cc-sub">Scrivimi qui sotto, sono qui per aiutarti.</p>
         <main className="stage" aria-live="polite">
           {shown && (
             <article className="turn" key={shown.id}>
@@ -196,9 +197,7 @@ export function Chat({
               </p>
               {shown.a ? (
                 <p className="turn-a">
-                  <span className="turn-who turn-who--ai">
-                    <ClaudiaMark size={13} /> CLAUD-IA
-                  </span>
+                  <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
                   <span className="turn-text">
                     <Reveal text={shown.a} live={live} />
                   </span>
