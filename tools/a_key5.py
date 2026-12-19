@@ -16,7 +16,7 @@ v4: sui bordi della pelle (dita mosse) l'alpha si stima proiettando il pixel sul
     con il colore vero della pelle, invece che opachi e lilla. Niente sfocatura, erosione o desaturazione;
     capelli, abito e accessori invariati.   (pip install -r tools/requirements.txt; needs ffmpeg)
 """
-import subprocess, sys
+import subprocess, sys, os
 import numpy as np
 from PIL import Image
 import cv2
@@ -60,6 +60,8 @@ def key(f):
     return skin_edges(raw, rgbc, a, bg)
 
 SKIN = None
+HANDCL = None
+GAP_T, GAP_K, GAP_SH = -10.0, 55.0, 1.0
 def skin_edges(raw, rgbc, a, bg):
     """(v5) pelle: vedi docstring. Restituisce colore, alpha e la zona pelle (per non applicare la stretta lì)."""
     global SKIN
@@ -98,7 +100,31 @@ def skin_edges(raw, rgbc, a, bg):
     col = np.where(cr[..., None], F, col)
     rim = zone & (cv2.dilate((a2 < 0.5).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
     col = np.where(rim[..., None], F, col)
+    # (v6) fessure vere tra le dita: nel girato restano blu in ombra (viola scuro, blu > rosso).
+    #      Prima diventavano una striscia di pelle chiara bordata di scuro; ora lasciano vedere lo sfondo.
+    hand = (a > 0.9).astype(np.uint8)
+    cl = cv2.morphologyEx(hand, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+    outer = cv2.dilate(1 - cl, np.ones((5, 5), np.uint8)) > 0          # contorno esterno: non si tocca
+    G = cv2.dilate(cl & (1 - hand), np.ones((3, 3), np.uint8)) > 0      # fessure chiuse dalla sagoma
+    # le correzioni v6 valgono solo nel riquadro della mano che saluta (volto, collo e camicia restano identici)
+    hx0, hx1, hy0 = [int(v) for v in os.environ.get('HAND_BOX', '0,400,250').split(',')]
+    box = np.zeros(a.shape, bool); box[hy0:, hx0:hx1] = True
+    G = G & box; cl = cl * box
+    # (v6) bordi delle dita dentro la sagoma: pelle con la sua ombra (non pelle chiara piatta, che faceva una striscia pallida)
+    crin = cr & (cl > 0) & ~outer
+    col = np.where(crin[..., None], F * np.clip(r / np.maximum(F[..., 0], 1), 0.85, 1)[..., None], col)
+    # nelle fessure la trasparenza cresce solo dove il girato mostra davvero lo sfondo (blu più forte del rosso)
+    R = zone & G & ~outer & (b > r + GAP_T)
+    ag = np.clip(1 - (b - r - GAP_T) / GAP_K, 0, 1)
+    a2 = np.where(R, np.minimum(a2, ag), a2)
+    col = np.where(R[..., None], np.maximum(F, F2) * GAP_SH, col)   # pelle piena, non quella in ombra del bordo
+    # pieghe dove le dita si toccano (scure e violacee ma rosso > blu): stessa trasparenza, colore tra pelle e girato senza il viola
+    C2 = zone & G & ~outer & ~R & (b > g + 8)
+    col = np.where(C2[..., None], 0.5 * F + 0.5 * np.dstack([r, g, np.minimum(b, g * 0.92)]), col)
     col[..., 2] = np.where(zone, np.minimum(col[..., 2], F[..., 2] * 1.05), col[..., 2])
+    # dentro la sagoma della mano nessun pixel della pelle può essere violaceo (blu sopra il verde)
+    global HANDCL
+    HANDCL = cv2.dilate(((cl > 0) & skin).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     SKIN = cv2.dilate(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     return col, a2
 
@@ -125,6 +151,10 @@ while True:
             m = (lab[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4] == k).astype(np.uint8)
             ring = cv2.dilate(m, np.ones((5, 5), np.uint8)) - m
             sp = skinpx[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4][ring > 0]
+            hb = fr[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4][m > 0]
+            blu = (hb[:, 2] - hb[:, 1]).mean() if hb.size else 0
+            # una fessura vera tra le dita resta blu/viola nel girato: non va chiusa
+            if blu > 25 or max(w_, h_) > 3 * max(1, min(w_, h_)): continue
             if sp.size and sp.mean() > 0.85:
                 holes[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4] |= m
         if holes.any():
@@ -138,6 +168,8 @@ while True:
     fill = num / np.maximum(den, 1e-4)
     w = np.where((den > 0.02) & ~SKIN[..., None], np.clip((0.99 - a) / 0.35, 0, 1)[..., None], 0)
     rgbc = rgbc * (1 - w) + fill * w
+    # dentro la sagoma della mano nessun pixel può restare violaceo (blu sopra il verde)
+    rgbc[..., 2] = np.where(HANDCL, np.minimum(rgbc[..., 2], rgbc[..., 1] * 0.85), rgbc[..., 2])
     rgbc[..., 2] = np.minimum(rgbc[..., 2], rgbc[..., 1] + 3)   # tetto finale del blu, dopo la ricostruzione dei bordi
     rgbc = rgbc * a[..., None]   # premultiplied colour, matte below
     rgbc = cv2.resize(rgbc, (OW, OH), interpolation=cv2.INTER_AREA)
