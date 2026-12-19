@@ -36,9 +36,20 @@ export const greetingFor = (lang: Lang, date: Date = new Date()) => GREETINGS[la
  * La fascia attuale, aggiornata da sola al cambio d'ora senza ricaricare la pagina. Cambia solo il testo:
  * nient'altro viene rimontato (l'avatar continua la sua animazione).
  */
+/** per provare le tre luci senza aspettare l'ora: ?ora=mattina | pomeriggio | sera */
+const FORCED: Record<string, Period> = { mattina: 'morning', pomeriggio: 'afternoon', sera: 'evening' };
+const forced = (): Period | undefined => {
+  try {
+    return FORCED[new URLSearchParams(window.location.search).get('ora') ?? ''];
+  } catch {
+    return undefined;
+  }
+};
+
 export function usePeriod(): Period {
-  const [period, setPeriod] = useState<Period>(() => periodOf(new Date().getHours()));
+  const [period, setPeriod] = useState<Period>(() => forced() ?? periodOf(new Date().getHours()));
   useEffect(() => {
+    if (forced()) return;
     const check = () => setPeriod(periodOf(new Date().getHours()));
     const id = window.setInterval(check, 20_000);
     document.addEventListener('visibilitychange', check);

@@ -180,7 +180,21 @@ export function Chat({
       {/* colonna: saluto, l'ultimo messaggio scritto con l'avviso, e sotto la casella per scrivere */}
       <div className="cc-main">
         <h1 className="cc-hello" aria-label={`${hello} Chiedimi quello che vuoi.`}>
-          {hello}
+          {session.name ? (
+            <>
+              {g}{' '}
+              {/* il nome si scrive come a mano, da sinistra a destra, poi un tratto lo sottolinea */}
+              <span className="cc-name-wrap" aria-hidden>
+                <span className="cc-name">{session.name}</span>
+                <svg className="cc-name-swash" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden>
+                  <path d="M2 9.5C22 4.5 46 3 70 5.5S108 10 118 3.5" pathLength={1} />
+                </svg>
+              </span>
+              <span aria-hidden>.</span>
+            </>
+          ) : (
+            hello
+          )}
           <br />
           Chiedimi quello che vuoi.
         </h1>

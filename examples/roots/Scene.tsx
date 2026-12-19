@@ -19,6 +19,8 @@ export function Scene({ children }: { children: ReactNode }) {
       <div className="th-sun" aria-hidden />
       <div className="rs-rays" aria-hidden />
       <div className="rs-depth" aria-hidden />
+      {/* la luce dell'ora (solo dopo l'accesso): cielo e aria cambiano tra mattina, pomeriggio e sera */}
+      <div className="rs-sky" aria-hidden />
       <div className="rs-veil" aria-hidden />
       {/* le foglie che cadono dal ramo vivente: dietro Claudia e dietro il banco */}
       <div className="rs-fall" aria-hidden />
@@ -26,6 +28,9 @@ export function Scene({ children }: { children: ReactNode }) {
       <div className="th-globe" aria-hidden>
         <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
         <div className="rs-bench-light" />
+        {/* sul banco: il riflesso satinato di Claudia e la luce dell'ora sulla pietra */}
+        <div className="rs-reflect" />
+        <div className="rs-sky rs-sky--bench" />
         <div className="rs-cast" />
         <img className="rs-dapple" src={ramo} alt="" />
         <div className="th-shade" />
@@ -33,6 +38,7 @@ export function Scene({ children }: { children: ReactNode }) {
       <div className="rs-bottle" aria-hidden>
         <i />
         <img src={olife} alt="" />
+        <img className="rs-bottle-mirror" src={olife} alt="" />
       </div>
       <img className="rs-branch-shadow" src={ramo} alt="" aria-hidden />
       <img className="rs-branch" src={ramo} alt="" aria-hidden />
