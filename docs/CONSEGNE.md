@@ -99,6 +99,7 @@ Roots, nell'ordine in cui sono state fissate:
 - All'uscita Claudia resta al suo posto, nel riposo.
 - «Prima volta? Crea un account» di nuovo visibile, anche su computer (17 dicembre 2026). Nessun accesso ospite in Roots, nemmeno con `?ospite=1`.
 - 19 dicembre 2026: tolte dalla chat risposte simulate, schede (prodotto, ordine, marketing), specialisti e voce sintetica; poi, su richiesta, rimessa la cronologia e una sola risposta al «ciao». La pagina mostra solo grafica; la chat la collega lo sviluppatore senior.
+- 19 dicembre 2026 (sera): vista interna rifinita per il lancio: luce dell'uliveto secondo l'ora locale (mattina/pomeriggio/sera, forzabile con `?ora=mattina|pomeriggio|sera`; su telefono solo velo sopra la foto, niente filtri per Safari), lento avanzamento della scena verso Claudia dopo l'accesso, riflesso satinato di Claudia e della bottiglia sul banco, nome del saluto scritto a mano con sottolineatura.
 - La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
 - Si lavora per fasi, ognuna approvata da Gabriele: login e marchio (approvata 17/12), avatar e animazioni (approvate 18-19/12). Prossima: esperienza interna e chat (la chat la sviluppa il senior).
