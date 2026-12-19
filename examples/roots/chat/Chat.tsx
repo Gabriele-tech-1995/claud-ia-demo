@@ -3,17 +3,46 @@
  * La scena (uliveto, banco, Claudia nel suo riposo) resta dietro; qui ci sono solo il saluto, la casella per scrivere
  * e i comandi in alto.
  *
- * LA CHAT NON È ANCORA COLLEGATA. Il messaggio scritto compare come «Tu» con un avviso: nessuna risposta simulata,
- * nessuna scheda, nessuna reazione di Claudia. Il collegamento al servizio reale (e la scelta delle animazioni di
+ * LA CHAT NON È ANCORA COLLEGATA. CLAUD-IA risponde solo al saluto («ciao»); a ogni altro messaggio compare l'avviso
+ * che la chat non è ancora attiva. Nessuna scheda, nessuna reazione di Claudia. La cronologia resta solo in questa finestra. Il collegamento al servizio reale (e la scelta delle animazioni di
  * Claudia in base alla conversazione: CLAUDIA_CUE_RULES / useAvatarCues, vedi docs/CONSEGNE.md §2b) passa da
  * `onSend`.
  */
 import { useEffect, useState, type FormEvent } from 'react';
+import type { Session as S } from './data';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
 import { GREETINGS, usePeriod } from '../greeting';
+
+/** l'unica domanda a cui CLAUD-IA risponde, per ora: il saluto */
+const isHello = (q: string) => /^\s*ciao\b/i.test(q);
+const helloReply = (s: S) =>
+  `Ciao${s.name ? ` ${s.name}` : ''}, piacere di conoscerti! Sono CLAUD-IA, l’assistente virtuale di Evergreen Life. La chat completa arriverà presto: per ora posso solo salutarti.`;
+
+interface Turn {
+  id: number;
+  q: string;
+  /** la risposta di CLAUD-IA, solo al saluto */
+  a: string | null;
+}
+
+/** il testo compare un po' alla volta, come detto */
+function Typed({ text, live }: { text: string; live: boolean }) {
+  const [n, setN] = useState(live ? 0 : text.length);
+  useEffect(() => {
+    if (n >= text.length) return;
+    const id = setTimeout(() => setN((k) => Math.min(text.length, k + 2)), /[.,!:]/.test(text[n - 1] ?? '') ? 120 : 28);
+    return () => clearTimeout(id);
+  }, [n, text]);
+  return (
+    <>
+      {text.slice(0, n)}
+      {n < text.length && <span className="caret" />}
+    </>
+  );
+}
 
 /** il tempo della dissolvenza all'uscita (chat.css, .cc--leave) */
 const LEAVE_MS = 900;
@@ -34,8 +63,9 @@ export function Chat({
   onSend?: (text: string) => void;
 }) {
   const [input, setInput] = useState('');
-  const [sent, setSent] = useState<string | null>(null);
-  const [menu, setMenu] = useState<null | 'account' | 'lang'>(null);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [viewId, setViewId] = useState<number | null>(null);
+  const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
   const [leaving, setLeaving] = useState(false);
   const [writing, setWriting] = useState(false);
   const [ready, setReady] = useState(avatar.isLoaded('riposo'));
@@ -68,7 +98,8 @@ export function Chat({
     const text = input.trim();
     if (!text) return;
     setMenu(null);
-    setSent(text);
+    setViewId(null);
+    setTurns((all) => [...all, { id: all.length + 1, q: text, a: isHello(text) ? helloReply(session) : null }]);
     setInput('');
     onSend?.(text);
     // su schermi tattili la tastiera si chiude dopo l'invio
@@ -80,16 +111,22 @@ export function Chat({
     setTimeout(onExit, LEAVE_MS);
   };
 
+  const last = turns.length ? turns[turns.length - 1] : null;
+  const shown = (viewId !== null && turns.find((t) => t.id === viewId)) || last;
+  const live = !!shown && shown === last;
   const g = GREETINGS.it[period];
   const hello = session.name ? `${g} ${session.name}.` : `${g.replace(/,$/, '')}.`;
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
-    <div className={`cc${leaving ? ' cc--leave' : ''}${writing ? ' cc--writing' : ''}`} data-turn={sent ? '1' : '0'}>
+    <div className={`cc${leaving ? ' cc--leave' : ''}${writing ? ' cc--writing' : ''}`} data-turn={shown ? '1' : '0'}>
       <div className="cc-tools" role="toolbar" aria-label="Controlli">
         <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
           <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
         </span>
+        <button className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title="Cronologia" aria-label="Cronologia">
+          <Icon name="history" size={17} />
+        </button>
         <div className="pop-wrap pop-wrap--lang">
           <button className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label="Lingua">
             <Icon name="globe" size={16} /> IT
@@ -144,15 +181,31 @@ export function Chat({
           Chiedimi quello che vuoi.
         </h1>
         <main className="stage" aria-live="polite">
-          {sent && (
-            <article className="turn" key={sent}>
+          {shown && (
+            <article className="turn" key={shown.id}>
+              {!live && (
+                <button className="back" onClick={() => setViewId(null)}>
+                  <Icon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> Torna all’ultimo messaggio
+                </button>
+              )}
               <p className="turn-q">
-                <span className="turn-who">Tu</span> {sent}
+                <span className="turn-who">Tu</span> {shown.q}
               </p>
-              <p className="cc-soon" role="status">
-                <ClaudiaMark size={15} />
-                La chat non è ancora attiva: in questa anteprima CLAUD-IA non risponde.
-              </p>
+              {shown.a ? (
+                <p className="turn-a">
+                  <span className="turn-who turn-who--ai">
+                    <ClaudiaMark size={13} /> CLAUD-IA
+                  </span>
+                  <span className="turn-text">
+                    <Typed text={shown.a} live={live} />
+                  </span>
+                </p>
+              ) : (
+                <p className="cc-soon" role="status">
+                  <ClaudiaMark size={15} />
+                  La chat non è ancora attiva: in questa anteprima CLAUD-IA risponde solo al saluto.
+                </p>
+              )}
             </article>
           )}
         </main>
@@ -176,6 +229,38 @@ export function Chat({
           </div>
         </form>
       </div>
+
+      {menu === 'history' && (
+        <aside className="drawer" aria-label="Cronologia della conversazione">
+          <div className="drawer-head">
+            <strong>Cronologia</strong>
+            <button className="tool tool--icon" onClick={() => setMenu(null)} aria-label="Chiudi la cronologia">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+          {turns.length === 0 ? (
+            <p className="drawer-empty">Ancora nessun messaggio in questa conversazione.</p>
+          ) : (
+            <ol>
+              {turns.map((t) => (
+                <li key={t.id}>
+                  <button
+                    className={shown?.id === t.id ? 'on' : ''}
+                    onClick={() => {
+                      setViewId(t === last ? null : t.id);
+                      setMenu(null);
+                    }}
+                  >
+                    <strong>{t.q}</strong>
+                    <small>{t.a ? 'Risposta di CLAUD-IA' : 'Chat non ancora attiva'}</small>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="drawer-note">La cronologia resta solo in questa finestra.</p>
+        </aside>
+      )}
 
       <footer className="cc-foot">
         <span>CLAUD-IA è un’assistente virtuale basata su intelligenza artificiale.</span>

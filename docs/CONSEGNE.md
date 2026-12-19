@@ -18,7 +18,7 @@ Sito pubblicato: https://gabriele-tech-1995.github.io/claud-ia-demo/
 
 - `examples/roots/`: `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`, il ramo delle lingue e il saluto per orario.
 - `examples/roots/entrance/`: ingresso (entrata di Claudia, accesso simulato, lingue). `walk.ts` sposta la figura durante l'entrata.
-- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: il messaggio inviato compare con l'avviso «La chat non è ancora attiva»; nessuna risposta simulata, nessuna scheda, nessuna reazione di Claudia. Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
+- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: CLAUD-IA risponde solo al saluto («ciao…»); a ogni altro messaggio compare l'avviso «La chat non è ancora attiva». Nessuna scheda, nessuna reazione di Claudia. C'è la cronologia (solo in questa finestra). Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
 - `src/`: il componente avatar (motore, controller, configurazione di Claudia in `src/config/claudia.ts`).
 - Per cambiare l'aspetto si lavora in `skin.css` con selettori `.th--roots …`; `entrance/entrance.css` e `chat/chat.css` danno struttura e geometria.
 
@@ -98,7 +98,7 @@ Roots, nell'ordine in cui sono state fissate:
 - Barra della chat sotto i messaggi.
 - All'uscita Claudia resta al suo posto, nel riposo.
 - «Prima volta? Crea un account» di nuovo visibile, anche su computer (17 dicembre 2026). Nessun accesso ospite in Roots, nemmeno con `?ospite=1`.
-- 19 dicembre 2026: tolte dalla chat risposte simulate, schede (prodotto, ordine, marketing), specialisti, voce sintetica e cronologia. La pagina mostra solo grafica; la chat la collega lo sviluppatore senior.
+- 19 dicembre 2026: tolte dalla chat risposte simulate, schede (prodotto, ordine, marketing), specialisti e voce sintetica; poi, su richiesta, rimessa la cronologia e una sola risposta al «ciao». La pagina mostra solo grafica; la chat la collega lo sviluppatore senior.
 - La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
 - Si lavora per fasi, ognuna approvata da Gabriele: login e marchio (approvata 17/12), avatar e animazioni (approvate 18-19/12). Prossima: esperienza interna e chat (la chat la sviluppa il senior).
