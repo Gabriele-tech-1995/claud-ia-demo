@@ -75,7 +75,8 @@ def skin_edges(raw, rgbc, a, bg):
         if BG is None: BG = est.copy(); ok = w > 0.05
         else: BG = np.where(ok[..., None], BG, est); ok = ok | (w > 0.02)
     BG = cv2.resize(BG, (f.shape[1], f.shape[0]), interpolation=cv2.INTER_LINEAR)
-    sure = cv2.erode((a > 0.999).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
+    # colore pieno: solo pixel sicuri e non bluastri (le pieghe viola tra le dita non devono sporcare la pelle di riferimento)
+    sure = cv2.erode(((a > 0.999) & (b <= g + 10)).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
     den = cv2.GaussianBlur(sure, (0, 0), 3); F = cv2.GaussianBlur(f * sure[..., None], (0, 0), 3) / np.maximum(den[..., None], 1e-4)
     den2 = cv2.GaussianBlur(sure, (0, 0), 10); F2 = cv2.GaussianBlur(f * sure[..., None], (0, 0), 10) / np.maximum(den2[..., None], 1e-4)
     F = np.where((den < 0.08)[..., None], F2, F)
@@ -112,6 +113,24 @@ while True:
     rgbc, a = key(frame)
     a = np.where(SKIN, cv2.GaussianBlur(a, (0, 0), 0.6), cv2.GaussianBlur(a, (0, 0), 0.8))
     a = np.where(SKIN, a, np.clip((a - 0.10) / 0.90, 0, 1))   # stretta solo fuori dalla pelle (capelli)
+    # (v5) buchi piccoli chiusi dentro la mano (dove due dita si toccano): pelle in ombra, non sfondo
+    nl, lab, st, _ = cv2.connectedComponentsWithStats((a < 0.92).astype(np.uint8), 8)
+    if nl > 2:
+        fr = frame.astype(np.float32)
+        skinpx = (fr[..., 0] > 120) & (fr[..., 0] > fr[..., 1] + 20) & (fr[..., 2] <= fr[..., 1] + 10)
+        holes = np.zeros(a.shape, np.uint8)
+        for k in range(1, nl):
+            x, y, w_, h_, ar = st[k]
+            if ar > 150 or x == 0 or y == 0 or x + w_ >= W or y + h_ >= H: continue
+            m = (lab[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4] == k).astype(np.uint8)
+            ring = cv2.dilate(m, np.ones((5, 5), np.uint8)) - m
+            sp = skinpx[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4][ring > 0]
+            if sp.size and sp.mean() > 0.85:
+                holes[max(0, y - 4):y + h_ + 4, max(0, x - 4):x + w_ + 4] |= m
+        if holes.any():
+            hd = cv2.dilate(holes, np.ones((5, 5), np.uint8))
+            rgbc = cv2.inpaint(np.clip(rgbc, 0, 255).astype(np.uint8), hd, 3, cv2.INPAINT_TELEA).astype(np.float32)
+            a = np.where(hd > 0, 1.0, a)
     # edge decontamination: semi-transparent pixels take the colour of nearby solid pixels
     solid = (a > 0.99).astype(np.float32)
     num = cv2.GaussianBlur(rgbc * solid[..., None], (0, 0), 3.0)
