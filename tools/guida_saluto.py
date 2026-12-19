@@ -1,5 +1,5 @@
-"""Fotogramma guida del saluto V5: mignolo accostato all'anulare senza fessura (spostamento riga per riga
-pari alla larghezza della fessura, nullo alla base del dito) e bordo della mano ripulito
+"""Fotogramma guida del saluto V5: mignolo alla stessa leggera distanza delle altre dita (fessura portata a ~3,5 px
+come tra anulare-medio e medio-indice, spostamento riga per riga) e bordo della mano ripulito
 (scontorno e ricomposizione su blu piatto solo nella zona della mano).
 Uso: python tools/guida_saluto.py posa-saluto.png uscita.png"""
 import numpy as np, cv2, sys, os
@@ -14,7 +14,8 @@ bg = (b - np.maximum(r, g)) > 40
 # fessura mignolo-anulare misurata sulla posa: ~8 px fino a y=512, poi si stringe a 3 px (y=542) e si chiude a y=550
 ys = np.arange(H)
 gap = np.interp(ys, [455, 512, 524, 542, 552, 566], [8, 8, 5, 3, 1.5, 0])
-shift = (gap + 1.5 * np.clip((562 - ys) / 14, 0, 1)) * np.clip((ys - 450) / 6, 0, 1)
+GAP = float(sys.argv[3]) if len(sys.argv) > 3 else 3.5   # fessura voluta: come tra anulare-medio e medio-indice (3-4 px)
+shift = np.maximum(gap - GAP, 0) * np.clip((ys - 450) / 6, 0, 1)
 # bordo sinistro dell'anulare, riga per riga (primo pixel di pelle dopo la fessura)
 ring = np.full(H, 223.0)
 for y in range(470, 552):
@@ -34,7 +35,7 @@ sk = (~wb).astype(np.uint8)
 cl = cv2.morphologyEx(sk, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
 hole = ((cl > 0) & wb).astype(np.uint8)
 hole[:482] = 0; hole[566:] = 0; hole[:, :200] = 0; hole[:, 232:] = 0
-if hole.any():
+if False and hole.any():   # la fessura leggera va tenuta
     warp = cv2.inpaint(warp.clip(0, 255).astype(np.uint8), cv2.dilate(hole, np.ones((3, 3), np.uint8)), 3, cv2.INPAINT_TELEA).astype(np.float32)
 col, a = key5(warp.astype(np.uint8), sharp=2.2, crease=False, blur=0.45)
 bgm = (warp[..., 2] - np.maximum(warp[..., 0], warp[..., 1])) > 150
