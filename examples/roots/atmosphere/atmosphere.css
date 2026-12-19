@@ -86,14 +86,22 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .rs-mist { background: linear-gradient(180deg, var(--a-mist-top) 0%, var(--a-mist-far) 17%); }
   /* la pietra continua sotto il banco nel colore dell'ora: la conversazione sta nello stesso luogo */
+  /* il banco si vede davvero: il piano di pietra resta scoperto fino allo spigolo, e le parole stanno sotto, sul fronte */
+  .th--roots[data-view='inside'] { --hy: max(calc(var(--u) * 22), min(calc(var(--u) * 44), calc(calc(var(--u) * 100) - 462px))); }
+  .th--roots .cc-main { top: calc(var(--hy) + var(--S) * 0.172); }
+  .th--roots .cc-hello::before { display: none; }
+  .th--roots[data-view='inside'] .th-shade { opacity: 0; }
+  .th--roots .rs-bottle { transition: translate 0.6s ease-out, scale 0.8s var(--ease), top 1.2s var(--ease), left 1.2s var(--ease); }
+  .th--roots[data-view='inside'] .rs-bottle { left: calc(var(--px) + 24vw); top: calc(var(--hy) + var(--S) * 0.052 - 17 * var(--k)); }
+  .th--roots .rs-bottle .rs-bottle-mirror { opacity: 0.55; -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); }
   .rs-ground { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
-    background: linear-gradient(180deg, transparent calc(var(--hy) + var(--S) * 0.05), var(--a-ground) calc(var(--hy) + var(--S) * 0.13), var(--a-ground) calc(var(--hy) + var(--S) * 0.24), var(--a-ground-deep) 100%); }
+    background: linear-gradient(180deg, transparent calc(var(--hy) + var(--S) * 0.15), var(--a-ground) calc(var(--hy) + var(--S) * 0.262), var(--a-ground) calc(var(--hy) + var(--S) * 0.32), var(--a-ground-deep) 100%); }
   /* la grana e le venature della stessa pietra del banco, sopra il colore dell'ora: non una superficie piatta */
-  .rs-ground::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hy) + var(--S) * 0.06); opacity: var(--a-stone);
+  .rs-ground::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hy) + var(--S) * 0.17); opacity: var(--a-stone);
     background: url('../assets/atmosfere/pietra.webp') 44% 0 / calc(var(--S) * 16 / 9) auto repeat-y;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); }
   /* e una luce morbida che scende da Claudia verso la conversazione */
-  .rs-ground::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--S) * 0.05); height: calc(var(--S) * 0.6);
+  .rs-ground::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--S) * 0.14); height: calc(var(--S) * 0.6);
     background: radial-gradient(70% 60% at 50% 0%, var(--a-ground-light), transparent 100%); }
   .th--roots[data-view='inside'] .rs-ground { opacity: 1; }
 }

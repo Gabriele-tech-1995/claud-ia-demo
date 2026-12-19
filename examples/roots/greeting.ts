@@ -34,3 +34,18 @@ export const GREETINGS: Record<Lang, Record<Period, string>> = {
 };
 
 export const greetingFor = (lang: Lang, date: Date = new Date()) => GREETINGS[lang][periodOf(date.getHours())];
+
+/**
+ * A notte fonda il saluto dopo l'accesso cambia tono, senza maschile né femminile:
+ *   23:00–00:59 «Non si dorme stasera, Laura?» · 01:00–04:59 «Anche tu fai le ore piccole, Laura?»
+ * Prima delle 23 resta il saluto della fascia. `before` va prima del nome, `after` chiude la frase.
+ */
+export interface Hello {
+  before: string;
+  after: string;
+}
+export function helloAt(hour: number, period: Period): Hello {
+  if (hour >= 23) return { before: 'Non si dorme stasera', after: '?' };
+  if (hour < 5) return { before: 'Anche tu fai le ore piccole', after: '?' };
+  return { before: GREETINGS.it[period].replace(/,$/, ''), after: '.' };
+}

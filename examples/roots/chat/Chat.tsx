@@ -14,7 +14,7 @@ import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
-import { GREETINGS, type Period } from '../greeting';
+import type { Hello } from '../greeting';
 // versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
 import logo from '../assets/marchio/logo-negativo.svg';
 
@@ -52,15 +52,15 @@ const LEAVE_MS = 900;
 export function Chat({
   avatar,
   session,
-  period,
+  hello: h,
   setScene,
   onExit,
   onSend,
 }: {
   avatar: AvatarController;
   session: Session;
-  /** la fascia del saluto (mattino, pomeriggio, sera) */
-  period: Period;
+  /** il saluto dell'ora: la parte prima del nome e la chiusura («Buonasera» + «.») */
+  hello: Hello;
   /** stato della vista → attributi data-* sulla radice del mondo */
   setScene: (attrs: Record<string, string | number>) => void;
   onExit: () => void;
@@ -118,8 +118,7 @@ export function Chat({
   const last = turns.length ? turns[turns.length - 1] : null;
   const shown = (viewId !== null && turns.find((t) => t.id === viewId)) || last;
   const live = !!shown && shown === last;
-  const g = GREETINGS.it[period];
-  const hello = session.name ? `${g} ${session.name}.` : `${g.replace(/,$/, '')}.`;
+  const hello = session.name ? `${h.before}, ${session.name}${h.after}` : `${h.before}${h.after}`;
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
@@ -184,7 +183,7 @@ export function Chat({
         <h1 className="cc-hello" aria-label={`${hello} Chiedimi quello che vuoi.`}>
           {session.name ? (
             <>
-              {g}{' '}
+              {h.before},{' '}
               {/* il nome si scrive come a mano, da sinistra a destra, poi un tratto lo sottolinea */}
               <span className="cc-name-wrap" aria-hidden>
                 <span className="cc-name">{session.name}</span>
@@ -192,7 +191,7 @@ export function Chat({
                   <path d="M2 9.5C22 4.5 46 3 70 5.5S108 10 118 3.5" pathLength={1} />
                 </svg>
               </span>
-              <span aria-hidden>.</span>
+              <span aria-hidden>{h.after}</span>
             </>
           ) : (
             hello

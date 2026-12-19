@@ -14,7 +14,7 @@ import { Entrance } from './entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
-import { GREETINGS, periodOf } from './greeting';
+import { GREETINGS, helloAt, periodOf } from './greeting';
 import { useClock } from './atmosphere/clock';
 import { useAtmosphere } from './atmosphere/useAtmosphere';
 import { AtmosphereDebug } from './atmosphere/AtmosphereDebug';
@@ -93,7 +93,7 @@ export function App() {
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <Chat key={session.email || 'guest'} avatar={avatar} session={session} period={period} setScene={setScene} onExit={exit} />
+        <Chat key={session.email || 'guest'} avatar={avatar} session={session} hello={helloAt(clock.hour, period)} setScene={setScene} onExit={exit} />
       ) : (
         <Entrance
           avatar={avatar}
