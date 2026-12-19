@@ -597,7 +597,7 @@
 .th--roots .rs-env { transform-origin: var(--px) calc(var(--hy) - 30 * var(--k)); transition: scale 3.2s cubic-bezier(0.25, 0.6, 0.15, 1); }
 .th--roots[data-view='inside'] .rs-env { scale: 1.045; }
 
-/* 1 · la luce dell'ora: mattina fresca e chiara, pomeriggio dorato, sera al tramonto */
+/* 1 · la luce dell'ora: mattina fresca e chiara, pomeriggio dorato, sera al tramonto, notte blu */
 .rs-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2.6s ease 0.3s; }
 .th--roots[data-view='inside'] .rs-sky { opacity: 1; }
 .th--roots .rs-photo { transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 2.6s ease 0.3s; }
@@ -621,6 +621,14 @@
 .th--roots[data-period='evening'] .rs-sky--bench { background: linear-gradient(180deg, rgba(255, 160, 90, 0.26), rgba(255, 160, 90, 0.08) 60%, rgba(255, 160, 90, 0)); }
 .th--roots[data-view='inside'][data-period='evening'] .th-dawn { filter: hue-rotate(-14deg) saturate(1.6); }
 
+/* notte (21–6): blu calmo, colline più scure, un filo di luce calda sul banco; Claudia resta illuminata */
+.th--roots[data-view='inside'][data-period='night'] .rs-photo { filter: saturate(0.72) contrast(1.06) brightness(0.72) hue-rotate(12deg); }
+.th--roots[data-period='night'] .rs-sky {
+  background: linear-gradient(180deg, rgba(30, 44, 86, 0.5) 0%, rgba(44, 60, 104, 0.34) 24%, rgba(56, 72, 112, 0.18) 50%, rgba(56, 72, 112, 0.1) 100%),
+              radial-gradient(120% 100% at 66% 40%, rgba(20, 26, 50, 0) 46%, rgba(16, 22, 44, 0.3) 100%); }
+.th--roots[data-period='night'] .rs-sky--bench { background: radial-gradient(60% 90% at 64% 0%, rgba(255, 196, 130, 0.22), rgba(255, 196, 130, 0) 70%), linear-gradient(180deg, rgba(40, 52, 90, 0.16), rgba(40, 52, 90, 0.26)); }
+.th--roots[data-view='inside'][data-period='night'] .th-dawn { opacity: 0.25; }
+
 /* 3 · sul banco: il riflesso satinato di Claudia (la pietra è levigata, non a specchio) e quello della bottiglia */
 .rs-reflect { position: absolute; left: calc(var(--px) - 12 * var(--k)); width: calc(24 * var(--k)); top: var(--hy); height: calc(var(--S) * 0.085);
   background: linear-gradient(180deg, rgba(40, 60, 28, 0.85) 0%, rgba(44, 64, 30, 0.55) 16%, rgba(46, 58, 36, 0.22) 48%, rgba(46, 58, 36, 0.06) 80%, rgba(46, 58, 36, 0) 100%);
@@ -639,6 +647,7 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   .th--roots[data-period='afternoon'] .rs-sky { background: linear-gradient(180deg, rgba(255, 200, 110, 0.34) 0%, rgba(255, 206, 120, 0.22) 30%, rgba(255, 196, 110, 0.14) 60%, rgba(255, 196, 110, 0) 80%); }
   .th--roots[data-period='evening'] .rs-sky { background: linear-gradient(180deg, rgba(190, 104, 120, 0.5) 0%, rgba(246, 126, 76, 0.4) 20%, rgba(255, 150, 86, 0.28) 42%, rgba(240, 130, 70, 0.2) 70%, rgba(240, 130, 70, 0.08) 100%); }
+  .th--roots[data-period='night'] .rs-sky { background: linear-gradient(180deg, rgba(26, 38, 80, 0.62) 0%, rgba(38, 52, 98, 0.48) 22%, rgba(50, 64, 108, 0.34) 46%, rgba(56, 70, 110, 0.24) 70%, rgba(56, 70, 110, 0.14) 100%); }
 }
 
 /* 4 · il nome nel saluto si scrive come a mano: corsivo, rivelato da sinistra a destra, poi un tratto verde lo sottolinea */

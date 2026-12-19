@@ -14,7 +14,7 @@ import { Entrance } from './entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
-import { GREETINGS, usePeriod } from './greeting';
+import { GREETINGS, useLight, usePeriod } from './greeting';
 import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
@@ -27,6 +27,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
+  const light = useLight(); // la luce dell'uliveto (mattina, pomeriggio, tramonto, notte)
   const period = usePeriod(); // il saluto segue l'ora del dispositivo (Buongiorno / Buon pomeriggio / Buonasera)
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
@@ -62,7 +63,7 @@ export function App() {
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
-    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-period={period} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
+    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-period={light} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
       <Scene>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}

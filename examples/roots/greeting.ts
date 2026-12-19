@@ -36,9 +36,22 @@ export const greetingFor = (lang: Lang, date: Date = new Date()) => GREETINGS[la
  * La fascia attuale, aggiornata da sola al cambio d'ora senza ricaricare la pagina. Cambia solo il testo:
  * nient'altro viene rimontato (l'avatar continua la sua animazione).
  */
-/** per provare le tre luci senza aspettare l'ora: ?ora=mattina | pomeriggio | sera */
-const FORCED: Record<string, Period> = { mattina: 'morning', pomeriggio: 'afternoon', sera: 'evening' };
-const forced = (): Period | undefined => {
+/**
+ * La luce dell'uliveto ha una fascia in più del saluto: la notte. Il saluto resta «Buonasera» fino alle 5,
+ * ma dopo le 21 il tramonto lascia il posto a una luce notturna calma.
+ *   06–11 mattina · 12–17 pomeriggio · 18–20 tramonto · 21–05 notte
+ */
+export type Light = Period | 'night';
+export function lightOf(hour: number): Light {
+  if (hour >= 6 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 18) return 'afternoon';
+  if (hour >= 18 && hour < 21) return 'evening';
+  return 'night';
+}
+
+/** per provare le luci senza aspettare l'ora: ?ora=mattina | pomeriggio | sera | notte */
+const FORCED: Record<string, Light> = { mattina: 'morning', pomeriggio: 'afternoon', sera: 'evening', notte: 'night' };
+const forcedLight = (): Light | undefined => {
   try {
     return FORCED[new URLSearchParams(window.location.search).get('ora') ?? ''];
   } catch {
@@ -46,17 +59,25 @@ const forced = (): Period | undefined => {
   }
 };
 
-export function usePeriod(): Period {
-  const [period, setPeriod] = useState<Period>(() => forced() ?? periodOf(new Date().getHours()));
+const forced = (): Period | undefined => {
+  const l = forcedLight();
+  return l === 'night' ? 'evening' : l;
+};
+
+export const usePeriod = (): Period => useHourly(() => forced() ?? periodOf(new Date().getHours()), !!forced());
+export const useLight = (): Light => useHourly(() => forcedLight() ?? lightOf(new Date().getHours()), !!forcedLight());
+
+function useHourly<T>(read: () => T, fixed: boolean): T {
+  const [period, setPeriod] = useState<T>(read);
   useEffect(() => {
-    if (forced()) return;
-    const check = () => setPeriod(periodOf(new Date().getHours()));
+    if (fixed) return;
+    const check = () => setPeriod(read());
     const id = window.setInterval(check, 20_000);
     document.addEventListener('visibilitychange', check);
     return () => {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', check);
     };
-  }, []);
+  }, [fixed]); // eslint-disable-line react-hooks/exhaustive-deps
   return period;
 }
