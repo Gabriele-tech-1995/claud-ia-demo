@@ -14,8 +14,12 @@ import { Entrance } from './entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
-import { GREETINGS, useLight, usePeriod } from './greeting';
+import { GREETINGS, periodOf } from './greeting';
+import { useClock } from './atmosphere/clock';
+import { useAtmosphere } from './atmosphere/useAtmosphere';
+import { AtmosphereDebug } from './atmosphere/AtmosphereDebug';
 import logo from './assets/marchio/logo.svg';
+import logoNegativo from './assets/marchio/logo-negativo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
@@ -27,8 +31,9 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
-  const light = useLight(); // la luce dell'uliveto (mattina, pomeriggio, tramonto, notte)
-  const period = usePeriod(); // il saluto segue l'ora del dispositivo (Buongiorno / Buon pomeriggio / Buonasera)
+  const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
+  const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
+  const atm = useAtmosphere(world, clock, !!session); // la luce dell'uliveto e i colori dell'interfaccia, dopo l'accesso
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
@@ -63,8 +68,8 @@ export function App() {
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
-    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-period={light} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
-      <Scene>
+    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
+      <Scene atm={atm} inside={!!session}>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
           <div className="rs-walk">
@@ -78,13 +83,17 @@ export function App() {
         <div className="th-brand rs-lockup">
           <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} />
           <i className="rs-lockup-sep" aria-hidden />
-          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+          {/* di sera il marchio passa alla versione in negativo: le due sono sovrapposte e sfumano una nell'altra */}
+          <span className="rs-lockup-pair">
+            <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+            <img className="rs-lockup-ia rs-lockup-ia--neg" src={logoNegativo} alt="" aria-hidden width={1797} height={456} />
+          </span>
         </div>
       </header>
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <Chat key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} />
+        <Chat key={session.email || 'guest'} avatar={avatar} session={session} period={period} setScene={setScene} onExit={exit} />
       ) : (
         <Entrance
           avatar={avatar}
@@ -96,6 +105,7 @@ export function App() {
           languages={(p) => <LivingBranch {...p} />}
         />
       )}
+      {clock.debug && <AtmosphereDebug clock={clock} atm={atm} />}
     </div>
   );
 }

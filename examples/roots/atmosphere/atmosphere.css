@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE ATMOSFERE — la luce dell'ora su scena, interfaccia e Claudia.
+   I valori arrivano da atmosphere/phases.ts come variabili --a-… sulla radice (solo dopo l'accesso).
+   Qui sotto ogni variabile è dichiarata con il suo tipo: così il browser può farla sfumare, e senza
+   variabili (ingresso) vale la luce del mattino già approvata.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@property --a-ink { syntax: '<color>'; inherits: true; initial-value: rgba(23, 50, 15, 1); }
+@property --a-ink-soft { syntax: '<color>'; inherits: true; initial-value: rgba(29, 42, 24, 0.8); }
+@property --a-name { syntax: '<color>'; inherits: true; initial-value: rgba(33, 67, 26, 1); }
+@property --a-stroke { syntax: '<color>'; inherits: true; initial-value: rgba(94, 155, 60, 1); }
+@property --a-halo { syntax: '<color>'; inherits: true; initial-value: rgba(250, 246, 236, 0.95); }
+@property --a-mist { syntax: '<color>'; inherits: true; initial-value: rgba(255, 247, 228, 0.66); }
+@property --a-mist-top { syntax: '<color>'; inherits: true; initial-value: rgba(255, 248, 232, 0.86); }
+@property --a-mist-far { syntax: '<color>'; inherits: true; initial-value: rgba(255, 246, 224, 0); }
+@property --a-surface { syntax: '<color>'; inherits: true; initial-value: rgba(253, 250, 243, 0.92); }
+@property --a-surface-top { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 1); }
+@property --a-panel { syntax: '<color>'; inherits: true; initial-value: rgba(251, 247, 238, 0.98); }
+@property --a-edge { syntax: '<color>'; inherits: true; initial-value: rgba(29, 42, 24, 0.16); }
+@property --a-shadow { syntax: '<color>'; inherits: true; initial-value: rgba(50, 40, 20, 0.6); }
+@property --a-accent { syntax: '<color>'; inherits: true; initial-value: rgba(49, 95, 35, 1); }
+@property --a-btn-a { syntax: '<color>'; inherits: true; initial-value: rgba(93, 154, 64, 1); }
+@property --a-btn-b { syntax: '<color>'; inherits: true; initial-value: rgba(28, 58, 21, 1); }
+@property --a-ground { syntax: '<color>'; inherits: true; initial-value: rgba(243, 236, 221, 1); }
+@property --a-ground-light { syntax: '<color>'; inherits: true; initial-value: rgba(255, 250, 238, 0.5); }
+@property --a-ground-deep { syntax: '<color>'; inherits: true; initial-value: rgba(238, 229, 211, 1); }
+@property --a-rim { syntax: '<color>'; inherits: true; initial-value: rgba(255, 246, 214, 0.5); }
+@property --a-aura { syntax: '<color>'; inherits: true; initial-value: rgba(255, 240, 200, 0.22); }
+@property --a-pool { syntax: '<color>'; inherits: true; initial-value: rgba(255, 200, 150, 0); }
+@property --a-vignette { syntax: '<color>'; inherits: true; initial-value: rgba(70, 52, 24, 0.22); }
+@property --a-stone { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+@property --a-dark { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a-av-bright { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-av-sat { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-av-warm { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a-prop-bright { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-prop-sat { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-glow { syntax: '<number>'; inherits: true; initial-value: 0.8; }
+@property --a-sun { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-rays { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+@property --a-bench-light { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+.th--roots { --a-time: 2.4s; transition: --a-ink var(--a-time) ease, --a-ink-soft var(--a-time) ease, --a-name var(--a-time) ease, --a-stroke var(--a-time) ease, --a-halo var(--a-time) ease, --a-mist var(--a-time) ease, --a-mist-top var(--a-time) ease, --a-mist-far var(--a-time) ease, --a-surface var(--a-time) ease, --a-surface-top var(--a-time) ease, --a-panel var(--a-time) ease, --a-edge var(--a-time) ease, --a-shadow var(--a-time) ease, --a-accent var(--a-time) ease, --a-btn-a var(--a-time) ease, --a-btn-b var(--a-time) ease, --a-ground var(--a-time) ease, --a-ground-light var(--a-time) ease, --a-stone var(--a-time) ease, --a-ground-deep var(--a-time) ease, --a-rim var(--a-time) ease, --a-aura var(--a-time) ease, --a-pool var(--a-time) ease, --a-vignette var(--a-time) ease, --a-dark var(--a-time) ease, --a-av-bright var(--a-time) ease, --a-av-sat var(--a-time) ease, --a-av-warm var(--a-time) ease, --a-prop-bright var(--a-time) ease, --a-prop-sat var(--a-time) ease, --a-glow var(--a-time) ease, --a-sun var(--a-time) ease, --a-rays var(--a-time) ease, --a-bench-light var(--a-time) ease; }
+@media (prefers-reduced-motion: reduce) { .th--roots { --a-time: 0.01s; } }
+
+/* ── la fotografia nella luce dell'ora: due versioni sovrapposte che sfumano ── */
+.rs-atm { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
+.th--roots .rs-photo.rs-photo--atm { animation: none; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 2.6s ease; }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .rs-photo.rs-photo--atm { transition: opacity 2.6s ease; }
+}
+
+/* ── le luci della scena ── */
+.th--roots[data-view='inside'] .th-dawn { opacity: var(--a-glow); }
+.th--roots[data-view='inside'] .th-sun { opacity: var(--a-sun); }
+.th--roots[data-view='inside'] .rs-rays { opacity: var(--a-rays); animation-name: rsRaysAtm; }
+@keyframes rsRaysAtm { from { transform: rotate(-2.5deg); opacity: calc(var(--a-rays) * 0.68); } to { transform: rotate(3deg); opacity: calc(var(--a-rays) * 1.2); } }
+.th--roots[data-view='inside'] .rs-bench-light { opacity: var(--a-bench-light); }
+.th--roots .th-vignette { background: radial-gradient(120% 90% at 55% 45%, transparent 58%, var(--a-vignette) 100%); }
+/* la sera, un lume caldo sul banco davanti a Claudia: è la luce che la tiene visibile */
+.rs-pool { position: absolute; left: calc(var(--px) - 50 * var(--k)); width: calc(100 * var(--k)); top: var(--hy); height: calc(var(--S) * 0.2925); pointer-events: none;
+  background: radial-gradient(50% 62% at 50% 0%, var(--a-pool), transparent 78%); }
+
+/* ── Claudia nella luce: correzione leggera, luce di contorno e alone nel colore dell'ora ── */
+.th--roots .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm))
+    drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) var(--a-rim)) drop-shadow(0 0 calc(3.4 * var(--k)) var(--a-aura)); }
+
+/* ── ciò che sta in primo piano prende la stessa luce ── */
+.th--roots .rs-branch { filter: brightness(var(--a-prop-bright)) saturate(var(--a-prop-sat)) drop-shadow(0 calc(1.4 * var(--k)) calc(1.8 * var(--k)) rgba(40, 46, 20, 0.24)); }
+.th--roots .rs-frond { filter: blur(calc(0.75 * var(--k))) saturate(calc(0.9 * var(--a-prop-sat))) brightness(calc(0.92 * var(--a-prop-bright))); }
+.th--roots .rs-frond--b { filter: blur(calc(0.5 * var(--k))) saturate(calc(0.9 * var(--a-prop-sat))) brightness(var(--a-prop-bright)); }
+.th--roots .rs-air, .th--roots .rs-fall { filter: brightness(var(--a-prop-bright)) saturate(var(--a-prop-sat)); }
+.th--roots .rs-bottle img { filter: drop-shadow(0 calc(0.3 * var(--k)) calc(0.35 * var(--k)) rgba(50, 40, 22, 0.32)) brightness(calc(0.36 + 0.66 * var(--a-prop-bright))) saturate(calc(0.5 + 0.5 * var(--a-prop-sat))) contrast(1.02); }
+
+/* ── niente patina: dopo l'accesso il paesaggio respira, e dietro le parole resta solo una foschia localizzata ── */
+.rs-mist { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
+.th--roots[data-view='inside'] .rs-mist { opacity: 1; }
+.th--roots .rs-veil, .th--roots .th-shade, .th--roots .rs-depth { transition: opacity 1.6s ease; }
+.th--roots[data-view='inside'] .rs-veil, .th--roots[data-view='inside'] .rs-depth { opacity: 0; }
+.rs-ground { display: none; }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .rs-mist { background:
+      radial-gradient(40% 40% at 21% 27%, var(--a-mist) 0%, var(--a-mist) 30%, var(--a-mist-far) 100%),
+      radial-gradient(36% 22% at 10% 0%, var(--a-mist-top) 0%, var(--a-mist-top) 28%, var(--a-mist-far) 100%); }
+  .th--roots[data-view='inside'] .th-shade { opacity: 0; }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .rs-mist { background: linear-gradient(180deg, var(--a-mist-top) 0%, var(--a-mist-far) 17%); }
+  /* la pietra continua sotto il banco nel colore dell'ora: la conversazione sta nello stesso luogo */
+  .rs-ground { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
+    background: linear-gradient(180deg, transparent calc(var(--hy) + var(--S) * 0.05), var(--a-ground) calc(var(--hy) + var(--S) * 0.13), var(--a-ground) calc(var(--hy) + var(--S) * 0.24), var(--a-ground-deep) 100%); }
+  /* la grana e le venature della stessa pietra del banco, sopra il colore dell'ora: non una superficie piatta */
+  .rs-ground::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hy) + var(--S) * 0.06); opacity: var(--a-stone);
+    background: url('../assets/atmosfere/pietra.webp') 44% 0 / calc(var(--S) * 16 / 9) auto repeat-y;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); }
+  /* e una luce morbida che scende da Claudia verso la conversazione */
+  .rs-ground::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--S) * 0.05); height: calc(var(--S) * 0.6);
+    background: radial-gradient(70% 60% at 50% 0%, var(--a-ground-light), transparent 100%); }
+  .th--roots[data-view='inside'] .rs-ground { opacity: 1; }
+}
+
+/* ── l'interfaccia prende i colori dell'ora ── */
+.th--roots .cc { --ink: var(--a-ink); --deep: var(--a-ink); --quiet: var(--a-ink-soft); --lume: var(--a-accent); --glass: var(--a-surface); --edge: var(--a-edge); --line: var(--a-edge); color: var(--a-ink); }
+.th--roots .cc-hello { color: var(--a-ink); text-shadow: 0 0 14px var(--a-halo), 0 0 3px var(--a-halo); }
+.th--roots .cc-sub { color: var(--a-ink-soft); text-shadow: 0 0 12px var(--a-halo), 0 0 3px var(--a-halo); }
+.th--roots .cc-name { color: var(--a-name); }
+.th--roots .cc-name-swash path { stroke: var(--a-stroke); }
+.th--roots .turn-text { color: var(--a-ink); text-shadow: 0 0 12px var(--a-halo); }
+.th--roots .cc-soon { color: var(--a-ink-soft); text-shadow: 0 0 10px var(--a-halo); }
+.th--roots .cc-foot, .th--roots .cc-foot span { color: var(--a-ink-soft); text-shadow: 0 0 10px var(--a-halo); }
+.th--roots .cc-loading { color: var(--a-ink-soft); }
+.th--roots .cc-hello::before { background: var(--a-halo); }
+
+.th--roots .cmd-bar { background: var(--a-surface); box-shadow: inset 0 1px 0 var(--a-surface-top), 0 18px 34px -20px var(--a-shadow), 0 2px 6px -1px var(--a-shadow); }
+.th--roots .cmd-bar:focus-within { box-shadow: inset 0 1px 0 var(--a-surface-top), 0 0 0 4px color-mix(in srgb, var(--a-accent) 18%, transparent), 0 18px 34px -20px var(--a-shadow); }
+.th--roots .cmd-bar input { color: var(--a-ink); caret-color: var(--a-accent); }
+.th--roots .cmd-bar input::placeholder { color: var(--a-ink-soft); opacity: 0.78; }
+.th--roots .cmd-leaf { color: var(--a-accent); }
+.th--roots .cmd-send { background: radial-gradient(circle at 35% 30%, var(--a-btn-a), var(--a-btn-b) 78%); box-shadow: 0 6px 14px -6px var(--a-shadow); }
+
+.th--roots .cc-dock { background: var(--a-surface); box-shadow: inset 0 0 0 1px var(--a-edge), 0 10px 22px -14px var(--a-shadow); }
+.th--roots .cc .tool, .th--roots .cc .ai-badge { color: var(--a-ink); }
+.th--roots .cc .ai-badge { background: var(--a-surface); }
+.th--roots .cc-dock .pop-wrap::before { background: var(--a-edge); }
+.th--roots .cc .who, .th--roots .cc .tool.on { background: radial-gradient(circle at 35% 30%, var(--a-btn-a), var(--a-btn-b) 80%); color: #fbf7ee; }
+.th--roots .cc .pop, .th--roots .cc .drawer { background: var(--a-panel); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-edge), 0 30px 60px -28px var(--a-shadow); }
+.th--roots .cc .turn-q, .th--roots .cc .back { background: var(--a-surface); color: var(--a-ink); }
+
+/* ── i marchi: di sera passano al negativo ── */
+.rs-lockup-pair { position: relative; display: block; }
+.th--roots .rs-lockup-pair .rs-lockup-ia { opacity: calc(1 - var(--a-dark)); }
+.th--roots .rs-lockup-pair .rs-lockup-ia--neg { position: absolute; left: 0; top: 0; opacity: var(--a-dark); }
+/* di Evergreen Life abbiamo solo il marchio a colori: di sera lo mostriamo in bianco, senza ridisegnarlo */
+.th--roots .rs-lockup-co { filter: brightness(calc(1 - var(--a-dark))) invert(var(--a-dark)); }
+.th--roots .rs-lockup-sep { background: color-mix(in srgb, var(--a-ink) 30%, transparent); }
+
+/* ── pannello di prova (?atmosfera=prova) ── */
+.atm-debug { position: absolute; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); padding: 10px 14px 8px; border-radius: 16px;
+  background: rgba(16, 20, 26, 0.86); color: #f3ecdd; font: 500 12px/1.4 var(--sans); box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8); }
+.atm-debug-row { display: flex; align-items: baseline; gap: 10px; }
+.atm-debug-row strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.atm-debug-row span { flex: 1; opacity: 0.8; }
+.atm-debug-row button { border: 0; border-radius: 999px; padding: 4px 10px; background: rgba(243, 236, 221, 0.16); color: inherit; font: inherit; }
+.atm-debug-row button:disabled { opacity: 0.4; }
+.atm-debug input { display: block; width: 100%; margin: 6px 0 2px; accent-color: #9ec470; }
+.atm-debug small { opacity: 0.7; }

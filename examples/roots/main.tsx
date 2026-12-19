@@ -9,6 +9,8 @@ import './chat/chat.css';
 import './entrance/entrance.css';
 // …e sopra, la pelle di Roots
 import './skin.css';
+// …e la luce dell'ora: atmosfere, colori adattivi, Claudia nella scena
+import './atmosphere/atmosphere.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

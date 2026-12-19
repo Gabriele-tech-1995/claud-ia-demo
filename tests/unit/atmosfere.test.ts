@@ -1,0 +1,51 @@
+/* Test delle atmosfere: alba e tramonto, continuità della luce nelle 24 ore, variabili CSS dichiarate. Avvio: npm run test:unit */
+import { readFileSync } from 'node:fs';
+import { sunTimes, PLACE } from '../../examples/roots/atmosphere/sun';
+import { atmosphereAt, cssVars, keyframes, PHASES, TOKENS } from '../../examples/roots/atmosphere/phases';
+import { periodOf } from '../../examples/roots/greeting';
+
+let failures = 0;
+const ok = (cond: boolean, msg: string) => {
+  console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`);
+  if (!cond) failures++;
+};
+const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol;
+
+// alba e tramonto nel luogo di riferimento (Italia centrale), con l'ora legale d'estate
+const inverno = sunTimes(new Date(2026, 11, 21), PLACE);
+const estate = sunTimes(new Date(2026, 5, 21), PLACE);
+ok(near(inverno.sunrise, 7.6, 0.25) && near(inverno.sunset, 16.65, 0.25), `solstizio d'inverno: alba ${inverno.sunrise.toFixed(2)}, tramonto ${inverno.sunset.toFixed(2)}`);
+ok(near(estate.sunrise, 5.55, 0.25) && near(estate.sunset, 20.8, 0.25), `solstizio d'estate: alba ${estate.sunrise.toFixed(2)}, tramonto ${estate.sunset.toFixed(2)}`);
+
+for (const [nome, sun] of [['inverno', inverno], ['estate', estate]] as const) {
+  const keys = keyframes(sun);
+  ok(keys.every((k, i) => i === 0 || k[0] > keys[i - 1][0]), `${nome}: i momenti della giornata sono in ordine`);
+  ok(atmosphereAt(3, sun).from === 'notte' && atmosphereAt(23.5, sun).from === 'notte', `${nome}: alle 3 e alle 23:30 è notte`);
+  ok(atmosphereAt(sun.sunrise + 2.5, sun).tokens.dark === false, `${nome}: a metà mattina l'interfaccia è chiara`);
+  ok(atmosphereAt(sun.sunset + 2, sun).tokens.dark === true, `${nome}: due ore dopo il tramonto l'interfaccia è scura`);
+  // la luce non fa mai salti: tra due minuti consecutivi la scena cambia pochissimo
+  let salto = 0;
+  for (let h = 0; h < 24; h += 1 / 30) {
+    const a = atmosphereAt(h, sun).tokens;
+    const b = atmosphereAt((h + 1 / 30) % 24, sun).tokens;
+    salto = Math.max(salto, Math.abs(a.avBright - b.avBright), Math.abs(a.propBright - b.propBright), Math.abs(a.glow - b.glow));
+  }
+  ok(salto < 0.03, `${nome}: nessun salto di luce nelle 24 ore (massimo ${salto.toFixed(3)})`);
+}
+
+// tra tramonto e crepuscolo il testo passa da scuro a chiaro in un colpo solo (mai grigio su grigio)
+const mezzo = atmosphereAt((keyframes(inverno)[5][0] + keyframes(inverno)[6][0]) / 2 - 0.05, inverno).tokens;
+ok(mezzo.ink[0] === TOKENS.tramonto.ink[0] || mezzo.ink[0] === TOKENS.crepuscolo.ink[0], 'al cambio chiaro/scuro il colore del testo non resta a metà');
+
+// il saluto: «buonasera» dalle 18, o prima se il sole tramonta prima
+ok(periodOf(9) === 'morning' && periodOf(14) === 'afternoon' && periodOf(19) === 'evening' && periodOf(2) === 'evening', 'saluto nelle fasce abituali');
+ok(periodOf(16.6, inverno.sunset - 0.4) === 'evening' && periodOf(17, estate.sunset - 0.4) === 'afternoon', "d'inverno alle 16:35 è già sera, d'estate alle 17 è pomeriggio");
+
+// ogni variabile prodotta dai token è dichiarata (con @property) nel foglio di stile
+const css = readFileSync('examples/roots/atmosphere/atmosphere.css', 'utf8'); // i test partono dalla radice del progetto
+const mancanti = Object.keys(cssVars(TOKENS.mattina)).filter((v) => !css.includes(`@property ${v} `));
+ok(mancanti.length === 0, `tutte le variabili sono dichiarate${mancanti.length ? `: mancano ${mancanti.join(', ')}` : ''}`);
+ok(PHASES.every((p) => Object.keys(TOKENS[p]).length === Object.keys(TOKENS.mattina).length), 'tutti i momenti hanno gli stessi token');
+
+console.log(failures ? `\n${failures} test falliti` : '\nTutti i test superati');
+process.exit(failures ? 1 : 0);

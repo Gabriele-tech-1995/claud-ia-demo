@@ -14,7 +14,7 @@ import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
-import { GREETINGS, usePeriod } from '../greeting';
+import { GREETINGS, type Period } from '../greeting';
 // versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
 import logo from '../assets/marchio/logo-negativo.svg';
 
@@ -52,12 +52,15 @@ const LEAVE_MS = 900;
 export function Chat({
   avatar,
   session,
+  period,
   setScene,
   onExit,
   onSend,
 }: {
   avatar: AvatarController;
   session: Session;
+  /** la fascia del saluto (mattino, pomeriggio, sera) */
+  period: Period;
   /** stato della vista → attributi data-* sulla radice del mondo */
   setScene: (attrs: Record<string, string | number>) => void;
   onExit: () => void;
@@ -72,7 +75,6 @@ export function Chat({
   const [writing, setWriting] = useState(false);
   const [ready, setReady] = useState(avatar.isLoaded('riposo'));
   const [progress, setProgress] = useState(0);
-  const period = usePeriod();
 
   useAvatarEvent(avatar, 'progress', (e) => setProgress(e.loaded / Math.max(1, e.total)));
   useAvatarEvent(avatar, 'ready', () => setReady(true));
