@@ -31,7 +31,6 @@
   background: repeating-conic-gradient(from 112deg at 6% -8%, rgba(255, 244, 205, 0) 0deg, rgba(255, 244, 205, 0.32) 2.2deg, rgba(255, 244, 205, 0) 5deg, rgba(255, 244, 205, 0) 9deg);
   -webkit-mask-image: radial-gradient(95% 100% at 6% 0%, #000 8%, transparent 70%); mask-image: radial-gradient(95% 100% at 6% 0%, #000 8%, transparent 70%); animation: rsRays 14s ease-in-out infinite alternate; }
 @keyframes rsRays { from { transform: rotate(-2.5deg); opacity: 0.34; } to { transform: rotate(3deg); opacity: 0.6; } }
-.th--roots[data-busy='1'] .rs-rays { opacity: 0.95; animation-duration: 3.5s; }   /* mentre pensa, la luce si muove */
 /* un velo di luce dove si legge: a sinistra, come un muro d'intonaco che sfuma nel paesaggio */
 .rs-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(246, 240, 226, 0.74) 0%, rgba(246, 240, 226, 0.58) 14%, rgba(246, 240, 226, 0.24) 27%, rgba(246, 240, 226, 0) 37%), linear-gradient(180deg, rgba(246, 240, 226, 0.5), rgba(246, 240, 226, 0) 10%); }
 
@@ -53,7 +52,6 @@
 .th--roots[data-view='entrance']:not([data-clear='1']) .rs-bottle { opacity: 0; scale: 0.94; transition: none; }
 
 @keyframes rsBottle { from { opacity: 0; transform: translateY(18%) scale(0.92); } }
-.th--roots[data-speaker='specialist'] .rs-bottle { scale: 1.08; }         /* lo specialista: il prodotto fa un passo avanti */
 
 /* ── il ramo d'olivo (al posto della foglia di luce) e ciò che porta il vento (al posto delle stelle) ── */
 .rs-branch, .rs-branch-shadow { position: absolute; z-index: 3; pointer-events: none; user-select: none; left: calc(var(--px) - 60 * var(--k)); top: calc(-9 * var(--k)); width: calc(42 * var(--k)); transform-origin: 6% 4%; animation: rsSway 9s ease-in-out infinite alternate;
@@ -85,8 +83,6 @@
 
 /* ── Claudia: luce calda di controluce; il banco ne nasconde la parte bassa (stessa maschera del pianeta) ── */
 .th--roots .th-figure { filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) rgba(255, 246, 214, 0.5)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(255, 240, 200, 0.22)); }
-/* stessa catena di filtri anche quando parla lo specialista (cambiarne il tipo può tagliare il canvas) */
-.th--roots[data-speaker='specialist'] .th-figure { opacity: 0.5; filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) rgba(255, 246, 214, 0.5)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(255, 240, 200, 0.22)) saturate(0.6); }
 
 /* ── testata ── */
 .th--roots .th-brand-co { color: var(--lume); letter-spacing: -0.02em; }
@@ -132,31 +128,13 @@
 .th--roots .tool:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--lume), 0 6px 16px -10px rgba(50, 40, 20, 0.45); }
 .th--roots .tool.on { background: var(--lume); color: #fbf7ee; }
 .th--roots .who { background: var(--lume); color: #fbf7ee; font-family: var(--serif); font-weight: 500; }
-.th--roots .pop, .th--roots .drawer { background: rgba(251, 247, 238, 0.98); box-shadow: inset 0 0 0 1px var(--edge), 0 30px 60px -28px rgba(50, 40, 20, 0.6); }
-.th--roots .pop button:hover:not(:disabled), .th--roots .switch:hover { background: rgba(49, 95, 35, 0.08); }
 .th--roots .pop button.on { color: #fbf7ee; }
-.th--roots .acc strong, .th--roots .drawer-head strong { font-family: var(--serif); }
 .th--roots .acc-role { color: #fbf7ee; }
-.th--roots .switch input { background: rgba(29, 42, 24, 0.2); }
-.th--roots .switch input:checked { background: var(--lume); }
-.th--roots .drawer li button { background: rgba(49, 95, 35, 0.05); }
-.th--roots .drawer li button:hover, .th--roots .drawer li button.on { box-shadow: inset 0 0 0 1px var(--lume); }
 .th--roots .cc-hello { position: relative; z-index: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -0.022em; color: #17320f; text-shadow: 0 0 14px rgba(250, 246, 236, 0.95), 0 0 3px rgba(250, 246, 236, 0.9); }
 /* il saluto sta su un alone di luce color carta: si legge sempre, qualunque cosa ci sia dietro */
 .th--roots .cc-hello::before, .th--roots .th-say h1::before { content: ''; position: absolute; z-index: -1; inset: -14px -22px -12px -26px; border-radius: 28px; background: rgba(248, 243, 231, 0.82); filter: blur(14px); pointer-events: none; }
 .th--roots .th-say h1 { position: relative; z-index: 0; }
 .th--roots .turn-who { background: rgba(49, 95, 35, 0.1); }
-.th--roots .turn-who--ai { background: var(--lume); color: #fbf7ee; }
-.th--roots .turn-who--sp { background: rgba(255, 253, 247, 0.8); color: var(--deep); box-shadow: inset 0 0 0 1px var(--lume); }
-.th--roots .who-dot { box-shadow: none; }
-.th--roots .turn-text { font-family: var(--serif); font-weight: 340; letter-spacing: -0.012em; color: var(--deep); }
-.th--roots .turn-a.past .turn-text { color: var(--quiet); }
-.th--roots .think-orb { background: conic-gradient(#fbf7ee, var(--lume), #b9d08f, #fbf7ee); }
-.th--roots .cc-sp { color: var(--deep); text-shadow: 0 0 10px rgba(255, 250, 236, 0.95), 0 0 3px rgba(255, 250, 236, 0.9); }
-.th--roots .cc-sp .sp-id strong { font-family: var(--serif); }
-.th--roots .cc-sp .sp-core { font-family: var(--serif); text-shadow: none; color: #fbf7ee; background: radial-gradient(circle at 35% 30%, #5d9a40, #315f23 60%, #1c3a15); box-shadow: 0 10px 26px -10px rgba(20, 40, 14, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
-.th--roots .cc-sp .sp-ring { border-color: #fbf7ee; opacity: 0.85; }
-.th--roots .cc-sp .sp-wave i { background: var(--lume); }
 .th--roots .cc-loading-bar { background: linear-gradient(90deg, var(--lume) calc(var(--p) * 100%), rgba(29, 42, 24, 0.2) 0); }
 /* la barra per scrivere: la stessa capsula, in carta */
 .th--roots .cmd-bar { background: rgba(253, 250, 243, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 #fff, 0 18px 34px -20px rgba(50, 40, 20, 0.75), 0 2px 6px rgba(50, 40, 20, 0.12); }
@@ -244,21 +222,8 @@
 .th--roots .rs-frond { translate: calc(var(--mx, 0) * 70px) calc(var(--my, 0) * 30px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
 .th--roots .rs-air { translate: 0 0; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
 
-/* 1 — quando Claudia parla: la luce pulsa, le foglie si muovono di più */
 .th--roots .th-dawn { transition: opacity 1.2s ease, scale 1.2s ease; }
-.th--roots:has(.cc[data-phase='speaking']) .th-dawn { animation: rsSpeakLight 2.4s ease-in-out infinite; }
-@keyframes rsSpeakLight { 0%, 100% { opacity: 0.9; scale: 1; } 50% { opacity: 1; scale: 1.1; } }
-.th--roots:has(.cc[data-phase='speaking']) .rs-rays { opacity: 0.85; animation-duration: 5s; }
-.th--roots:has(.cc[data-phase='speaking']) .rs-branch, .th--roots:has(.cc[data-phase='speaking']) .rs-frond { animation-duration: 3.6s; }
-.th--roots:has(.cc[data-phase='speaking']) .rs-air i { animation-duration: 7s; }
-.th--roots:has(.cc[data-phase='speaking']) .th-figure { filter: drop-shadow(calc(0.6 * var(--k)) calc(-0.25 * var(--k)) calc(1.3 * var(--k)) rgba(255, 246, 214, 0.78)) drop-shadow(0 0 calc(4.2 * var(--k)) rgba(255, 240, 200, 0.36)); }
-/* quando pensa: la luce si abbassa, il vento si ferma */
-.th--roots:has(.cc[data-phase='thinking']) .rs-photo { filter: saturate(1.02) contrast(1.02) brightness(0.88); }
-.th--roots:has(.cc[data-phase='thinking']) .th-dawn { opacity: 0.45; scale: 0.92; }
-.th--roots:has(.cc[data-phase='thinking']) .rs-rays { opacity: 0.18; }
-.th--roots:has(.cc[data-phase='thinking']) .rs-branch, .th--roots:has(.cc[data-phase='thinking']) .rs-frond, .th--roots:has(.cc[data-phase='thinking']) .rs-air i { animation-play-state: paused; }
 .th--roots .rs-rays { transition: opacity 1.2s ease; }
-.th--roots[data-busy='1'] .rs-rays { opacity: 0.5; animation-duration: 14s; }
 
 /* su telefono, senza puntatore */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
@@ -303,41 +268,15 @@
   .th--roots .th-ai { display: block; left: 26px; right: 26px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: none; font-size: 10px; line-height: 1.45; text-align: center; color: rgba(29, 42, 24, 0.58); text-shadow: none; }
   /* chi parla: un'etichetta più piccola, il testo resta protagonista */
   .th--roots .turn-who { font-size: 9px; letter-spacing: 0.13em; padding: 4px 8px; }
-  .th--roots .turn-who--ai { margin-right: 8px; gap: 5px; }
-  .th--roots .turn-who--ai svg { width: 11px; height: 11px; }
 }
 
 /* in Roots non esiste l'accesso ospite, nemmeno con ?ospite=1 */
 .th--roots .th-guest { display: none !important; }
 
-/* ═════════ le schede (prodotto, ordine, marketing): carta avorio, verde Evergreen, nessun vetro scuro ═════════ */
-.th--roots.blk-scope--light {
-  --b-surface: rgba(253, 250, 243, 0.92); --b-surface-2: rgba(255, 255, 255, 0.72); --b-line: rgba(29, 42, 24, 0.1);
-  --b-ink: #1d2a18; --b-muted: #5c6650; --b-accent: #315f23; --b-head: #21431a; --b-gold: #8a6d2f;
-  --b-chip: rgba(29, 42, 24, 0.05); --b-chip-on: #315f23; --b-chip-on-ink: #fbf7ee;
-  --b-feature: radial-gradient(130% 140% at 0% 0%, #3d6e2a 0%, #1c3a15 72%); --b-feature-ink: #fbf7ee; --b-feature-muted: rgba(251, 247, 238, 0.66); --b-feature-gold: #e6dcae;
-  --b-shadow: 0 24px 44px -30px rgba(60, 46, 20, 0.55), 0 1px 0 rgba(255, 255, 255, 0.9) inset; --b-blur: 10px;
-  --c-team: #315f23; --c-me: #a8862f; --b-overlay: rgba(243, 236, 221, 0.8); --b-overlay-card: #fbf7ee;
-}
-/* la scheda prodotto mostra la fotografia della confezione (fornita dal committente) al posto dell'illustrazione */
-.th--roots .prd-visual { min-height: 230px; background: url('./assets/olife.webp') 50% 48% / auto 68% no-repeat, radial-gradient(90% 70% at 50% 40%, #fffdf7, #ece3cd); }
-.th--roots .prd-visual .bottle, .th--roots .prd-caption { display: none; }
-.th--roots .prd-halo { border-color: rgba(49, 95, 35, 0.18); box-shadow: 0 0 0 22px rgba(49, 95, 35, 0.04); }
-/* le schede entrano con un movimento breve, senza sfocatura */
-.th--roots .blk { animation-name: rsCardIn; animation-duration: 0.7s; }
-@keyframes rsCardIn { from { opacity: 0; transform: translateY(14px); } }
-.th--roots .blk .ttl, .th--roots .trk-head h3, .th--roots .prd-body h3, .th--roots .car-title { font-weight: 500; letter-spacing: -0.012em; }
 /* la conversazione scorre sotto il saluto: in alto sfuma, niente righe tagliate a metà */
 .th--roots .stage { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px); mask-image: linear-gradient(180deg, transparent 0, #000 22px); }
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {
   .th--roots .cc { --wide: min(44vw, 660px); }
-  .th--roots .eta-ring { width: 64px; height: 64px; }
-  .th--roots .eta-body { gap: 12px; }
-  .th--roots .eta-day { font-size: 22px; }
-}
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th--roots .prd-visual { min-height: 170px; background-size: auto 82%, auto; }
-  .th--roots .blk { border-radius: 20px; }
 }
 
 /* ═════════ marchi: Evergreen Life (casa madre) | CLAUD-IA (l'assistente) ═════════
@@ -582,11 +521,7 @@
 /* la figura sta sempre al suo posto: l'entrata la sposta solo con .rs-walk, seguendo il video */
 .th.th--roots .th-figure { translate: 0 0; }
 
-/* su telefono la chat resta leggera mentre si scorre e mentre Claudia risponde: le schede sono già carta
-   quasi opaca, quindi niente sfocatura dello sfondo dietro di loro (andava ricalcolata a ogni fotogramma),
-   e niente aloni che respirano all'infinito */
+/* su telefono il messaggio scritto è carta quasi opaca: niente sfocatura dello sfondo dietro (costa a ogni fotogramma) */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th--roots .cc .blk, .th--roots .cc .turn-q { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .th--roots .cc .turn-q { background: rgba(253, 250, 243, 0.9); }
-  .th--roots .cc .prd-halo, .th--roots .cc .pulse::after { animation: none; }
+  .th--roots .cc .turn-q { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(253, 250, 243, 0.9); }
 }

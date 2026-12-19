@@ -33,10 +33,10 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   ok((await p.locator('.cc-hello').getAttribute('aria-label') || '').includes('Laura'), 'dentro: saluto per nome (Laura), profilo Cliente');
   ok(await p.evaluate(() => !Object.keys(sessionStorage).concat(Object.keys(localStorage)).some((k) => /laura|bianchi/i.test((sessionStorage.getItem(k) || '') + (localStorage.getItem(k) || '')))), 'nessuna credenziale in sessionStorage/localStorage');
   ok(reqs.length === 0, 'nessuna richiesta di invio dati (' + reqs.length + ')');
-  // la conversazione interna funziona ancora
+  // la chat non è ancora collegata: il messaggio compare con l'avviso
   await p.fill('.cmd-bar input', 'Dov’è il mio ordine?'); await p.press('.cmd-bar input', 'Enter');
-  await p.waitForFunction(() => document.querySelector('.cc:not(.th-ghost)')?.getAttribute('data-phase') === 'done', null, { timeout: 40000 });
-  ok((await p.locator('.voices').innerText()).includes('in viaggio') && await p.locator('.blk--feature, .blk').count() > 0, 'risposta sull’ordine: testo e schede della spedizione');
+  await p.waitForSelector('.cc-soon', { timeout: 5000 });
+  ok((await p.locator('.turn-q').innerText()).includes('ordine') && (await p.locator('.cc-soon').innerText()).includes('non è ancora attiva') && await p.locator('.turn-a, .blk').count() === 0, 'messaggio inviato: compare con l’avviso «chat non ancora attiva», nessuna risposta simulata');
   // uscita → soglia senza introduzione
   await p.click('[aria-label="Account e impostazioni"]'); await p.click('.pop-exit');
   await p.waitForSelector('.th-col', { timeout: 9000 });

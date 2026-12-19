@@ -26,7 +26,7 @@ Chi riprende il lavoro parte da [`docs/CONSEGNE.md`](docs/CONSEGNE.md): stato, d
 │  ├─ assets/clips/*.mp4         8 animazioni stacked-alpha 720×1280 (telefono)
 │  ├─ assets/clips/hd/*.mp4      le stesse 8 in HD 1080×1920 (schermi ≥ 1024 px)
 │  └─ assets/fallback.webp       immagine statica di riserva (posa di riposo, trasparente)
-├─ examples/roots/               la demo Roots: ingresso (entrance/), chat simulata (chat/), scena, pelle
+├─ examples/roots/               la demo Roots: ingresso (entrance/), vista dopo l'accesso, chat da collegare (chat/), scena, pelle
 ├─ demo/                         pagine HTML: roots/ e la radice, che rimanda a roots/
 ├─ docs/                         consegne, architettura, specifiche delle clip, crediti, posa di riferimento
 ├─ tools/                        scontorno.py, raccordo.py, check_clip.py: per produrre nuove clip compatibili

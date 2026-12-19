@@ -62,7 +62,7 @@ export function App() {
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
-    <div ref={world} className="th th--roots blk-scope blk-scope--light" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
+    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
       <Scene>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
@@ -83,7 +83,7 @@ export function App() {
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <Chat key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} modules />
+        <Chat key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} />
       ) : (
         <Entrance
           avatar={avatar}

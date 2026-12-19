@@ -9,7 +9,7 @@ carta avorio e verde Evergreen. Pagina: `/roots/` (la radice del sito rimanda qu
 | `Scene.tsx` | la scenografia, nessuna logica. Claudia sta dietro il banco: la stessa fotografia, ritagliata dal bordo del banco in giù, le passa davanti |
 | `entrance/` | ingresso: entrata di Claudia, saluto per orario, lingue, accesso simulato |
 | `entrance/walk.ts` | lo spostamento della figura durante l'entrata, agganciato al tempo del video |
-| `chat/` | la conversazione simulata e le schede (vedi `chat/README.md`): è la parte da collegare al backend |
+| `chat/` | la vista dopo l'accesso; la chat non è ancora collegata (vedi `chat/README.md`) |
 | `LivingBranch.tsx` | il «ramo vivente»: le dieci lingue sono foglie del ramo |
 | `greeting.ts`, `Lettering.tsx` | saluto in base all'ora, nome CLAUD-IA col lettering originale del marchio |
 | `skin.css` | la pelle di Roots, caricata dopo `entrance/entrance.css` e `chat/chat.css` |

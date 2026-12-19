@@ -18,7 +18,7 @@ Sito pubblicato: https://gabriele-tech-1995.github.io/claud-ia-demo/
 
 - `examples/roots/`: `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`, il ramo delle lingue e il saluto per orario.
 - `examples/roots/entrance/`: ingresso (entrata di Claudia, accesso simulato, lingue). `walk.ts` sposta la figura durante l'entrata.
-- `examples/roots/chat/`: la conversazione simulata (`Chat.tsx`, `useConversation.ts`, `brain.ts`) e le schede (`blocks.tsx`). È la parte da collegare al backend.
+- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: il messaggio inviato compare con l'avviso «La chat non è ancora attiva»; nessuna risposta simulata, nessuna scheda, nessuna reazione di Claudia. Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
 - `src/`: il componente avatar (motore, controller, configurazione di Claudia in `src/config/claudia.ts`).
 - Per cambiare l'aspetto si lavora in `skin.css` con selettori `.th--roots …`; `entrance/entrance.css` e `chat/chat.css` danno struttura e geometria.
 
@@ -42,7 +42,7 @@ const cues = useAvatarCues(avatar, CLAUDIA_CUE_RULES);
 cues.trigger('ascolto' | 'spiegazione' | 'sorriso' | 'errore');
 ```
 
-Priorità, attese e ritorno al riposo sono già gestiti (vedi README, «Eventi dell'interfaccia»). Il punto in cui la chat simulata cambia gli stati dell'avatar è `examples/roots/chat/useConversation.ts`. Nessuna clip ha labiale: la bocca non simula il parlato.
+Priorità, attese e ritorno al riposo sono già gestiti (vedi README, «Eventi dell'interfaccia»). Oggi la chat non chiama nessuna animazione: Claudia resta nel riposo. Chi collega la chat sceglie quando richiamare ascolto, spiegazione, sorriso ed errore in base a ciò che si scrive, partendo da `onSend` in `examples/roots/chat/Chat.tsx`. Nessuna clip ha labiale: la bocca non simula il parlato.
 
 **Produrre nuove clip.** Ogni gesto è UNA ripresa generata continua (mai rimontata ripetendo o invertendo fotogrammi), con primo e ultimo fotogramma sulla posa di riposo. Procedura in `docs/CLIP_SPEC.md`. Ogni generazione a pagamento va approvata da Gabriele con il costo dichiarato prima.
 
@@ -52,7 +52,7 @@ Concetti da conoscere prima di toccare il CSS:
 - Geometria della scena in variabili: `--px` (posizione orizzontale di Claudia), `--hy` (altezza del bordo del banco), `--fh` (altezza della figura), `--S` (altezza della foto).
 - La foto `uliveto.jpg` è ancorata così che il bordo posteriore del banco (70,75% dell'altezza) cada su `--hy`. La stessa foto, ritagliata, passa davanti a Claudia.
 - Ingresso: Claudia entra con la sua clip `entrata`; la figura (`.th-figure`) sta sempre al suo posto e durante l'entrata si sposta solo il livello interno `.rs-walk`, seguendo il tempo del video. Testi, bottiglia e lingue restano nascosti finché `data-clear='1'` (quando lei arriva al banco), poi scorrono da sinistra.
-- Schede (moduli): `Chat` ha la proprietà `modules`, attiva in Roots; le schede sono vestite in `skin.css` (variabili `--b-*` su `.th--roots.blk-scope--light`). Con le schede attive la conversazione si ferma all'inizio della risposta, non in fondo, e si sposta solo a ogni nuova domanda o parte di risposta (mai a ogni lettera: prima su telefono bloccava lo scorrimento). In chat risponde solo Claudia: gli specialisti sono stati tolti (per febbraio solo Claudia). Su telefono, toccando la barra dopo una risposta, la colonna si accorcia sopra la tastiera (`.cc--writing` in chat.css) e la barra resta sotto ai messaggi.
+- Telefono, vista dopo l'accesso: toccando la barra dopo un messaggio la colonna si accorcia sopra la tastiera (`.cc--writing` in chat.css) e la barra resta sotto ai messaggi. In chat c'è solo Claudia (per febbraio niente altri personaggi).
 - Avatar: non cambiare il **tipo** di filtro CSS sulla figura (in alcuni browser taglia la testa); si modifica solo l'intensità.
 - Tastiera su iPhone: nessun codice che insegue la tastiera; i campi stanno sopra la linea stimata (altezza visibile − 255 px).
 
@@ -98,7 +98,7 @@ Roots, nell'ordine in cui sono state fissate:
 - Barra della chat sotto i messaggi.
 - All'uscita Claudia resta al suo posto, nel riposo.
 - «Prima volta? Crea un account» di nuovo visibile, anche su computer (17 dicembre 2026). Nessun accesso ospite in Roots, nemmeno con `?ospite=1`.
-- Le risposte su prodotto, ordine e marketing mostrano le schede, solo in Roots (17 dicembre 2026). La scheda prodotto usa la fotografia OLife fornita dal committente.
+- 19 dicembre 2026: tolte dalla chat risposte simulate, schede (prodotto, ordine, marketing), specialisti, voce sintetica e cronologia. La pagina mostra solo grafica; la chat la collega lo sviluppatore senior.
 - La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
 - Si lavora per fasi, ognuna approvata da Gabriele: login e marchio (approvata 17/12), avatar e animazioni (approvate 18-19/12). Prossima: esperienza interna e chat (la chat la sviluppa il senior).
@@ -121,6 +121,6 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 
 1. Asset ufficiali mancanti: logo Evergreen Life in vettoriale (oggi PNG dal sito ufficiale), eventuali indicazioni d'uso dei due marchi, packshot ufficiali ad alta risoluzione di OLife e degli altri prodotti. Non si inventano né si generano.
 2. Idee grafiche proposte e non ancora richieste: bottiglia che viene avanti nelle risposte sui prodotti; transizione «movimento di camera» tra accesso e chat; foto di sfondo verticale dedicata al telefono; immagine della bottiglia ad alta risoluzione.
-3. Confine con il backend: l'interfaccia oggi usa risposte simulate (`examples/roots/chat/useConversation.ts`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
+3. Confine con il backend: la chat non è collegata (`onSend` in `examples/roots/chat/Chat.tsx`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
 4. Safari su iPhone: entrata, saluto e riposo con le clip nuove vanno provati a mano su un telefono vero.
 5. Le animazioni ascolto, spiegazione, sorriso ed errore non sono ancora collegate: le collega chi sviluppa la chat.

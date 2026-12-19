@@ -5,7 +5,6 @@ import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/hanken-grotesk';
 import { App } from './App';
 // stessa struttura e stessi stili della proposta approvata…
-import './chat/blocks.css';
 import './chat/chat.css';
 import './entrance/entrance.css';
 // …e sopra, la pelle di Roots
