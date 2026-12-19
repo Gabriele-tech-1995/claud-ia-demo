@@ -353,7 +353,6 @@
   .th-demo-short { display: inline; }
   .th-skip { top: auto; bottom: calc(var(--u) * 2.4); right: 50%; transform: translateX(50%); }
 
-  .th[data-crossing='1'] .th-col { top: calc(var(--u) * 60); text-align: center; }
 }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
   /* dentro: Claudia grande; saluto e casella restano sopra la linea della tastiera (255 + ~130px) */

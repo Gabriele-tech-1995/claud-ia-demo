@@ -267,7 +267,7 @@ export function Entrance({
       setCrossing(true);
       setStage('ready');
       // il mondo resta com'è: escono i campi, poi compare la conversazione
-      await sleep(prefersReduced() ? 0 : 420);
+      await sleep(prefersReduced() ? 0 : 460);
       onEnter(session);
     },
     [onEnter],

@@ -28,18 +28,18 @@ interface Turn {
   a: string | null;
 }
 
-/** il testo compare un po' alla volta, come detto */
-function Typed({ text, live }: { text: string; live: boolean }) {
-  const [n, setN] = useState(live ? 0 : text.length);
-  useEffect(() => {
-    if (n >= text.length) return;
-    const id = setTimeout(() => setN((k) => Math.min(text.length, k + 2)), /[.,!:]/.test(text[n - 1] ?? '') ? 120 : 28);
-    return () => clearTimeout(id);
-  }, [n, text]);
+/** la risposta compare parola per parola, in dissolvenza (rileggendola dalla cronologia è già tutta lì) */
+function Reveal({ text, live }: { text: string; live: boolean }) {
+  if (!live) return <>{text}</>;
   return (
     <>
-      {text.slice(0, n)}
-      {n < text.length && <span className="caret" />}
+      {text.split(/(\s+)/).map((w, i) =>
+        /^\s+$/.test(w) ? w : (
+          <span key={i} className="word" style={{ animationDelay: `${0.25 + i * 0.022}s` }}>
+            {w}
+          </span>
+        ),
+      )}
     </>
   );
 }
@@ -124,6 +124,7 @@ export function Chat({
         <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
           <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
         </span>
+        <div className="cc-dock">
         <button className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title="Cronologia" aria-label="Cronologia">
           <Icon name="history" size={17} />
         </button>
@@ -164,6 +165,7 @@ export function Chat({
             </div>
           )}
         </div>
+        </div>
       </div>
 
       {!ready && (
@@ -180,6 +182,7 @@ export function Chat({
           <br />
           Chiedimi quello che vuoi.
         </h1>
+        <p className="cc-sub">Sono CLAUD-IA, l’assistente virtuale di Evergreen Life. Scrivimi qui sotto.</p>
         <main className="stage" aria-live="polite">
           {shown && (
             <article className="turn" key={shown.id}>
@@ -197,7 +200,7 @@ export function Chat({
                     <ClaudiaMark size={13} /> CLAUD-IA
                   </span>
                   <span className="turn-text">
-                    <Typed text={shown.a} live={live} />
+                    <Reveal text={shown.a} live={live} />
                   </span>
                 </p>
               ) : (

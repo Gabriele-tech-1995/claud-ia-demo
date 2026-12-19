@@ -541,3 +541,46 @@
   .th--roots .cc .ai-badge { display: none; }
   .th--roots .cc-foot { display: block; left: 26px; right: 26px; max-width: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); font-size: 10.5px; line-height: 1.45; text-align: center; color: rgba(29, 42, 24, 0.72); text-shadow: none; }
 }
+
+/* ═════════ dall'accesso alla chat: un unico passaggio morbido ═════════
+   il modulo di accesso sale appena e svanisce sul posto (niente salti di posizione), Claudia e il paesaggio si
+   assestano, poi compaiono in sequenza saluto, casella, comandi e dichiarazione */
+.th--roots[data-crossing='1'] .th-col { opacity: 0; translate: 0 -10px; pointer-events: none; transition: opacity 0.42s ease, translate 0.6s var(--ease); }
+.th--roots .cc { animation: none; }
+.th--roots .cc-hello { animation: rsIn 0.9s var(--ease) both 0.15s; }
+.th--roots .cmd { animation: rsIn 0.9s var(--ease) both 0.4s; }
+.th--roots .cc-tools { animation: rsFade 0.8s ease both 0.6s; }
+.th--roots .cc-foot { animation: rsFade 0.8s ease both 0.8s; }
+@keyframes rsIn { from { opacity: 0; translate: 0 14px; } }
+@keyframes rsFade { from { opacity: 0; } }
+/* chi esce: la dissolvenza d'uscita deve prevalere sulle entrate */
+.th--roots .cc--leave .cc-hello, .th--roots .cc--leave .cmd, .th--roots .cc--leave .cc-tools, .th--roots .cc--leave .cc-foot { animation: none; }
+
+/* comandi in alto: un'unica capsula color carta (cronologia, lingua, profilo); la dichiarazione IA resta a parte */
+.th--roots .cc-dock { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(252, 249, 241, 0.86);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--edge), 0 8px 22px -14px rgba(50, 40, 20, 0.55); }
+.th--roots .cc-dock .tool { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; height: 40px; }
+.th--roots .cc-dock .tool--icon { width: 40px; }
+.th--roots .cc-dock .tool:hover:not(:disabled), .th--roots .cc-dock .tool[aria-expanded='true'] { background: rgba(49, 95, 35, 0.09); box-shadow: none; }
+.th--roots .cc-dock .tool--profile { height: 40px; padding: 0 14px 0 2px; }
+.th--roots .cc-dock .who { width: 36px; height: 36px; }
+.th--roots .cc-dock .pop-wrap { position: relative; }
+.th--roots .cc-dock .pop-wrap::before { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 1px; background: rgba(29, 42, 24, 0.12); }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots .cc-dock { padding: 3px; }
+  .th--roots .cc-dock .tool, .th--roots .cc-dock .tool--icon, .th--roots .cc-dock .tool--profile { height: 34px; }
+  .th--roots .cc-dock .tool--icon { width: 34px; }
+  .th--roots .cc-dock .tool--profile { padding: 0; }
+  .th--roots .cc-dock .who { width: 32px; height: 32px; margin: 1px; }
+}
+
+/* la risposta di CLAUD-IA compare parola per parola, in dissolvenza */
+.th--roots .word { display: inline-block; animation: rsWord 0.7s var(--ease) both; }
+@keyframes rsWord { from { opacity: 0; translate: 0 0.18em; } }
+
+/* computer: una riga di presentazione sotto il saluto, come nell'accesso */
+.cc-sub { display: none; }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .cc-sub { display: block; flex: none; max-width: 34em; margin: -0.6vh 0 3vh; font-size: clamp(15px, 1.75vh, 18px); line-height: 1.5; color: rgba(29, 42, 24, 0.82);
+    text-shadow: 0 0 12px rgba(250, 246, 236, 0.95), 0 0 3px rgba(250, 246, 236, 0.9); animation: rsIn 0.9s var(--ease) both 0.28s; }
+}
