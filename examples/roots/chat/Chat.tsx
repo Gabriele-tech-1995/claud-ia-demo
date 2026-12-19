@@ -15,7 +15,8 @@ import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
 import { GREETINGS, usePeriod } from '../greeting';
-import logo from '../assets/marchio/logo.svg';
+// versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
+import logo from '../assets/marchio/logo-negativo.svg';
 
 /** l'unica domanda a cui CLAUD-IA risponde, per ora: il saluto */
 const isHello = (q: string) => /^\s*ciao\b/i.test(q);
@@ -197,7 +198,9 @@ export function Chat({
               </p>
               {shown.a ? (
                 <p className="turn-a">
-                  <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+                  <span className="turn-badge">
+                    <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+                  </span>
                   <span className="turn-text">
                     <Reveal text={shown.a} live={live} />
                   </span>
