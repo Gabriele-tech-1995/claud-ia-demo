@@ -223,6 +223,12 @@ export function Entrance({
     }
   }, [avatar, root]);
 
+  // il telefono non lascia partire il video (es. iPhone in risparmio energetico): niente camminata invisibile,
+  // Claudia compare subito al suo posto; al primo tocco il video riparte e saluta
+  useAvatarEvent(avatar, 'blocked', ({ name }) => {
+    if (walking.current && name === 'entrata') skip();
+  });
+
   // durante l'entrata la figura segue il video; arrivata al banco compaiono titolo e accesso
   useAvatarEvent(avatar, 'frame', ({ name, time }) => {
     if (!walking.current || name !== 'entrata') return;
