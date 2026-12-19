@@ -198,10 +198,10 @@ export function Chat({
               </p>
               {shown.a ? (
                 <p className="turn-a">
-                  <span className="turn-badge">
-                    <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
-                  </span>
                   <span className="turn-text">
+                    <span className="turn-badge">
+                      <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+                    </span>
                     <Reveal text={shown.a} live={live} />
                   </span>
                 </p>

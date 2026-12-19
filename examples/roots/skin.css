@@ -586,7 +586,7 @@
 }
 
 /* chi risponde: il marchio CLAUD-IA in negativo su una capsula verde Evergreen, come il pulsante di invio */
-.turn-badge { display: inline-flex; align-items: center; height: 1.36em; padding: 0 0.66em; margin-right: 0.5em; vertical-align: -0.26em; border-radius: 999px;
+.turn-badge { display: inline-flex; align-items: center; height: 1.12em; padding: 0 0.58em; margin-right: 0.42em; vertical-align: 0.04em; border-radius: 999px;
   background: radial-gradient(120% 160% at 20% 0%, #5d9a40 0%, #315f23 48%, #1c3a15 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(20, 45, 14, 0.4), 0 8px 16px -9px rgba(20, 40, 14, 0.75); }
-.turn-logo { display: block; height: 0.74em; width: auto; user-select: none; -webkit-user-drag: none; }
+.turn-logo { display: block; height: 0.62em; width: auto; user-select: none; -webkit-user-drag: none; }
