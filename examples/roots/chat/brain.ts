@@ -6,7 +6,7 @@
  * controllati e approvati — comporre sullo schermo. Nella versione reale il riconoscimento arriverà dal
  * motore conversazionale scelto dall'azienda e i permessi dal backend; l'interfaccia non cambia.
  */
-import { CAREER, ORDER, SPECIALISTS, fmtDayLong, type Profile, type SpeakerId } from './data';
+import { CAREER, ORDER, fmtDayLong, type Profile, type SpeakerId } from './data';
 
 export type Intent =
   | 'order'
@@ -115,14 +115,9 @@ export function recognize(raw: string, last?: Intent): Intent {
 
 const B = (type: BlockType, size: BlockSize, props?: Record<string, unknown>): Block => ({ type, size, props });
 const say = (text: string, ...blocks: Block[]): Segment => ({ by: 'claudia', text, blocks });
-const by = (who: SpeakerId, text: string, ...blocks: Block[]): Segment => ({ by: who, text, blocks });
 
-/** Claudia presenta lo specialista, lui risponde, lei riprende la parola */
-const handoff = (who: Exclude<SpeakerId, 'claudia'>, intro: string, text: string, blocks: Block[] = []): Segment[] => [
-  say(intro),
-  by(who, text, ...blocks),
-  say(`Grazie ${SPECIALISTS[who].name}. Se ti serve altro, sono qui.`),
-];
+/** risponde sempre e solo Claudia (dicembre 2026: niente specialisti, l'azienda vuole un solo personaggio) */
+const answer = (text: string, blocks: Block[] = []): Segment[] => [say(text, ...blocks)];
 
 const ivOnly = (topic: string): Reply => ({
   intent: 'unknown',
@@ -179,20 +174,16 @@ export function respond(q: string, ctx: Context): Reply {
 
     case 'orderIssue': {
       if (profile === 'pubblico') return respond('dov’è il mio ordine', { ...ctx, last: undefined });
-      const luca = SPECIALISTS.ordini;
       return {
         intent,
         topic: ['Ordini', `#${ORDER.id}`, 'Assistenza'],
         segments: [
-          say(`Per questo ti affido a ${luca.name}, che segue ordini e spedizioni. ${luca.name}, tocca a te.`),
-          by(
-            'ordini',
-            `Ciao${you}, ho davanti l’ordine ${ORDER.id}. Resi e rimborsi seguono le condizioni di vendita ufficiali, che non riassumo a memoria: ti metto in contatto con la persona che può aprire la pratica per te.`,
+          say(
+            `Ho davanti l’ordine ${ORDER.id}. Resi e rimborsi seguono le condizioni di vendita ufficiali, che non riassumo a memoria: ti metto in contatto con la persona che può aprire la pratica per te. Quando ti ricontatta ha già il riepilogo: non dovrai ripetere nulla.`,
             B('order-summary', 's', { iv }),
             B('official-doc', 'm', { doc: 'conditions' }),
             B('contact', 'm', { big: true, team: contactTeam }),
           ),
-          say('Ti ho lasciato tutto qui. Quando l’operatore ti ricontatta, ha già il riepilogo: non dovrai ripetere nulla.'),
         ],
       };
     }
@@ -201,10 +192,8 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Prodotti', 'OLife'],
-        segments: handoff(
-          'prodotti',
-          `Per i prodotti ti passo ${SPECIALISTS.prodotti.name}, la nostra specialista. Prego, ${SPECIALISTS.prodotti.name}.`,
-          `Piacere${you}. OLife è l’infuso di foglie d’olivo di Evergreen Life, in flacone da un litro. In etichetta trovi: estratto acquoso di foglie d’olivo, estratto acquoso di fiori di calendula, fruttosio, glicerolo, sorbato di potassio, acido citrico e aromi naturali. La fonte è una scheda pubblica, da validare con quella ufficiale.`,
+        segments: answer(
+          `OLife è l’infuso di foglie d’olivo di Evergreen Life, in flacone da un litro. In etichetta trovi: estratto acquoso di foglie d’olivo, estratto acquoso di fiori di calendula, fruttosio, glicerolo, sorbato di potassio, acido citrico e aromi naturali. La fonte è una scheda pubblica, da validare con quella ufficiale.`,
           [B('product', 'xl', { tab: 'ingredienti' })],
         ),
       };
@@ -213,9 +202,7 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Prodotti', 'OLife', 'Modalità d’uso'],
-        segments: handoff(
-          'prodotti',
-          `Sull’uso dei prodotti risponde ${SPECIALISTS.prodotti.name}, la nostra specialista.`,
+        segments: answer(
           `La modalità d’uso la riporto solo dal testo ufficiale dell’etichetta, che in questa demo non è ancora collegato: quindi non la improvviso. Per esigenze personali il riferimento resta il medico o il farmacista.`,
           [B('product', 'xl', { tab: 'uso' })],
         ),
@@ -238,28 +225,22 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Prodotti', 'Linee'],
-        segments: handoff(
-          'prodotti',
-          `Le linee di prodotto te le racconta ${SPECIALISTS.prodotti.name}, la nostra specialista.`,
+        segments: answer(
           `Evergreen Life ha due linee principali: OLife, a base di foglie d’olivo, con l’infuso in flacone da un litro, e Mediterranean Secret, la linea cosmetica. Le schede complete arriveranno dal catalogo ufficiale.`,
           [B('catalog', 'xl')],
         ),
       };
 
     case 'advice': {
-      const elena = SPECIALISTS.prodotti;
       return {
         intent,
-        topic: ['Prodotti', 'Specialista'],
+        topic: ['Prodotti'],
         segments: [
-          say(`Per approfondire i prodotti ti presento ${elena.name}, la nostra specialista. Prego, ${elena.name}.`),
-          by(
-            'prodotti',
-            `Piacere${you}. Posso raccontarti le linee e aprirti le schede ufficiali, ma non scelgo un prodotto in base a esigenze di salute: per quello il riferimento è il medico o il farmacista.`,
+          say(
+            `Posso raccontarti le linee e aprirti le schede ufficiali, ma non scelgo un prodotto in base a esigenze di salute: per quello il riferimento è il medico o il farmacista. Se vuoi, chiedimi gli ingredienti di OLife: te li mostro con la loro fonte.`,
             B('catalog', 'xl'),
             B('health', 's', { compact: true }),
           ),
-          say(`Grazie ${elena.name}. Se vuoi, chiedimi pure gli ingredienti di OLife: te li mostro con la loro fonte.`),
         ],
       };
     }
@@ -282,10 +263,8 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Area IV', 'Il mio team'],
-        segments: handoff(
-          'crescita',
-          `Sul tuo team ti aggiorna ${SPECIALISTS.crescita.name}, la nostra specialista crescita e marketing.`,
-          `Ciao ${name || 'Marco'}. Il tuo team cresce da quattro mesi di fila: 18 clienti attivi, 27 ordini questo mese e 6 persone nel gruppo, una nuova. Questa settimana conviene sentire Elisa, che non ha ancora ordinato. Sono dati dimostrativi.`,
+        segments: answer(
+          `Il tuo team cresce da quattro mesi di fila: 18 clienti attivi, 27 ordini questo mese e 6 persone nel gruppo, una nuova. Questa settimana conviene sentire Elisa, che non ha ancora ordinato. Sono dati dimostrativi.`,
           [B('team-kpi', 'xl'), B('team-chart', 'l'), B('team-members', 'm')],
         ),
       };
@@ -295,9 +274,7 @@ export function respond(q: string, ctx: Context): Reply {
       return {
         intent,
         topic: ['Area IV', 'Percorso'],
-        segments: handoff(
-          'crescita',
-          `Del tuo percorso ti parla ${SPECIALISTS.crescita.name}, la nostra specialista crescita e marketing.`,
+        segments: answer(
           `Sei al ${CAREER.levels[CAREER.current]}, al ${Math.round(CAREER.progress * 100)}% verso il ${CAREER.levels[CAREER.current + 1]}. Ti mancano tre traguardi: volume personale 108 su 150, clienti attivi 18 su 20 e un modulo di formazione. Sono livelli dimostrativi: quelli reali arriveranno dal piano ufficiale.`,
           [B('career-path', 'xl'), B('career-goals', 'l')],
         ),
@@ -305,19 +282,15 @@ export function respond(q: string, ctx: Context): Reply {
 
     case 'marketing': {
       if (!iv) return ivOnly('Il piano marketing');
-      const sofia = SPECIALISTS.crescita;
       return {
         intent,
         topic: ['Area IV', 'Piano marketing'],
         segments: [
-          say(`Sul piano marketing la persona giusta è ${sofia.name}, la nostra specialista crescita. Ti lascio con lei.`),
-          by(
-            'crescita',
-            `Ciao ${name || 'Marco'}. Il piano lo leggiamo sempre dal documento ufficiale approvato, che non riassumo a memoria. Intanto ti dico dove sei oggi: ${CAREER.levels[CAREER.current]}, al ${Math.round(CAREER.progress * 100)}% verso il prossimo traguardo.`,
+          say(
+            `Il piano lo leggiamo sempre dal documento ufficiale approvato, che non riassumo a memoria. Intanto ti dico dove sei oggi: ${CAREER.levels[CAREER.current]}, al ${Math.round(CAREER.progress * 100)}% verso il prossimo traguardo.`,
             B('official-doc', 'm', { doc: 'plan' }),
             B('career-path', 'l', { compact: true }),
           ),
-          say(`Grazie ${sofia.name}. Quando vuoi rivedere i tuoi obiettivi, chiedimelo pure: riprendiamo da qui.`),
         ],
       };
     }
@@ -355,7 +328,7 @@ export function respond(q: string, ctx: Context): Reply {
         topic: ['Lingua'],
         segments: [
           say(
-            'Qui dentro per ora parlo italiano. Le altre nove lingue arriveranno nelle prossime versioni, e varranno per me e per tutti gli specialisti.',
+            'Qui dentro per ora parlo italiano. Le altre nove lingue arriveranno nelle prossime versioni, e arriveranno anche qui.',
             B('languages', 'm'),
           ),
         ],

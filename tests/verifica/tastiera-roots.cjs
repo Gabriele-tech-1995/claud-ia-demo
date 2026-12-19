@@ -40,6 +40,16 @@ const res = []; const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
     await p.evaluate(() => document.getElementById('kb').remove());
     await p.keyboard.press('Enter'); await p.waitForTimeout(11000);
     await p.screenshot({ path: require('path').join(__dirname, '..', 'out', `str-${W}-risposta.png`) });
+    // dopo una risposta (anche con le schede prodotto) si tocca di nuovo la barra: resta sotto alla risposta,
+    // sopra la tastiera, e non copre il testo
+    for (let t = 0; t < 40 && (await p.evaluate(() => !['done', 'idle'].includes(document.querySelector('.cc').dataset.phase))); t++) await p.waitForTimeout(500);
+    const fig2 = await p.evaluate(() => Math.round(document.querySelector('.th-figure').getBoundingClientRect().top));
+    await p.tap('.cmd-bar input'); await p.waitForTimeout(800);
+    const bar2 = await pos('.cmd-bar'); const st2 = await pos('.stage');
+    ok(bar2[1] <= kbLine && bar2[0] >= st2[1] - 1 && st2[1] - st2[0] >= 55, `${name}: dopo una risposta, la barra resta sotto ai messaggi e sopra la tastiera (risposte ${st2.join('–')}, barra ${bar2.join('–')}, tastiera da ${kbLine})`);
+    ok(fig2 === (await p.evaluate(() => Math.round(document.querySelector('.th-figure').getBoundingClientRect().top))), `${name}: dopo una risposta, toccando la barra Claudia non si muove`);
+    await p.evaluate((k) => { const d = document.createElement('div'); d.id = 'kb'; d.style.cssText = `position:fixed;left:0;right:0;top:${k}px;bottom:0;z-index:99999;background:#cfd3d8;display:grid;place-items:center;font:600 14px system-ui;color:#333;pointer-events:none`; d.textContent = 'TASTIERA'; document.body.appendChild(d); }, kbLine);
+    await p.screenshot({ path: require('path').join(__dirname, '..', 'out', `str-${W}-riscrivi.png`) });
     await p.close();
   }
   console.log(res.join('\n')); console.log('errori console:', JSON.stringify(errs.slice(0, 5)));

@@ -82,7 +82,7 @@ button:disabled { cursor: default; }
 .turn-a.past .turn-text { font-size: clamp(15px, 1.9vh, 18px); color: var(--quiet); }
 .turn-a.past .turn-who { opacity: 0.8; }
 .handoff-note { margin: 4px 0 0; font-family: var(--display); font-size: 13px; letter-spacing: 0.06em; color: var(--lume); animation: rise 0.5s var(--ease) both; }
-.thinking { display: inline-flex; align-items: center; gap: 14px; margin: 6px 0 0; font-family: var(--display); font-size: 15px; color: var(--quiet); animation: rise 0.5s var(--ease) both; }
+.thinking { display: flex; width: fit-content; align-items: center; gap: 14px; margin: 6px 0 0; font-family: var(--display); font-size: 15px; color: var(--quiet); animation: rise 0.5s var(--ease) both; }
 .think-orb { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(#fff, var(--brand), #dff7cd, #fff); animation: rot 1.1s linear infinite; -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 64%); mask: radial-gradient(closest-side, transparent 62%, #000 64%); }
 .think-dots { display: inline-flex; gap: 4px; }
 .think-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--lume); animation: dots 1.1s ease-in-out infinite; }
@@ -178,10 +178,12 @@ button:disabled { cursor: default; }
   .cc .prd-visual { border-right: 0; border-bottom: 1px solid var(--b-line); padding: 12px; }
   .cc .prd-body { padding: 16px; }
   .cmd-bar { height: 56px; padding: 0 6px 0 18px; }
-  /* su telefono, mentre si scrive la casella sale sopra la tastiera (altezza visibile − 255px): così aprendola
-     non si sposta la scena; finito di scrivere torna sotto ai messaggi */
-  /* solo quando ci sono messaggi: a conversazione vuota la casella è già sopra la tastiera e deve restare ferma */
-  .cc[data-turn='1'] .cmd:focus-within { position: absolute; left: 0; right: 0; bottom: 255px; margin: 0; }
+  /* su telefono, mentre si scrive, la colonna finisce sopra la tastiera (altezza visibile − 255px): la casella
+     resta sotto all'ultima risposta, che si accorcia e scorre, e la scena non si sposta. Il saluto si fa da parte
+     per lasciare spazio al testo. Solo quando ci sono messaggi: a conversazione vuota la casella è già sopra la tastiera */
+  .cc[data-turn='1'].cc--writing .cc-main { bottom: 255px; }
+  .cc[data-turn='1'].cc--writing .cc-hello { display: none; }
+  .cc[data-turn='1'].cc--writing .stage { margin-top: 0; padding-bottom: 6px; }
   .cmd-send { width: 44px; height: 44px; }
   .cc-foot { display: none; }
   .cc-sp { left: auto; right: 10px; top: 58px; width: auto; }

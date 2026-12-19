@@ -10,7 +10,7 @@ import { Icon } from './brand';
 import { BlockEnvProvider, RenderBlock } from './blocks';
 import { greeting, type Block } from './brain';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
-import { SpecialistPresence, speakerName } from './Specialist';
+import { speakerName } from './Specialist';
 import { useConversation, type Turn } from './useConversation';
 import { ClaudiaMark } from '../entrance/Mark';
 
@@ -78,16 +78,36 @@ export function Chat({
   useEffect(() => () => setScene({ busy: 0, speaker: 'claudia', leaving: 0 }), [setScene]);
 
   // la risposta più recente resta in vista, appena sopra la casella. Con i moduli in vista si ferma
-  // all'inizio della risposta: si legge prima quella, poi la scheda che segue
+  // all'inizio della risposta: si legge prima quella, poi la scheda che segue.
+  // Si sposta solo quando arriva una domanda o una nuova parte della risposta, mai a ogni lettera:
+  // così chi scorre col dito non viene riportato indietro e il telefono non ricalcola la pagina di continuo
   const stageRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = stageRef.current;
     if (!el || !live) return;
-    // con uno specialista in scena conta la sua risposta (non il congedo di Claudia che la segue)
-    const voices = modules ? [...el.querySelectorAll('.turn-a')] : [];
-    const last = voices.filter((v) => v.querySelector('.turn-who--sp')).pop() ?? voices.pop();
+    const last = modules ? [...el.querySelectorAll('.turn-a')].pop() : undefined;
     el.scrollTop = last ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 14 : el.scrollHeight;
-  }, [live, modules, shown?.id, shown?.seg, shown?.chars, shown?.phase]);
+  }, [live, modules, shown?.id, shown?.seg, shown?.phase]);
+
+  // su telefono, mentre si scrive, la casella resta sotto ai messaggi: lo spazio delle risposte si accorcia
+  // sopra la tastiera (chat.css, .cc--writing) e la casella non finisce mai sopra la risposta
+  const [writing, setWriting] = useState(false);
+
+  // le schede non cambiano mentre Claudia scrive la risposta lettera per lettera: non vanno ridisegnate
+  const blocks = shown?.blocks;
+  const grid = useMemo(
+    () =>
+      modules && blocks ? (
+        <div className="grid">
+          {pack(blocks).map(({ b, span }, k) => (
+            <div key={b.key} style={{ gridColumn: `span ${span}` }}>
+              <RenderBlock block={b} i={k} />
+            </div>
+          ))}
+        </div>
+      ) : null,
+    [modules, blocks],
+  );
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -109,7 +129,7 @@ export function Chat({
   const profileLabel = PROFILE_LABEL[session.profile];
 
   return (
-    <div className={`cc${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}`} data-phase={live ? c.phase : 'done'} data-turn={shown ? '1' : '0'}>
+    <div className={`cc${c.leaving ? ' cc--leave' : ''}${calm ? ' calm' : ''}${writing ? ' cc--writing' : ''}`} data-phase={live ? c.phase : 'done'} data-turn={shown ? '1' : '0'}>
       <div className="cc-tools" role="toolbar" aria-label="Controlli">
           <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
             <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
@@ -183,7 +203,6 @@ export function Chat({
           </div>
       </div>
 
-      {specialistOn && <SpecialistPresence key={c.speaker} who={c.speaker} speaking={c.phase === 'speaking'} className="cc-sp" />}
       {!c.ready && (
         <div className="cc-loading" role="status">
           <span className="cc-loading-bar" style={{ ['--p' as string]: c.progress }} />
@@ -210,15 +229,7 @@ export function Chat({
                 <span className="turn-who">Tu</span> {shown.q}
               </p>
               <Voices turn={shown} live={live} />
-              {modules && (
-                <div className="grid">
-                  {pack(shown.blocks).map(({ b, span }, k) => (
-                    <div key={b.key} style={{ gridColumn: `span ${span}` }}>
-                      <RenderBlock block={b} i={k} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              {grid}
             </article>
           </BlockEnvProvider>
         )}
@@ -233,6 +244,8 @@ export function Chat({
                 setInput(e.target.value);
                 c.typing(e.target.value);
               }}
+              onFocus={() => setWriting(true)}
+              onBlur={() => setWriting(false)}
               placeholder="Scrivi a CLAUD-IA…"
               aria-label="Scrivi la tua richiesta a CLAUD-IA"
               enterKeyHint="send"
@@ -279,7 +292,7 @@ export function Chat({
       )}
 
 
-      <footer className="cc-foot">Ambiente dimostrativo · riconoscimento simulato · dati fittizi · personaggi e video generati con IA</footer>
+      <footer className="cc-foot">Ambiente dimostrativo · riconoscimento simulato · dati fittizi · personaggio e video generati con IA</footer>
     </div>
   );
 }
