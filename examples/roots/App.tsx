@@ -1,20 +1,19 @@
 /**
- * CLAUD-IA Roots — «Tutto nasce da una foglia» (seconda proposta).
- * È la STESSA esperienza della proposta approvata (Command Center): stesso ingresso, stessi testi, stessa
- * conversazione, gli stessi componenti. Cambia solo l'ambiente (`Scene.tsx`) e la pelle (`skin.css`):
+ * CLAUD-IA Roots — «Tutto nasce da una foglia», la proposta scelta.
+ * Ingresso e accesso in `entrance/`, conversazione in `chat/`, ambiente in `Scene.tsx`, pelle in `skin.css`:
  * uliveto, banco di pietra, ramo d'olivo, confezione OLife, carta avorio.
+ * Claudia: entrata all'apertura, saluto appena arrivata, poi riposo (src/config/claudia.ts).
  * La sessione è dimostrativa e vive solo in memoria: nessuna credenziale viene salvata o inviata.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC, claudiaBundledConfig } from '../../src/config/bundled';
-import type { Session } from '../shared-ui/data';
-import { CommandCenter } from '../command-center/CommandCenter';
-import { Entrance } from '../command-center/entrance/Entrance';
+import type { Session } from './chat/data';
+import { Chat } from './chat/Chat';
+import { Entrance } from './entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
-import { BlownLeaf } from './BlownLeaf';
 import { GREETINGS, usePeriod } from './greeting';
 import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
@@ -66,11 +65,13 @@ export function App() {
     <div ref={world} className="th th--roots blk-scope blk-scope--light" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
       <Scene>
         <div className="th-figure">
-          <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} style={{ width: '100%', height: '100%' }} />
+          {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
+          <div className="rs-walk">
+            <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} posterWhileLoading={false} style={{ width: '100%', height: '100%' }} />
+          </div>
         </div>
       </Scene>
 
-      <BlownLeaf avatar={avatar} />
       <header className="th-top">
         {/* marchio di Evergreen Life (dal sito ufficiale) e, accanto, quello di CLAUD-IA (fornito dal committente) */}
         <div className="th-brand rs-lockup">
@@ -82,7 +83,7 @@ export function App() {
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <CommandCenter key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} modules />
+        <Chat key={session.email || 'guest'} avatar={avatar} session={session} setScene={setScene} onExit={exit} modules />
       ) : (
         <Entrance
           avatar={avatar}

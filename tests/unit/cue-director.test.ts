@@ -1,8 +1,19 @@
 /* Test del CueDirector con un controller finto e un orologio manuale. Avvio: npm run test:unit */
 import { CueDirector, type CueHost } from '../../src/controller/CueDirector';
-import { CLAUDIA_CUE_RULES } from '../../src/config/claudiaMaster';
 import type { PlayOutcome } from '../../src/engine/types';
 import type { AvatarState } from '../../src/controller/types';
+import type { CueRules } from '../../src/config/types';
+
+/** regole di prova: coprono attesa, priorità, varianti per composizione, alternanza e congedo */
+const RULES: CueRules = {
+  goodbye: { clip: 'goodbye', priority: 100, ttlMs: 3000, then: 'leave' },
+  error: { clip: 'error', priority: 90, ttlMs: 1500 },
+  language: { clip: { desktop: 'language-desktop', mobile: 'language-mobile' }, priority: 80, ttlMs: 1500 },
+  confirm: { clip: 'confirm', priority: 60, ttlMs: 1200 },
+  welcome: { clip: 'welcome', priority: 50, ttlMs: 4000, oncePerEntry: true },
+  smile: { clip: 'smile', priority: 40, ttlMs: 1200 },
+  explain: { clip: ['explain', 'explain2'], priority: 30, ttlMs: 800 },
+};
 
 let failures = 0;
 const ok = (cond: boolean, msg: string) => {
@@ -41,7 +52,7 @@ async function main() {
   let now = 0;
   const mk = (layout: 'desktop' | 'mobile' = 'desktop') => {
     const h = new FakeHost();
-    return { h, d: new CueDirector(h, CLAUDIA_CUE_RULES, { layout, now: () => now }) };
+    return { h, d: new CueDirector(h, RULES, { layout, now: () => now }) };
   };
 
   {

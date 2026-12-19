@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 — 2026-12-19
+Repository ripulito e personaggio definitivo in Roots.
+
+- Una sola esperienza: Roots (`/roots/`, la radice rimanda lì). Tolti Command Center, «Come è stato fatto», pagine di prova (aura, banco, collaudo, anteprima ingresso, esempio di chat), copia `site/`, clip e documenti del vecchio avatar, strumenti di lavorazione non più usati.
+- Componenti dell'ingresso spostati in `examples/roots/entrance/`, chat e schede in `examples/roots/chat/` (`CommandCenter` → `Chat`).
+- Nuove clip del personaggio definitivo (720 e HD): entrata, saluto, riposo, riposo2, ascolto, spiegazione, sorriso, errore.
+- Roots: entrata camminando sincronizzata al video (`entrance/walk.ts`), saltabile anche durante la camminata; saluto una volta; poi riposo vivo (riposo quasi sempre, riposo2 ogni tanto).
+- `CLAUDIA_CUE_RULES` per la chat: ascolto, spiegazione, sorriso, errore, saluto.
+- `posterWhileLoading` su `<ClaudiaAvatar>`; l'entrata parte su canvas vuoto (nessuna posa fuori posto).
+- `StateDirector.pick`: una clip elencata più volte pesa di più e può ripetersi.
+
 ## 1.0.0 — 2026-12-16
 Prima versione di produzione del personaggio CLAUD-IA, direzione A «Cinema».
 

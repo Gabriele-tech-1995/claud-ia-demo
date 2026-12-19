@@ -70,11 +70,16 @@ export class StateDirector {
     this.host.setVisible(false);
   }
 
-  /** sceglie una clip dall'insieme, a caso, evitando di ripetere l'ultima scelta per quella chiave */
+  /**
+   * Sceglie una clip dall'insieme, a caso, evitando di ripetere l'ultima scelta per quella chiave.
+   * Una clip elencata più volte pesa di più e può ripetersi (es. ['riposo', 'riposo', 'riposo2']: il riposo 1
+   * torna spesso, il 2 ogni tanto e mai due volte di fila).
+   */
   private pick(key: string, pool: string | readonly string[]): string {
     const all = typeof pool === 'string' ? [pool] : pool;
     if (all.length <= 1) return all[0] ?? '';
-    const options = all.filter((n) => n !== this.lastPick[key]);
+    const last = this.lastPick[key];
+    const options = all.filter((n) => n !== last || all.indexOf(n) !== all.lastIndexOf(n));
     const name = options[Math.floor(Math.random() * options.length)];
     this.lastPick[key] = name;
     return name;
@@ -131,7 +136,8 @@ export class StateDirector {
 
       case 'INTRO':
         if (this.reduced) return this.play(ch.idle, { rate: ch.reducedIntroRate }).then(noop);
-        return this.play(ch.intro).then(noop);
+        // canvas vuoto finché non c'è il primo fotogramma dell'entrata: nessuna posa di riposo fuori posto
+        return this.play(ch.intro, { crossfade: 0, blank: true }).then(noop);
 
       case 'GREETING':
         return (async () => {

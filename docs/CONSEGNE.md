@@ -1,6 +1,6 @@
 # CLAUD-IA · Consegne per chi riprende il lavoro
 
-Stato al 17 dicembre 2026 (fase di rifinitura finale di Roots). Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
+Stato al 19 dicembre 2026: repository ripulito, Roots con il personaggio definitivo e le sue nuove animazioni. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
 
 ## 1. Cosa c'è
 
@@ -8,28 +8,51 @@ CLAUD-IA è l'assistente virtuale con avatar per Evergreen Life. Questo reposito
 
 | Pagina | Percorso | Stato |
 | --- | --- | --- |
-| **Roots** (uliveto, banco di pietra, OLife) | `/roots/` | **Proposta scelta.** Da qui in avanti si lavora su questa. |
-| Command Center (pianeta e stelle) | `/command-center/` | Prima proposta, approvata e conclusa. Non modificarla. |
-| Come è stato fatto l'avatar | `/processo/` | Pagina esplicativa. |
-| Prove precedenti | `/aura/`, `/banco/` | Non più in uso. |
+| **Roots** (uliveto, banco di pietra, OLife) | `/roots/` | **Proposta scelta, l'unica.** La radice del sito rimanda qui. |
+
+Il 19 dicembre 2026, su decisione di Gabriele, sono stati tolti il Command Center, la pagina «Come è stato fatto», le pagine di prova (aura, banco, collaudo, anteprima dell'ingresso, esempio di chat), le clip e i documenti del vecchio avatar. Restano nella storia di git.
 
 Sito pubblicato: https://gabriele-tech-1995.github.io/claud-ia-demo/
 
 ## 2. Come è costruita Roots
 
-Roots **riusa gli stessi componenti** del Command Center e cambia solo scena e pelle grafica.
+- `examples/roots/`: `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`, il ramo delle lingue e il saluto per orario.
+- `examples/roots/entrance/`: ingresso (entrata di Claudia, accesso simulato, lingue). `walk.ts` sposta la figura durante l'entrata.
+- `examples/roots/chat/`: la conversazione simulata (`Chat.tsx`, `useConversation.ts`, `brain.ts`) e le schede (`blocks.tsx`). È la parte da collegare al backend.
+- `src/`: il componente avatar (motore, controller, configurazione di Claudia in `src/config/claudia.ts`).
+- Per cambiare l'aspetto si lavora in `skin.css` con selettori `.th--roots …`; `entrance/entrance.css` e `chat/chat.css` danno struttura e geometria.
 
-- Componenti condivisi (in `examples/command-center/` e `examples/shared-ui/`): `Entrance`, `AuthPanel`, `LanguageHorizon`, `CommandCenter`, `useConversation`. **Ogni modifica qui tocca entrambe le pagine.**
-- Solo di Roots (in `examples/roots/`): `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`.
-- Regola pratica: per cambiare l'aspetto di Roots si lavora in `skin.css` con selettori `.th--roots …`, così il Command Center resta identico.
+## 2b. Claudia: animazioni e come usarle
+
+Personaggio definitivo approvato il 18/12/2026 (riferimento: `docs/reference/master-definitivo.webp`). Otto animazioni, tutte approvate da Gabriele tra il 18 e il 19 dicembre, in `src/assets/clips/` (720) e `src/assets/clips/hd/` (HD):
+
+| Clip | Uso in Roots oggi |
+| --- | --- |
+| `entrata` | all'apertura: si affaccia dal bordo sinistro e cammina fino al banco (si salta con «Salta» o Esc) |
+| `saluto` | appena arrivata, una sola volta |
+| `riposo`, `riposo2` | sempre, anche in chat: alternati senza pause, il 2 ogni tanto e mai due volte di fila |
+| `ascolto`, `spiegazione`, `sorriso`, `errore` | **non usate**: pronte per la chat vera |
+
+Decisione di Gabriele (19/12): in Roots si usano solo entrata, saluto e riposo. Tutti gli stati della conversazione restano sul riposo (`CLAUDIA_CHOREOGRAPHY` in `src/config/claudia.ts`). Il saluto non si ripete entrando in chat né all'uscita.
+
+**Per chi sviluppa la chat.** Le altre quattro animazioni si richiamano con gli eventi, senza scegliere clip a mano:
+
+```ts
+const cues = useAvatarCues(avatar, CLAUDIA_CUE_RULES);
+cues.trigger('ascolto' | 'spiegazione' | 'sorriso' | 'errore');
+```
+
+Priorità, attese e ritorno al riposo sono già gestiti (vedi README, «Eventi dell'interfaccia»). Il punto in cui la chat simulata cambia gli stati dell'avatar è `examples/roots/chat/useConversation.ts`. Nessuna clip ha labiale: la bocca non simula il parlato.
+
+**Produrre nuove clip.** Ogni gesto è UNA ripresa generata continua (mai rimontata ripetendo o invertendo fotogrammi), con primo e ultimo fotogramma sulla posa di riposo. Procedura in `docs/CLIP_SPEC.md`. Ogni generazione a pagamento va approvata da Gabriele con il costo dichiarato prima.
 
 Concetti da conoscere prima di toccare il CSS:
 
-- Un solo contenitore `.th`; lo stato della vista arriva come attributi `data-*` (`data-at`, `data-clear`, `data-open`, `data-stage`, `data-view`, …).
+- Un solo contenitore `.th`; lo stato della vista arriva come attributi `data-*` (`data-clear`, `data-open`, `data-stage`, `data-view`, …).
 - Geometria della scena in variabili: `--px` (posizione orizzontale di Claudia), `--hy` (altezza del bordo del banco), `--fh` (altezza della figura), `--S` (altezza della foto).
 - La foto `uliveto.jpg` è ancorata così che il bordo posteriore del banco (70,75% dell'altezza) cada su `--hy`. La stessa foto, ritagliata, passa davanti a Claudia.
-- Ingresso: Claudia entra con la sua clip `intro` (sbuca dal bordo sinistro e va al centro); testi, bottiglia e lingue restano nascosti finché `data-clear='1'`, poi scorrono da sinistra.
-- Schede (moduli): `CommandCenter` ha la proprietà `modules`. Roots la attiva e le veste in `skin.css` (variabili `--b-*` su `.th--roots.blk-scope--light`); il Command Center resta solo voce e testo. Con le schede attive la conversazione si ferma all'inizio della risposta (dello specialista, se c'è), non in fondo.
+- Ingresso: Claudia entra con la sua clip `entrata`; la figura (`.th-figure`) sta sempre al suo posto e durante l'entrata si sposta solo il livello interno `.rs-walk`, seguendo il tempo del video. Testi, bottiglia e lingue restano nascosti finché `data-clear='1'` (quando lei arriva al banco), poi scorrono da sinistra.
+- Schede (moduli): `Chat` ha la proprietà `modules`, attiva in Roots; le schede sono vestite in `skin.css` (variabili `--b-*` su `.th--roots.blk-scope--light`). Con le schede attive la conversazione si ferma all'inizio della risposta (dello specialista, se c'è), non in fondo.
 - Avatar: non cambiare il **tipo** di filtro CSS sulla figura (in alcuni browser taglia la testa); si modifica solo l'intensità.
 - Tastiera su iPhone: nessun codice che insegue la tastiera; i campi stanno sopra la linea stimata (altezza visibile − 255 px).
 
@@ -37,6 +60,7 @@ Concetti da conoscere prima di toccare il CSS:
 
 ```bash
 npm install
+npm ci                              # in una sessione nuova
 npx vite build                      # produce dist-demo
 npx vite preview --port 4174        # anteprima locale
 ```
@@ -49,8 +73,6 @@ tests/verifica/con-anteprima.sh node tests/verifica/roots.cjs                   
 tests/verifica/con-anteprima.sh node tests/verifica/tastiera-roots.cjs           # stabilità con tastiera, telefono
 tests/verifica/con-anteprima.sh node tests/verifica/caricamento.cjs              # al caricamento si vede solo Claudia
 tests/verifica/con-anteprima.sh node tests/verifica/uscita.cjs                   # uscita dalla chat
-tests/verifica/con-anteprima.sh node tests/verifica/command-center.cjs           # funzioni del Command Center
-tests/verifica/con-anteprima.sh node tests/verifica/tastiera-command-center.cjs
 tests/verifica/con-anteprima.sh node tests/verifica/ramo-vivente.cjs             # selettore lingue (ramo) e saluto per orario, ~9 min
 ```
 
@@ -68,18 +90,18 @@ Ultimo esito noto: vedi il messaggio del commit più recente che tocca Roots. Le
 Roots, nell'ordine in cui sono state fissate:
 
 - Claudia e gli effetti sono al centro; niente pagine di testo sulla storia aziendale.
-- Stessa struttura e stessi testi del Command Center, con scena diversa. Niente pianeta: banco di pietra dritto e fronde.
+- Stessa struttura e stessi testi della prima proposta (Command Center, poi tolta), con scena diversa. Niente pianeta: banco di pietra dritto e fronde.
 - Titolo con saluto in base all'ora del dispositivo (17 dicembre 2026, sostituisce «Ciao»): 05:00–11:59 «Buongiorno», 12:00–17:59 «Buon pomeriggio», 18:00–04:59 «Buonasera», adattato alle abitudini di ogni lingua (`examples/roots/greeting.ts`). Il nome CLAUD-IA nel titolo è il lettering vettoriale originale del marchio, senza simbolo (`Lettering.tsx`).
-- Ingresso lento con la clip originale di Claudia; il passo verso il centro del banco dura 3,8 s.
+- Ingresso: entrata camminando (approvata il 18/12), poi saluto, poi riposo vivo (19/12).
 - Lingue: «il ramo vivente» (17 dicembre 2026). Su computer dieci foglie vere del ramo in alto sono i pulsanti; al clic la lingua cambia subito, la foglia cade dietro Claudia e ricresce, conferma nella nuova lingua. Su telefono e tablet un'etichetta in alto a destra apre un rametto con cinque foglie per parte. Le foglie sono ritagliate da `ramo.webp` (`assets/ramo/`).
 - Luce chiara e calda del mattino sul lato del testo.
 - Barra della chat sotto i messaggi.
-- All'uscita Claudia resta ferma e saluta.
+- All'uscita Claudia resta al suo posto, nel riposo.
 - «Prima volta? Crea un account» di nuovo visibile, anche su computer (17 dicembre 2026). Nessun accesso ospite in Roots, nemmeno con `?ospite=1`.
 - Le risposte su prodotto, ordine e marketing mostrano le schede, solo in Roots (17 dicembre 2026). La scheda prodotto usa la fotografia OLife fornita dal committente.
 - La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
-- Fase in corso: login e marchio (consegna «perfezionamento definitivo» del 17 dicembre 2026, in attesa di approvazione). Poi avatar (somiglianza, espressioni, gesti), poi esperienza interna, una fase alla volta con approvazione.
+- Si lavora per fasi, ognuna approvata da Gabriele: login e marchio (approvata 17/12), avatar e animazioni (approvate 18-19/12). Prossima: esperienza interna e chat (la chat la sviluppa il senior).
 - Al movimento del mouse si muovono solo i rami d'ulivo.
 
 Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pietra rotondo, parete a intonaco, versione scura «ombra dell'ulivo», ramo fotografico o disegnato per le lingue, velo bianco uniforme.
@@ -88,7 +110,7 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 
 - Solo frontend, tutto simulato. Nessuna credenziale o dato personale raccolto, salvato o inviato; l'accesso accetta qualsiasi valore non vuoto e la pagina dichiara di essere una demo.
 - Dichiarare sempre che CLAUD-IA è un'assistente virtuale e che il personaggio è generato con IA.
-- L'avatar è approvato: non modificarlo, non rigenerarlo, non sostituirlo; si riusano le animazioni esistenti.
+- Avatar e animazioni sono approvati e congelati: non modificarli né rigenerarli senza richiesta esplicita di Gabriele.
 - Non inventare informazioni commerciali, scientifiche o salutistiche, né confezioni, loghi o sedi presentati come ufficiali.
 - Distinguere le ricostruzioni artistiche dalle fotografie autentiche (vedi `docs/CREDITI.md`).
 - Le fotografie originali non entrano mai nel repository né nei pacchetti.
@@ -99,5 +121,6 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 
 1. Asset ufficiali mancanti: logo Evergreen Life in vettoriale (oggi PNG dal sito ufficiale), eventuali indicazioni d'uso dei due marchi, packshot ufficiali ad alta risoluzione di OLife e degli altri prodotti. Non si inventano né si generano.
 2. Idee grafiche proposte e non ancora richieste: bottiglia che viene avanti nelle risposte sui prodotti; transizione «movimento di camera» tra accesso e chat; foto di sfondo verticale dedicata al telefono; immagine della bottiglia ad alta risoluzione.
-3. Confine con il backend: l'interfaccia oggi usa risposte simulate (`examples/shared-ui/useConversation.ts`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
-4. Sul Command Center restano il bottone «Crea un account» e la velocità d'ingresso precedente: è voluto, quella pagina è conclusa.
+3. Confine con il backend: l'interfaccia oggi usa risposte simulate (`examples/roots/chat/useConversation.ts`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
+4. Safari su iPhone: entrata, saluto e riposo con le clip nuove vanno provati a mano su un telefono vero.
+5. Le animazioni ascolto, spiegazione, sorriso ed errore non sono ancora collegate: le collega chi sviluppa la chat.

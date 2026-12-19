@@ -23,11 +23,10 @@ jobs:
         run: npm run build
       - name: Browser Playwright
         run: npx playwright install --with-deps chromium
-      - name: Test end-to-end (desktop + mobile)
-        run: |
-          npx vite preview --host 127.0.0.1 --port 4174 &
-          for i in $(seq 30); do curl -sf http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
-          npm run test:e2e
+      - name: Test unitari (eventi del personaggio)
+        run: npm run test:unit
+      - name: Test end-to-end di Roots (computer + telefono)
+        run: npm run test:e2e
       - name: Screenshot dei test
         if: always()
         uses: actions/upload-artifact@v4

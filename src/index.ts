@@ -6,7 +6,6 @@
 export { ClaudiaAvatar, type ClaudiaAvatarProps } from './react/ClaudiaAvatar';
 export { useAvatarController, useAvatarStatus, useAvatarEvent } from './react/useAvatarController';
 export { useAvatarCues, useAvatarLayout, MOBILE_LAYOUT_QUERY } from './react/useAvatarCues';
-export { AvatarDebugPanel } from './react/AvatarDebugPanel';
 export { CueDirector, type CueHost, type CueOutcome, type CueLogEntry, type CueDirectorOptions } from './controller/CueDirector';
 export { AvatarController } from './controller/AvatarController';
 export { StateDirector } from './controller/StateDirector';
@@ -16,21 +15,14 @@ export { StackedAlphaPlayer, isWebGLAvailable } from './engine/StackedAlphaPlaye
 export type { EngineClipSource, EngineEvents, EnginePlayOptions } from './engine/types';
 export type { AvatarConfig, ClipConfig, Choreography, PreloadPolicy, AvatarLayout, CueClip, CueRule, CueRules, CharacterDefinition } from './config/types';
 export {
-  CLAUDIA_MASTER_CLIPS,
-  CLAUDIA_CUES,
-  CLAUDIA_CUE_RULES,
-  createClaudiaMasterCharacter,
-  prefersHdSeries,
-  type ClaudiaMasterClip,
-  type ClaudiaCue,
-  type ClaudiaMasterOptions,
-} from './config/claudiaMaster';
-export {
   CLAUDIA_CLIP_NAMES,
   CLAUDIA_CHOREOGRAPHY,
-  PEEK_EDGE,
+  CLAUDIA_CUES,
+  CLAUDIA_CUE_RULES,
+  CLAUDIA_ENTRATA,
   claudiaClipsFromBase,
   claudiaClipsFromUrls,
   createClaudiaConfig,
   type ClaudiaClipName,
+  type ClaudiaCue,
 } from './config/claudia';

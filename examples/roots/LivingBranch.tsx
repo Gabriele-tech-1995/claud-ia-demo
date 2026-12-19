@@ -14,7 +14,7 @@
  * ai lettori di schermo; con «riduci movimento» la lingua cambia senza cadute né oscillazioni.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { LANGS, type Lang, type Strings } from '../command-center/entrance/locales';
+import { LANGS, type Lang, type Strings } from './entrance/locales';
 import ramoBase from './assets/ramo/ramo-base.webp';
 import f0 from './assets/ramo/foglia-0.webp';
 import f1 from './assets/ramo/foglia-1.webp';

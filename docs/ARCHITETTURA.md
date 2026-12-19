@@ -3,7 +3,7 @@
 ```
 ┌────────────────────── applicazione ospite ──────────────────────┐
 │  chat, voce, API (NON fanno parte del pacchetto)                 │
-│        │ setState('SPEAKING') · setSpeaking(true) · play('greet')│
+│        │ setState('IDLE') · cues.trigger('sorriso') · play('saluto')  │
 └────────┼─────────────────────────────────────────────────────────┘
          ▼
 ┌ react/ ───────────────────────┐   crea il canvas, attach/detach, fallback <img>,
@@ -12,8 +12,9 @@
          ▼
 ┌ controller/ ──────────────────┐   API pubblica, configurazione clip, precaricamento
 │ AvatarController              │   eager/lazy, eventi tipizzati, comandi in coda
-│   └ StateDirector             │   prima di attach
-│      stato → sequenza di clip │   regia semantica (parlato alternato, micro-vita, gesto firma)
+│   ├ StateDirector             │   prima di attach
+│   │  stato → sequenza di clip │   regia semantica (riposo vivo, entrata, saluto)
+│   └ CueDirector               │   eventi dell'interfaccia → clip, con priorità
 └────────┬──────────────────────┘
          ▼
 ┌ engine/ ──────────────────────┐   <video> nascosti + WebGL: caricamento (anche lazy),
@@ -48,5 +49,5 @@ Ogni livello dipende solo da quello sotto: `engine/` non conosce stati né React
 ## Componente (react/)
 
 - Il canvas è **creato dal componente** in `useEffect`, così il contesto WebGL può essere rilasciato con `WEBGL_lose_context` allo smontaggio senza rischi. Con `StrictMode` il doppio montaggio crea due canvas distinti.
-- L'immagine di fallback è un `<img>` assoluto, mostrato per `forceFallback` o all'evento `fallback`.
+- L'immagine di fallback è un `<img>` assoluto, mostrato per `forceFallback`, all'evento `fallback` e, salvo `posterWhileLoading={false}`, finché non c'è il primo fotogramma.
 - Il contenitore ha `role="img"` e un `aria-label` che dichiara l'assistente virtuale AI. Il canvas è `aria-hidden`.

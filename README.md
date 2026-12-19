@@ -1,11 +1,13 @@
-# CLAUD-IA · componente avatar React
+# CLAUD-IA · demo Roots e componente avatar React
 
-`@evergreen/claudia-avatar` · v1.0.0 · React 18+ · TypeScript · WebGL 1
+`@evergreen/claudia-avatar` · v3.0.0 · React 18+ · TypeScript · WebGL 1
 
-Il personaggio **CLAUD-IA, direzione A "Cinema"** come componente React + TypeScript autonomo e riutilizzabile.
+Questo repository contiene due cose:
 
-- **Resa:** stessa resa, stesse clip, stessa trasparenza WebGL e stesse transizioni del prototipo approvato.
-- **Indipendenza:** nessuna dipendenza da chat, API, voce o risposte simulate.
+- la **demo Roots** (`examples/roots/`, pagina `/roots/`): l'esperienza di CLAUD-IA scelta dall'azienda, solo frontend, tutto simulato;
+- il **componente avatar** (`src/`): Claudia come componente React autonomo con trasparenza WebGL, senza dipendenze da chat, API o voce.
+
+Chi riprende il lavoro parte da [`docs/CONSEGNE.md`](docs/CONSEGNE.md): stato, decisioni, come collegare la chat alle animazioni.
 
 > CLAUD-IA è un **assistente virtuale basato su intelligenza artificiale** e il personaggio è **generato con AI**.
 > Chi integra il componente deve mantenere questa dichiarazione visibile nell'interfaccia (AI Act, art. 50). Vedi [`docs/CREDITI.md`](docs/CREDITI.md).
@@ -15,65 +17,48 @@ Il personaggio **CLAUD-IA, direzione A "Cinema"** come componente React + TypeSc
 ## Contenuto
 
 ```
-claudia-avatar/
-├─ src/                          ← il pacchetto
-│  ├─ engine/                    motore video (nessun React)
-│  │  ├─ StackedAlphaPlayer.ts     WebGL + <video>: carica, riproduce, dissolve, rilascia
-│  │  ├─ shaders.ts                shader della trasparenza "stacked alpha"
-│  │  └─ types.ts
-│  ├─ controller/                API TypeScript (nessun React)
-│  │  ├─ AvatarController.ts       play / loop / stop / setState / preload / eventi
-│  │  ├─ StateDirector.ts          regia semantica: stato → sequenza di clip
-│  │  ├─ emitter.ts, types.ts
-│  ├─ config/
-│  │  ├─ types.ts                  ClipConfig, Choreography, AvatarConfig
-│  │  ├─ claudia.ts                configurazione del personaggio (senza import di file)
-│  │  └─ bundled.ts                stessa configurazione con le clip importate come asset
-│  ├─ react/
-│  │  ├─ ClaudiaAvatar.tsx         il componente
-│  │  └─ useAvatarController.ts    hook
-│  ├─ assets/clips/*.mp4         14 clip stacked-alpha 720×1280 (serie standard)
-│  ├─ assets/clips/hd/*.mp4      le stesse 14 clip in HD 1080×1920 (schermi ≥ 1024 px)
-│  ├─ assets/fallback.webp       immagine statica di fallback (posa master, trasparente)
-│  ├─ index.ts                   ingresso pubblico (SSR-safe, nessun asset)
-│  └─ bundled.ts                 ingresso con asset inclusi
-├─ demo/                         pagine dimostrative: index = esempio con chat, banco/ = pulsanti e test delle transizioni,
-│                                processo/ = «come è stato fatto» (making of)
-├─ examples/chat/                ESEMPIO di integrazione con una chat (risposte simulate): NON fa parte del pacchetto
-│  └─ avatarBridge.ts            ← il punto in cui la chat comanda l'avatar (modello da seguire)
-├─ docs/README.md                indice della documentazione
-├─ docs/CLIP_SPEC.md             specifiche per produrre nuove clip compatibili
-├─ docs/ARCHITETTURA.md          come funzionano motore, controller e componente
-├─ docs/CREDITI.md               provenienza, consenso, dichiarazioni obbligatorie
-├─ tools/a_key.py                scontorno chroma key → MP4 stacked-alpha
-├─ tools/check_clip.py           verifica di compatibilità di una clip
-├─ tests/demo.e2e.mjs            verifica automatica nel browser (desktop + mobile)
-├─ .github/workflows/            CI (typecheck, build, test e2e) e pubblicazione della demo su Pages
-├─ site/ + index.html            copia generata della demo servita da GitHub Pages (npm run build:site)
-└─ CHANGELOG.md
+├─ src/                          ← il componente avatar
+│  ├─ engine/                    motore video (nessun React): WebGL + <video>, trasparenza "stacked alpha"
+│  ├─ controller/                API TypeScript: play / loop / setState / eventi, regia degli stati, eventi dell'interfaccia (CueDirector)
+│  ├─ config/claudia.ts          le animazioni di Claudia, la regia di Roots, le regole degli eventi per la chat
+│  ├─ config/bundled.ts          stessa configurazione con le clip importate come asset
+│  ├─ react/                     <ClaudiaAvatar>, useAvatarController, useAvatarCues
+│  ├─ assets/clips/*.mp4         8 animazioni stacked-alpha 720×1280 (telefono)
+│  ├─ assets/clips/hd/*.mp4      le stesse 8 in HD 1080×1920 (schermi ≥ 1024 px)
+│  └─ assets/fallback.webp       immagine statica di riserva (posa di riposo, trasparente)
+├─ examples/roots/               la demo Roots: ingresso (entrance/), chat simulata (chat/), scena, pelle
+├─ demo/                         pagine HTML: roots/ e la radice, che rimanda a roots/
+├─ docs/                         consegne, architettura, specifiche delle clip, crediti, posa di riferimento
+├─ tools/                        scontorno.py, raccordo.py, check_clip.py: per produrre nuove clip compatibili
+├─ tests/                        verifiche nel browser (tests/verifica/) e test della regia degli eventi (tests/unit/)
+└─ .github/workflows/            CI (typecheck, build, test) e pubblicazione della demo su GitHub Pages a ogni push su main
 ```
 
-## Avvio rapido (pagina dimostrativa)
+## Le animazioni
+
+Ogni animazione è **una ripresa generata continua**. Tutte, tranne l'entrata, partono e finiscono sulla stessa posa
+di riposo: si concatenano in qualunque ordine senza scatti.
+
+| Clip | Cosa fa | Durata | In Roots |
+| --- | --- | --- | --- |
+| `entrata` | si affaccia dal bordo sinistro, cammina fino al banco, si ferma a riposo | 7,9 s | all'apertura |
+| `saluto` | saluta con la mano destra | 5 s | appena arrivata, una volta |
+| `riposo` | respiro, ciglia, sorriso accennato | 5 s | sempre (quasi sempre questa) |
+| `riposo2` | sguardo di lato e ritorno | 5 s | sempre (ogni tanto, mai due volte di fila) |
+| `ascolto` | si sporge, inclina la testa, annuisce | 5 s | pronta per la chat |
+| `spiegazione` | gesti delle mani, labbra quasi chiuse | 5 s | pronta per la chat |
+| `sorriso` | sorriso aperto | 5 s | pronta per la chat |
+| `errore` | dispiaciuta e comprensiva, poi rassicura | 5 s | pronta per la chat |
+
+## Avvio rapido
 
 Requisiti: Node.js 18 o superiore (consigliato 22).
 
 ```bash
 npm install
-npm run dev          # http://localhost:5174 = esempio con chat · /banco/ = banco di prova
+npm run dev          # http://localhost:5174/roots/
 npm run build        # typecheck + libreria (dist/) + demo statica (dist-demo/)
 ```
-
-La pagina dimostrativa offre questi strumenti:
-
-- un pulsante per ogni animazione, con l'opzione **in loop**, la durata della dissolvenza e la velocità;
-- un pulsante per ogni **stato** semantico, con un interruttore per il parlato;
-- tre **test delle transizioni**:
-  - **Raccordi a fine clip:** tutte le clip in sequenza;
-  - **Interruzioni a metà:** le 90 coppie A → B, con B che interrompe A a metà;
-  - **Percorso degli stati:** tutti gli stati in successione;
-- quattro sfondi (scacchiera, scuro, chiaro, verde) per controllare la trasparenza;
-- l'immagine di fallback forzata;
-- il registro degli eventi (start, end, loop, errori, stati).
 
 ---
 
@@ -97,7 +82,7 @@ Il pacchetto richiede `react` e `react-dom` 18 o superiori. Non ha altre dipende
      return (
        <ClaudiaAvatar
          config={claudiaBundledConfig}
-         initialState="INTRO"
+         initialState="IDLE"
          fallbackSrc={CLAUDIA_FALLBACK_SRC}
          style={{ height: '80vh' }}
        />
@@ -120,7 +105,7 @@ npm run build:lib     # → dist/claudia-avatar.js, dist/types/*.d.ts, dist/clip
 
    const config = createClaudiaConfig(claudiaClipsFromBase('/claudia/clips'));
 
-   <ClaudiaAvatar config={config} fallbackSrc="/claudia/fallback.webp" initialState="INTRO" />;
+   <ClaudiaAvatar config={config} fallbackSrc="/claudia/fallback.webp" initialState="IDLE" />;
    ```
    L'ingresso principale non importa asset e non tocca `window` durante l'import, quindi è sicuro anche con il rendering lato server.
 
@@ -130,14 +115,8 @@ npm run build:lib     # → dist/claudia-avatar.js, dist/types/*.d.ts, dist/clip
 
 - Il componente occupa la larghezza del contenitore con rapporto **9:16** (`aspect-ratio`): basta dargli un'altezza o una larghezza.
 - Il canvas ha `pointer-events: none`: le zone trasparenti non bloccano i clic sugli elementi sottostanti.
-- Nella clip d'ingresso il personaggio si affaccia da un bordo verticale che si trova a `PEEK_EDGE = 0.0944` della larghezza del fotogramma. Per farlo "uscire" da dietro un pannello, allineare quel punto al bordo del pannello:
-  ```ts
-  import { PEEK_EDGE } from '@evergreen/claudia-avatar';
-  const h = 0.97 * window.innerHeight, w = (h * 9) / 16;
-  const left = panel.getBoundingClientRect().right - PEEK_EDGE * w;   // desktop
-  // mobile (prototipo): h = 0.64 * innerHeight, left = -PEEK_EDGE * w
-  ```
-  Il pannello va posto sopra l'avatar (`z-index` maggiore), così il resto del corpo resta nascosto finché lei non esce.
+- Nella clip `entrata` il corpo, finché lei si affaccia, è nascosto dietro un bordo verticale del fotogramma. Le misure sono in `CLAUDIA_ENTRATA`; l'uso completo è in `examples/roots/entrance/walk.ts`.
+- `posterWhileLoading={false}` evita che la posa di riposo compaia al suo posto prima dell'entrata.
 
 ---
 
@@ -160,9 +139,9 @@ function Assistant() {
 
   return (
     <>
-      <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} initialState="INTRO" />
-      <button onClick={() => avatar.play('greet')}>Saluta</button>
-      <button onClick={() => avatar.loop('talk')}>Parla in loop</button>
+      <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} initialState="IDLE" />
+      <button onClick={() => avatar.play('saluto')}>Saluta</button>
+      <button onClick={() => avatar.loop('riposo')}>Riposo in loop</button>
       <button onClick={() => avatar.setState('THINKING')}>Pensa</button>
     </>
   );
@@ -192,26 +171,22 @@ Il controller si può ottenere anche con `ref`, cioè `<ClaudiaAvatar ref={ref} 
 
 `setState(state)` traduce uno stato nella sequenza di clip, con la stessa logica del prototipo:
 
-| Stato | Comportamento |
+| Stato | Comportamento (regia di Roots, `CLAUDIA_CHOREOGRAPHY`) |
 |---|---|
-| `INTRO` | Clip `intro`: si affaccia. Con *reduced motion*: `idle` a velocità 4. |
-| `GREETING` | Clip `greet`; poi il parlato prosegue se `setSpeaking(true)`. |
-| `IDLE` | Primo riposo dopo intro o saluto: gesto firma `foglia` (una sola volta). Dopo parlato o ascolto: `idle`. Poi una micro-vita ogni 10–16 s, scelta a caso tra `idle` e `idle2` (`life`). Se una clip di parlato ha meno di 1,6 s residui, la lascia finire. |
-| `LISTENING` | A caso tra `listen` e `nod` (cenno di conferma), senza ripetere la precedente. |
-| `THINKING` | `think` |
-| `SPEAKING` | Sceglie a caso tra `talk`, `talk2`, `talk3` e `talk4` (mai la stessa due volte di fila) finché è attivo il parlato. `setSpeaking(false)` sospende l'alternanza; lo stato non cambia. |
-| `UNCERTAIN` / `ERROR` | `uncertain` a 1,15× |
-| `GOODBYE` | `goodbye`, poi esce di scena. |
+| `INTRO` | Clip `entrata`. |
+| `GREETING` | Clip `saluto`. |
+| `IDLE` | Riposo senza pause: `riposo` quasi sempre, `riposo2` ogni tanto (mai due volte di fila). |
+| `LISTENING`, `THINKING`, `SPEAKING`, `UNCERTAIN`, `ERROR`, `GOODBYE` | Per ora restano sul riposo: la chat vera userà gli eventi (sotto) oppure `setChoreography({ listen: 'ascolto', … })`. |
 | `OFFSTAGE` | Ferma e nasconde. |
 
-Il labiale delle clip è **generico**, non sincronizzato con i fonemi. Per collegarlo a una sintesi vocale:
+Le clip non hanno labiale. Per collegare una sintesi vocale:
 
 ```ts
 utterance.onstart = () => { avatar.setState('SPEAKING'); avatar.setSpeaking(true); };
 utterance.onend   = () => { avatar.setSpeaking(false); avatar.setState('IDLE'); };
 ```
 
-`reset()` riporta il personaggio fuori scena e rende di nuovo disponibile il gesto firma. `setChoreography({...})` cambia l'associazione tra stati e clip.
+`reset()` riporta il personaggio fuori scena. `setChoreography({...})` cambia l'associazione tra stati e clip.
 
 ### Eventi
 
@@ -233,6 +208,7 @@ off(); // rimuove l'ascoltatore
 | `visibility` | `{ visible }` |
 | `blocked` | `{ name }`: autoplay bloccato; si riprova al primo tocco |
 | `firstframe` | primo fotogramma disegnato |
+| `frame` | `{ name, time }`: a ogni fotogramma nuovo (usato per sincronizzare l'entrata) |
 | `fallback` | `{ reason, error? }` |
 
 Le stesse informazioni sono disponibili come props del componente: `onReady`, `onClipStart`, `onClipEnd`, `onError`, `onStateChange`, `onFallback`.
@@ -245,6 +221,7 @@ Le stesse informazioni sono disponibili come props del componente: `onReady`, `o
 | `controller` | `AvatarController` | creato internamente |
 | `initialState` | `AvatarState` | nessuno |
 | `fallbackSrc` | `string` | nessuna immagine |
+| `posterWhileLoading` | `boolean` | `true`: il poster copre il canvas finché non c'è il primo fotogramma |
 | `forceFallback` | `boolean` | `false` |
 | `reducedMotion` | `boolean \| 'auto'` | `'auto'`: segue `prefers-reduced-motion` |
 | `lazyStrategy` | `'idle' \| 'on-demand'` | `'idle'` |
@@ -253,56 +230,35 @@ Le stesse informazioni sono disponibili come props del componente: `onReady`, `o
 
 ---
 
-## Eventi dell'interfaccia (cue) e personaggio master
+## Eventi dell'interfaccia (cue): come la chat comanda Claudia
 
-Per il personaggio master (fase 2.4) ogni gesto è una clip indipendente da 5 s, che parte e finisce sulla stessa
-posa di riposo. L'interfaccia non sceglie le clip: invia **eventi** e il `CueDirector` decide cosa suonare.
+L'interfaccia non sceglie le clip: invia **eventi** e il `CueDirector` decide cosa suonare. A fine clip si torna al
+riposo. Le regole sono in `src/config/claudia.ts` (`CLAUDIA_CUE_RULES`).
 
 ```tsx
-import { ClaudiaAvatar, AvatarDebugPanel, useAvatarController, useAvatarCues, createClaudiaMasterCharacter } from '@evergreen/claudia-avatar';
+import { useAvatarCues, CLAUDIA_CUE_RULES } from '../../src/index';
 
-const character = createClaudiaMasterCharacter({ baseUrl: '/claudia-master/clips', posterSrc: '/claudia-master/poster.webp' });
-
-function Assistente() {
-  const ctl = useAvatarController(character.config, { lazyStrategy: 'idle' });
-  const cues = useAvatarCues(ctl, character.cues);          // composizione desktop/mobile automatica
-  useEffect(() => { cues.enterExperience(); void cues.trigger('welcome'); }, [cues]);
-  return (
-    <>
-      <ClaudiaAvatar controller={ctl} character={character} initialState="IDLE" />
-      {new URLSearchParams(location.search).has('debug') && <AvatarDebugPanel controller={ctl} cues={cues} />}
-    </>
-  );
-}
-// altrove: cues.trigger('listen') · 'think' · 'explain' · 'confirm' · 'smile' · 'language' · 'error' · 'goodbye'
+const cues = useAvatarCues(avatar, CLAUDIA_CUE_RULES);
+cues.trigger('ascolto');      // l'utente sta scrivendo
+cues.trigger('spiegazione');  // risposta articolata
+cues.trigger('sorriso');      // conferma, cosa fatta
+cues.trigger('errore');       // non ho capito / qualcosa è andato storto
 ```
-
-Regole (in `src/config/claudiaMaster.ts`, tipizzate):
 
 | Regola | Comportamento |
 |---|---|
-| Priorità | Un cue interrompe quello in corso solo se ha priorità maggiore (congedo 100 > errore 90 > lingua 80 > ascolto e riflessione 70 > conferma 60 > benvenuto 50 > sorriso 40 > spiegazione 30). |
-| Niente code obsolete | Al massimo un cue in attesa: l'ultimo vince, uno meno importante viene scartato, e dopo `ttlMs` è obsoleto. |
-| Benvenuto | `oncePerEntry`: una sola volta per ingresso; `enterExperience()` lo riattiva. |
-| Riposo | A fine cue si torna a riposo; `idle` e `idle2` si alternano senza pause e senza ripetersi. |
-| Cambio lingua | Variante `language-desktop` o `language-mobile` secondo la composizione, per non indicare nella direzione sbagliata. |
+| Priorità | Un evento interrompe quello in corso solo se ha priorità maggiore: errore 90 > ascolto 70 > saluto 50 > sorriso 40 > spiegazione 30. |
+| Niente code obsolete | Al massimo un evento in attesa: l'ultimo vince, uno meno importante viene scartato, e dopo `ttlMs` è obsoleto. |
+| Saluto | `oncePerEntry`: una sola volta per ingresso; `enterExperience()` lo riattiva. |
 | Labiale | Nessuna clip muove la bocca come se parlasse: il parlato vero arriverà con la voce. |
-| Congedo | `then: 'leave'`: dopo la clip il personaggio esce di scena con una dissolvenza. |
-| Caricamento | Prima `idle` e `welcome`, il resto quando il browser è libero. Serie 720 di default; HD solo su schermi ≥ 1024 px senza risparmio dati. |
-| Fallback | Poster statico finché non è disegnato il primo fotogramma, senza WebGL o con `forceFallback`. |
 
-Un altro personaggio si aggiunge con un nuovo `CharacterDefinition` (clip, regia, cue, poster): il motore è lo stesso.
 Test della regia degli eventi: `npm run test:unit`.
-
-Strumenti per le clip del master: `tools/pin_track.py` (spilla originale seguita sul rever), `tools/check_motion.py`
-(continuità del movimento: salti, fotogrammi congelati, attacco e chiusura morbidi, raccordo), `tools/check_hd.py`
-(dettaglio HD nativo o solo ingrandito).
 
 ## Aggiungere una nuova animazione
 
 1. Produrre la clip secondo [`docs/CLIP_SPEC.md`](docs/CLIP_SPEC.md) e verificarla:
    ```bash
-   python tools/check_clip.py src/assets/clips/applauso.mp4
+   python tools/check_clip.py src/assets/clips/applauso.mp4 --ref src/assets/clips/riposo.mp4
    ```
 2. Aggiungerla alla configurazione. Non serve modificare codice:
    ```ts
@@ -312,7 +268,7 @@ Strumenti per le clip del master: `tools/pin_track.py` (spilla originale seguita
    ]);
    ```
    In alternativa, a runtime: `avatar.addClip({...})`.
-3. Riprodurla con `avatar.play('applauso')`, oppure legarla a uno stato con `avatar.setChoreography({ greet: 'applauso' })`. Per le clip di parlato: `setChoreography({ talk: ['talk', 'talk2', 'talk3'] })`.
+3. Riprodurla con `avatar.play('applauso')`, oppure legarla a uno stato con `avatar.setChoreography({ listen: 'applauso' })`. 
 
 Valori di `preload`:
 
@@ -326,8 +282,8 @@ Una clip non ancora scaricata parte comunque: il fotogramma corrente resta a sch
 
 ## Precaricamento, memoria, desktop e mobile
 
-- **Caricamento:** all'avvio si scaricano in parallelo le 6 clip `eager`: intro, idle, greet, listen, think, talk (≈ 4 MB). Le 4 `lazy` (talk2, uncertain, foglia, goodbye, ≈ 2,8 MB) seguono una alla volta quando il browser è inattivo (`requestIdleCallback`). Con `lazyStrategy: 'on-demand'` si scaricano solo quando servono, utile con connessioni a consumo.
-- **Rendering:** il canvas lavora alla risoluzione della clip (720×1280, oppure 1080×1920 con la serie HD) e il CSS lo scala. `claudiaBundledConfig` sceglie da solo la serie HD sugli schermi larghi almeno 1024 px (`CLAUDIA_HD_MEDIA_QUERY`) e quella standard altrove; per forzarla usare `createClaudiaBundledConfig(true | false)`. La texture si aggiorna **solo quando c'è un fotogramma nuovo** (24 fps contro 60 Hz) e non si ridisegna nulla quando l'immagine non cambia. Il consumo è quindi basso anche sui telefoni.
+- **Caricamento:** all'avvio si scaricano in parallelo le 3 clip `eager` (entrata, riposo, saluto); le altre seguono una alla volta quando il browser è inattivo (`requestIdleCallback`). Con `lazyStrategy: 'on-demand'` si scaricano solo quando servono. Serie 720: circa 5 MB in tutto; serie HD: circa 18 MB.
+- **Rendering:** il canvas lavora alla risoluzione della clip (720×1280, oppure 1080×1920 con la serie HD) e il CSS lo scala. `claudiaBundledConfig` sceglie da solo la serie HD sugli schermi larghi almeno 1024 px senza risparmio dati (`CLAUDIA_HD_MEDIA_QUERY`) e quella standard altrove; per forzarla usare `createClaudiaBundledConfig(true | false)`. La texture si aggiorna **solo quando c'è un fotogramma nuovo** (24 fps contro 60 Hz) e non si ridisegna nulla quando l'immagine non cambia. Il consumo è quindi basso anche sui telefoni.
 - **Mobile:** i video sono `muted` e `playsinline` (riproduzione automatica su iOS e Android). Se il browser blocca la riproduzione (risparmio energetico), viene emesso `blocked`, la clip "dura" comunque il suo tempo e si riprova al primo tocco. Con la pagina in background il video si mette in pausa e riprende al ritorno.
 - **Perdita del contesto WebGL** (iOS, pressione di memoria): il motore attende il ripristino e ricostruisce le risorse. Se non ci riesce, emette `error` fatale e il componente mostra l'immagine statica.
 - **Fallback:** l'immagine statica viene mostrata in questi casi:
@@ -349,9 +305,9 @@ Una clip non ancora scaricata parte comunque: il fotogramma corrente resta a sch
 import { StackedAlphaPlayer } from '@evergreen/claudia-avatar';
 
 const player = new StackedAlphaPlayer(canvas, 720, 1280, { onEnd: (n, o) => console.log(n, o) });
-player.register([{ name: 'idle', src: '/claudia/clips/idle.mp4' }]);
-await player.load('idle');
-await player.play('idle', { loop: false, crossfade: 250 });
+player.register([{ name: 'riposo', src: '/claudia/clips/riposo.mp4' }]);
+await player.load('riposo');
+await player.play('riposo', { loop: false, crossfade: 250 });
 player.dispose();
 ```
 
@@ -359,29 +315,16 @@ player.dispose();
 
 ```bash
 npm run typecheck
-npx playwright install chromium          # una volta
-npm run build:demo && npx vite preview --port 4174 &
-npm run test:e2e
+npm run test:unit                         # regia degli eventi
+npx playwright install chromium           # una volta
+npx vite build
+tests/verifica/con-anteprima.sh node tests/verifica/roots.cjs          # funzioni di Roots (= npm run test:e2e)
 ```
 
-La CI (`.github/workflows/ci.yml`) esegue typecheck, build e test end-to-end a ogni push.
-Pagina dimostrativa online: https://gabriele-tech-1995.github.io/claud-ia-demo/
-
-Con Pages in modalità «Deploy from a branch» (`main`, root), il file `index.html` nella radice rimanda a `site/`. Questa cartella è una copia generata con `npm run build:site` e va rigenerata dopo ogni modifica.
-
-In alternativa: Settings → Pages → Source **GitHub Actions**. Così il workflow `.github/workflows/pages.yml` pubblica la demo da solo, e `site/`, `index.html` e `.nojekyll` si possono eliminare.
+Le altre verifiche di `tests/verifica/` sono elencate in [`docs/CONSEGNE.md`](docs/CONSEGNE.md). La CI le esegue a ogni push.
+Demo online: https://gabriele-tech-1995.github.io/claud-ia-demo/ (pubblicata da `.github/workflows/pages.yml` a ogni push su `main`).
+Safari su iPhone non è coperto dalle verifiche automatiche: va provato a mano.
 
 ## Licenza
 
 Uso riservato a Evergreen Life (`UNLICENSED`). I materiali del personaggio sono soggetti alle condizioni descritte in [`docs/CREDITI.md`](docs/CREDITI.md).
-
-Il test automatico, su desktop e su iPhone 13 emulato, verifica:
-
-- ogni clip (inizio e fine);
-- la trasparenza reale, controllando i pixel dello sfondo;
-- il loop;
-- l'interruzione con dissolvenza;
-- tutti gli stati;
-- i raccordi a fine clip;
-- il rilascio del canvas in fallback e la sua ricreazione;
-- l'assenza di errori in console.

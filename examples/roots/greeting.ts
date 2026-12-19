@@ -6,7 +6,7 @@
  * La seconda riga («sono CLAUD-IA.») resta quella del dizionario dell'ingresso.
  */
 import { useEffect, useState } from 'react';
-import type { Lang } from '../command-center/entrance/locales';
+import type { Lang } from './entrance/locales';
 
 export type Period = 'morning' | 'afternoon' | 'evening';
 

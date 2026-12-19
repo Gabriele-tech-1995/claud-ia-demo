@@ -11,6 +11,9 @@ import type { AvatarConfig, CharacterDefinition } from '../config/types';
 import type { AvatarEventMap, AvatarState, ControllerOptions } from '../controller/types';
 
 export interface ClaudiaAvatarProps {
+  /** mostra il poster finché non c'è il primo fotogramma (default true). false se la prima clip è un'entrata:
+   *  il personaggio non deve comparire al suo posto prima di entrare. Il poster resta come riserva senza WebGL. */
+  posterWhileLoading?: boolean;
   /** personaggio completo (clip, regia, poster, testo alternativo): alternativa a `config` */
   character?: CharacterDefinition<string>;
   /** configurazione clip (obbligatoria se non si passa `controller` né `character`) */
@@ -112,7 +115,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
   }, [ctl, forceFallback]);
 
   const showFallback = forceFallback || fallback;
-  const showPoster = showFallback || !drawn;
+  const showPoster = showFallback || (!drawn && props.posterWhileLoading !== false);
   return (
     <div
       ref={hostRef}

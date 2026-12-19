@@ -576,3 +576,8 @@
 /* la foglia soffiata da Claudia (gesto firma): davanti a lei e al banco, sotto le parole */
 .rs-blown { position: absolute; z-index: 4; pointer-events: none; user-select: none; will-change: transform, opacity; transform-origin: 50% 50%;
   filter: drop-shadow(0 4px 5px rgba(40, 46, 20, 0.3)) brightness(1.08) saturate(1.1); }
+
+/* livello che durante l'entrata segue i passi della clip (entrance/walk.ts) */
+.rs-walk { width: 100%; height: 100%; }
+/* la figura sta sempre al suo posto: l'entrata la sposta solo con .rs-walk, seguendo il video */
+.th.th--roots .th-figure { translate: 0 0; }

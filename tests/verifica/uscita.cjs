@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
- for (const [path, opts, tag, mob] of [['roots', { viewport: { width: 1440, height: 900 } }, 'rd'], ['command-center', { viewport: { width: 1440, height: 900 } }, 'cd'], ['roots', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'rm', 1]]) {
+ for (const [path, opts, tag, mob] of [['roots', { viewport: { width: 1440, height: 900 } }, 'rd'], ['roots', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'rm', 1]]) {
   const p = await b.newPage(opts); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`http://127.0.0.1:4174/${path}/`);
   await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 20000 }); await p.waitForTimeout(2000);
   if (mob) { await p.tap('.th-start'); await p.waitForTimeout(1200); }

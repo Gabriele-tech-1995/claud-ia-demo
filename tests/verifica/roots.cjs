@@ -16,6 +16,7 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   ok(await p.locator('.th-skip').count() === 1, 'prima visita: introduzione con «Salta»');
   await p.waitForFunction(() => document.querySelector('.th')?.dataset.stage === 'ready', null, { timeout: 15000 });
   ok(true, 'introduzione arriva da sola alla scelta');
+  await p.waitForFunction(() => !document.querySelector('.th-skip'), null, { timeout: 15000 }); // Claudia è arrivata al banco
   ok(await p.locator('.th-skip').count() === 0, '«Salta» sparisce a introduzione finita');
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'email'), 'modulo subito in scena: il primo Tab va sull’email');
@@ -66,13 +67,14 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   p = await page();
   await p.goto(URL); await p.waitForTimeout(600);
   ok(await p.locator('.th-guest').count() === 0, '«Accedi come ospite» non è in schermata');
-  await p.goto(URL + '?ospite=1'); await p.waitForTimeout(900); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'Esc salta l’introduzione');
+  await p.goto(URL + '?ospite=1'); await p.waitForTimeout(2500); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready' && document.querySelector('.th').dataset.clear === '1' && !document.querySelector('.th-skip')), 'Esc salta l’introduzione, anche durante la camminata');
   ok(!(await p.locator('.th-guest').isVisible()), 'nessun accesso ospite, nemmeno con ?ospite=1');
   await p.locator('.th-field input').nth(0).fill('g@example.com'); await p.locator('.th-field input').nth(1).fill('x'); await p.click('.th-act .th-go');
   await p.waitForSelector('.cc:not(.th-ghost)', { timeout: 12000 }); await p.waitForTimeout(800);
   await p.reload(); await p.waitForTimeout(1500);
-  ok(await p.locator('.th-col').count() === 1 && await p.locator('.th-skip').count() === 0, 'ricarica: sessione solo in memoria → soglia, senza introduzione');
+  // a ogni apertura Claudia rifà la sua entrata; le scritte invece non ripetono l'introduzione
+  ok(await p.locator('.th-col').count() === 1 && await p.evaluate(() => document.querySelector('.th').dataset.stage === 'ready'), 'ricarica: sessione solo in memoria → soglia, senza introduzione delle scritte');
   await p.close();
 
   // 2b — smartphone: menu lingua in testata

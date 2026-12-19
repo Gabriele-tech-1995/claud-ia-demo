@@ -1,11 +1,10 @@
 """Verifica che una clip sia compatibile con il player CLAUD-IA (vedi docs/CLIP_SPEC.md).
 
-Uso:  python tools/check_clip.py nuova.mp4 [--ref src/assets/clips/idle.mp4] [--start-only | --end-only] [--hd]
+Uso:  python tools/check_clip.py nuova.mp4 [--ref src/assets/clips/riposo.mp4] [--start-only | --end-only] [--hd]
 Controlla: contenitore/codec/profilo/pixel format, risoluzione 720x2560 (con --hd: 1080x3840), 24 fps, assenza di audio, faststart,
 maschera nella metà inferiore (grigia, con fondo trasparente ai bordi), e che il PRIMO e l'ULTIMO fotogramma
 coincidano con la posa master di riposo (primo fotogramma della clip di riferimento).
-Clip d'ingresso (intro) e di uscita (goodbye) non iniziano/finiscono sulla posa master: usare
---end-only (ingresso: conta solo l'ultimo fotogramma) o --start-only (uscita: conta solo il primo).
+La clip d'ingresso (entrata) non inizia sulla posa di riposo: usare --end-only (conta solo l'ultimo fotogramma).
 Requisiti: ffmpeg/ffprobe nel PATH, numpy.
 """
 import json, subprocess, sys
@@ -48,7 +47,7 @@ def main():
         print(__doc__)
         sys.exit(2)
     path = a[0]
-    ref = a[a.index('--ref') + 1] if '--ref' in a else 'src/assets/clips/idle.mp4'
+    ref = a[a.index('--ref') + 1] if '--ref' in a else 'src/assets/clips/riposo.mp4'
     start_only, end_only = '--start-only' in a, '--end-only' in a
     errors, warns = [], []
     info = probe(path)

@@ -10,14 +10,14 @@
 
 ## Persona reale e consenso
 - Il personaggio è ispirato a **Claudia Pesle**. Secondo quanto comunicato dal committente, Claudia ha dato il consenso all'uso della sua immagine come riferimento. Prima della messa in produzione serve un **consenso scritto** che copra l'uso commerciale, i materiali generati con IA e la durata.
-- **Le fotografie originali NON sono incluse in questo pacchetto** e non devono esservi aggiunte. Le tavole in `docs/reference/` e l'immagine di fallback sono fotogrammi **generati** (posa master su blu, affaccio, primo fotogramma della clip di riposo).
+- **Le fotografie originali NON sono incluse in questo pacchetto** e non devono esservi aggiunte. La posa in `docs/reference/` e l'immagine di fallback sono immagini **generate** (posa di riposo del personaggio definitivo, primo fotogramma della clip di riposo).
 
 ## Materiale generato con IA
 | Materiale | Strumento | Dove |
 |---|---|---|
-| Posa master e affaccio (tavole) | Nano Banana 3 tramite Figma Weave | `docs/reference/*_blue.png` |
-| 10 clip video | Kling (First & Last Frame) tramite Figma Weave, poi scontorno con `tools/a_key.py` | `src/assets/clips/` |
-| Immagine di fallback | primo fotogramma di `idle.mp4`, scontornato | `src/assets/fallback.webp` |
+| Personaggio definitivo (posa di riposo) | Nano Banana tramite Figma Weave, ritocchi locali | `docs/reference/master-definitivo.webp` |
+| 8 clip video | Kling 4.0 tramite Figma Weave, poi scontorno con `tools/scontorno.py` | `src/assets/clips/` |
+| Immagine di fallback | primo fotogramma di `riposo.mp4`, scontornato | `src/assets/fallback.webp` |
 | Roots: uliveto e banco di pietra (ricostruzione artistica, non un luogo dell'azienda) | generazione IA | `examples/roots/assets/uliveto.jpg` |
 | Roots: ramo d'olivo | generazione IA | `examples/roots/assets/ramo.webp` |
 | Roots: le dieci foglie del selettore e il ramo senza di esse | ritagliate dalla stessa immagine del ramo (generazione IA), nessun nuovo contenuto generato | `examples/roots/assets/ramo/` |
