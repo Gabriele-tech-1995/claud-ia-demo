@@ -44,7 +44,7 @@ for c in (c1, c2):
     gapm = np.maximum(gapm, np.clip((half + 1.1 - d), 0, 1) * np.clip((g[:, None] - 1.0) / 0.8, 0, 1))
 gapm *= ((yy >= 400) & (yy <= 540))
 warp = warp * (1 - gapm[..., None]) + bgc * gapm[..., None]
-col, a = key5(warp.clip(0, 255).astype(np.uint8), sharp=2.2, crease=False, blur=0.45)
+col, a = key5(warp.clip(0, 255).astype(np.uint8), sharp=1.5, crease=False, blur=0.6)
 comp = col * a[..., None] + bgc * (1 - a[..., None])
 z = np.zeros((H, W), np.float32); z[405:595, 182:345] = 1
 z = cv2.GaussianBlur(z, (0, 0), 5)
