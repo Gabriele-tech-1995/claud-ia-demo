@@ -3,31 +3,30 @@
  * La scena (uliveto, banco, Claudia nel suo riposo) resta dietro; qui ci sono solo il saluto, la casella per scrivere
  * e i comandi in alto.
  *
- * LA CHAT NON È ANCORA COLLEGATA. CLAUD-IA risponde solo al saluto («ciao»); a ogni altro messaggio compare l'avviso
+ * Testi nella lingua scelta all'ingresso (testi.ts); la frase dopo il saluto viene dal repertorio (personality/).
+ * LA CHAT NON È ANCORA COLLEGATA. CLAUD-IA risponde solo al saluto («ciao», «hello», «bonjour»…); a ogni altro messaggio compare l'avviso
  * che la chat non è ancora attiva. Nessuna scheda, nessuna reazione di Claudia. La cronologia resta solo in questa finestra. Il collegamento al servizio reale (e la scelta delle animazioni di
  * Claudia in base alla conversazione: CLAUDIA_CUE_RULES / useAvatarCues, vedi docs/CONSEGNE.md §2b) passa da
  * `onSend`.
  */
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Session as S } from './data';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
-import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
+import type { Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
-import type { Hello } from '../greeting';
+import { helloAt, type Period } from '../greeting';
+import { LANGS, useLocale } from '../entrance/locales';
+import { CHAT, isHello } from './testi';
+import { fasciaOf, memoriaBrowser, scegli, visita } from '../personality/scegli';
 import type { Regia } from '../direction/Regia';
 // versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
 import logo from '../assets/marchio/logo-negativo.svg';
 
-/** l'unica domanda a cui CLAUD-IA risponde, per ora: il saluto */
-const isHello = (q: string) => /^\s*ciao\b/i.test(q);
-const helloReply = (s: S) =>
-  `Ciao${s.name ? ` ${s.name}` : ''}, sono l’assistente virtuale di Evergreen Life.`;
 
 interface Turn {
   id: number;
   q: string;
-  /** la risposta di CLAUD-IA, solo al saluto */
+  /** CLAUD-IA ha risposto (solo al saluto): il nome con cui rispondere, '' senza nome; null = avviso */
   a: string | null;
 }
 
@@ -53,7 +52,8 @@ const LEAVE_MS = 900;
 export function Chat({
   avatar,
   session,
-  hello: h,
+  hour,
+  period,
   setScene,
   onExit,
   onSend,
@@ -61,8 +61,9 @@ export function Chat({
 }: {
   avatar: AvatarController;
   session: Session;
-  /** il saluto dell'ora: la parte prima del nome e la chiusura («Buonasera» + «.») */
-  hello: Hello;
+  /** l'ora del dispositivo (o simulata) e la sua fascia: saluto e frase d'invito */
+  hour: number;
+  period: Period;
   /** stato della vista → attributi data-* sulla radice del mondo */
   setScene: (attrs: Record<string, string | number>) => void;
   onExit: () => void;
@@ -79,6 +80,20 @@ export function Chat({
   const [writing, setWriting] = useState(false);
   const [ready, setReady] = useState(avatar.isLoaded('riposo'));
   const [progress, setProgress] = useState(0);
+  // la stessa lingua scelta all'ingresso (dal ramo); si può cambiare anche da qui
+  const { lang, setLang, t } = useLocale();
+  const tx = CHAT[lang];
+  const h = helloAt(hour, period, lang);
+  // la frase dopo il saluto: dall'ora e dalla visita (prima o ritorno), stabile nella sessione, mai la stessa di seguito
+  const fascia = fasciaOf(hour, period);
+  const [visit] = useState(() => {
+    const m = memoriaBrowser();
+    return visita(m.locale, m.sessione);
+  });
+  const invito = useMemo(() => {
+    const m = memoriaBrowser();
+    return scegli(fascia, visit, m.locale, m.sessione);
+  }, [fascia, visit]);
 
   useAvatarEvent(avatar, 'progress', (e) => setProgress(e.loaded / Math.max(1, e.total)));
   useAvatarEvent(avatar, 'ready', () => setReady(true));
@@ -116,7 +131,7 @@ export function Chat({
     setMenu(null);
     setViewId(null);
     const hello = isHello(text);
-    setTurns((all) => [...all, { id: all.length + 1, q: text, a: hello ? helloReply(session) : null }]);
+    setTurns((all) => [...all, { id: all.length + 1, q: text, a: hello ? session.name : null }]);
     setInput('');
     onSend?.(text);
     // la risposta di CLAUD-IA (si presenta): gesto di spiegazione. L'avviso: le scuse, una volta sola
@@ -135,51 +150,62 @@ export function Chat({
   const shown = (viewId !== null && turns.find((t) => t.id === viewId)) || last;
   const live = !!shown && shown === last;
   const hello = session.name ? `${h.before}, ${session.name}${h.after}` : `${h.before}${h.after}`;
-  const profileLabel = PROFILE_LABEL[session.profile];
+  const profileLabel = session.profile === 'iv' ? t.iv : session.profile === 'cliente' ? t.client : tx.guest;
+  const invite = invito.t[lang];
 
   return (
     <div className={`cc${leaving ? ' cc--leave' : ''}${writing ? ' cc--writing' : ''}`} data-turn={shown ? '1' : '0'}>
-      <div className="cc-tools" role="toolbar" aria-label="Controlli">
-        <span className="ai-badge" title="CLAUD-IA è un assistente virtuale basato su intelligenza artificiale">
-          <span className="dot" /> <span className="ai-long">Assistente virtuale </span>IA
+      <div className="cc-tools" role="toolbar" aria-label={tx.controls}>
+        <span className="ai-badge" title={tx.badgeTitle}>
+          <span className="dot" /> <span className="ai-long">{tx.badge} </span>{lang === 'en' ? 'AI' : lang === 'ru' || lang === 'bg' ? 'ИИ' : lang === 'lv' ? 'MI' : lang === 'de' ? 'KI' : 'IA'}
         </span>
         <div className="cc-dock">
-        <button className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title="Cronologia" aria-label="Cronologia">
+        <button className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title={tx.history} aria-label={tx.history}>
           <Icon name="history" size={17} />
         </button>
         <div className="pop-wrap pop-wrap--lang">
-          <button className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label="Lingua">
-            <Icon name="globe" size={16} /> IT
+          <button className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label={tx.language}>
+            <Icon name="globe" size={16} /> {lang.toUpperCase()}
           </button>
           {menu === 'lang' && (
             <div className="pop" role="menu">
-              <p className="pop-title">Lingua</p>
-              {LANGUAGES.map((l) => (
-                <button key={l.code} role="menuitem" className={l.on ? 'on' : ''} disabled={!l.on}>
-                  {l.name} <small>{l.on ? 'attiva' : 'in arrivo'}</small>
+              <p className="pop-title">{tx.language}</p>
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  role="menuitemradio"
+                  lang={l.code}
+                  aria-checked={l.code === lang}
+                  className={l.code === lang ? 'on' : ''}
+                  onClick={() => {
+                    setLang(l.code);
+                    setMenu(null);
+                  }}
+                >
+                  {l.name} {l.code === lang && <small>{CHAT[l.code].active}</small>}
                 </button>
               ))}
             </div>
           )}
         </div>
         <div className="pop-wrap">
-          <button className="tool tool--profile" onClick={() => setMenu(menu === 'account' ? null : 'account')} aria-expanded={menu === 'account'} aria-label="Account e impostazioni">
+          <button className="tool tool--profile" onClick={() => setMenu(menu === 'account' ? null : 'account')} aria-expanded={menu === 'account'} aria-label={tx.account}>
             <span className="who">{(session.name || 'O').charAt(0)}</span>
             <span className="who-text">
-              <strong>{session.name || 'Ospite'}</strong>
+              <strong>{session.name || tx.guest}</strong>
               <small>{profileLabel}</small>
             </span>
           </button>
           {menu === 'account' && (
             <div className="pop pop--account" role="menu">
               <div className="acc">
-                <strong>{session.name || 'Ospite'}</strong>
-                <small>{session.email || 'Accesso come ospite'}</small>
+                <strong>{session.name || tx.guest}</strong>
+                <small>{session.email || tx.guestAccess}</small>
                 <span className="acc-role">{profileLabel}</span>
               </div>
-              <p className="pop-note">Ambiente dimostrativo: accesso simulato, nessun dato viene salvato o inviato.</p>
+              <p className="pop-note">{tx.demoNote}</p>
               <button role="menuitem" className="pop-exit" onClick={exit}>
-                <Icon name="logout" size={16} /> Esci
+                <Icon name="logout" size={16} /> {tx.exit}
               </button>
             </div>
           )}
@@ -190,13 +216,13 @@ export function Chat({
       {!ready && (
         <div className="cc-loading" role="status">
           <span className="cc-loading-bar" style={{ ['--p' as string]: progress }} />
-          CLAUD-IA sta arrivando…
+          {tx.loading}
         </div>
       )}
 
       {/* colonna: saluto, l'ultimo messaggio scritto con l'avviso, e sotto la casella per scrivere */}
       <div className="cc-main">
-        <h1 className="cc-hello" aria-label={`${hello} Chiedimi quello che vuoi.`}>
+        <h1 className="cc-hello" aria-label={`${hello} ${invite}`}>
           {session.name ? (
             <>
               {h.before},{' '}
@@ -213,33 +239,33 @@ export function Chat({
             hello
           )}
           <br />
-          Chiedimi quello che vuoi.
+          <span className="cc-invite" aria-hidden>{invite}</span>
         </h1>
-        <p className="cc-sub">Scrivimi qui sotto, sono qui per aiutarti.</p>
+        <p className="cc-sub">{tx.sub}</p>
         <main className="stage" aria-live="polite">
           {shown && (
             <article className="turn" key={shown.id}>
               {!live && (
                 <button className="back" onClick={() => setViewId(null)}>
-                  <Icon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> Torna all’ultimo messaggio
+                  <Icon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> {tx.back}
                 </button>
               )}
               <p className="turn-q">
-                <span className="turn-who">Tu</span> {shown.q}
+                <span className="turn-who">{tx.you}</span> {shown.q}
               </p>
-              {shown.a ? (
+              {shown.a !== null ? (
                 <p className="turn-a">
                   <span className="turn-text">
                     <span className="turn-badge">
                       <img className="turn-logo" src={logo} alt="CLAUD-IA" width={1797} height={456} />
                     </span>
-                    <Reveal text={shown.a} live={live} />
+                    <Reveal text={tx.reply(shown.a)} live={live} />
                   </span>
                 </p>
               ) : (
                 <p className="cc-soon" role="status">
                   <ClaudiaMark size={15} />
-                  La chat non è ancora attiva: in questa anteprima CLAUD-IA risponde solo al saluto.
+                  {tx.soon}
                 </p>
               )}
             </article>
@@ -256,13 +282,13 @@ export function Chat({
               }}
               onFocus={() => setWriting(true)}
               onBlur={() => setWriting(false)}
-              placeholder="Scrivi a CLAUD-IA…"
-              aria-label="Scrivi la tua richiesta a CLAUD-IA"
+              placeholder={turns.length ? tx.placeholderAgain : tx.placeholder}
+              aria-label={tx.inputLabel}
               enterKeyHint="send"
               autoComplete="off"
               disabled={leaving}
             />
-            <button type="submit" className="cmd-send" aria-label="Invia" disabled={!input.trim() || leaving}>
+            <button type="submit" className="cmd-send" aria-label={tx.send} disabled={!input.trim() || leaving}>
               <Icon name="arrow" size={19} />
             </button>
           </div>
@@ -270,15 +296,15 @@ export function Chat({
       </div>
 
       {menu === 'history' && (
-        <aside className="drawer" aria-label="Cronologia della conversazione">
+        <aside className="drawer" aria-label={tx.history}>
           <div className="drawer-head">
-            <strong>Cronologia</strong>
-            <button className="tool tool--icon" onClick={() => setMenu(null)} aria-label="Chiudi la cronologia">
+            <strong>{tx.history}</strong>
+            <button className="tool tool--icon" onClick={() => setMenu(null)} aria-label={tx.closeHistory}>
               <Icon name="close" size={16} />
             </button>
           </div>
           {turns.length === 0 ? (
-            <p className="drawer-empty">Ancora nessun messaggio in questa conversazione.</p>
+            <p className="drawer-empty">{tx.historyEmpty}</p>
           ) : (
             <ol>
               {turns.map((t) => (
@@ -291,20 +317,20 @@ export function Chat({
                     }}
                   >
                     <strong>{t.q}</strong>
-                    <small>{t.a ? 'Risposta di CLAUD-IA' : 'Chat non ancora attiva'}</small>
+                    <small>{t.a !== null ? tx.replied : tx.notActive}</small>
                   </button>
                 </li>
               ))}
             </ol>
           )}
-          <p className="drawer-note">La cronologia resta solo in questa finestra.</p>
+          <p className="drawer-note">{tx.historyNote}</p>
         </aside>
       )}
 
       <footer className="cc-foot">
-        <span>CLAUD-IA è un’assistente virtuale basata su intelligenza artificiale.</span>
-        <span>Personaggio generato con IA.</span>
-        <span>Anteprima dimostrativa: la chat non è ancora attiva.</span>
+        {tx.foot.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
       </footer>
     </div>
   );

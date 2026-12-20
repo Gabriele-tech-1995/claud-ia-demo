@@ -5,8 +5,6 @@
 
 export type Profile = 'pubblico' | 'cliente' | 'iv';
 
-export const PROFILE_LABEL: Record<Profile, string> = { pubblico: 'Pubblico', cliente: 'Cliente', iv: 'Incaricato di vendita' };
-
 export interface Session {
   name: string;
   profile: Profile;
@@ -31,10 +29,3 @@ export function signIn(login: string): Session {
 }
 export const GUEST: Session = { name: '', profile: 'pubblico', email: '' };
 
-export const LANGUAGES = [
-  { code: 'IT', name: 'Italiano', on: true },
-  { code: 'EN', name: 'English', on: false },
-  { code: 'DE', name: 'Deutsch', on: false },
-  { code: 'RO', name: 'Română', on: false },
-  { code: 'BG', name: 'Български', on: false },
-];

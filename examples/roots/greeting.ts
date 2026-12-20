@@ -7,6 +7,7 @@
  * L'ora arriva da `atmosphere/clock.ts` (quella del dispositivo, o simulata per le prove).
  */
 import type { Lang } from './entrance/locales';
+import { CHAT } from './chat/testi';
 
 export type Period = 'morning' | 'afternoon' | 'evening';
 
@@ -39,13 +40,14 @@ export const greetingFor = (lang: Lang, date: Date = new Date()) => GREETINGS[la
  * A notte fonda il saluto dopo l'accesso cambia tono, senza maschile né femminile:
  *   23:00–00:59 «Non si dorme stasera, Laura?» · 01:00–04:59 «Anche tu fai le ore piccole, Laura?»
  * Prima delle 23 resta il saluto della fascia. `before` va prima del nome, `after` chiude la frase.
+ * Le altre lingue: chat/testi.ts (`late`, `small`).
  */
 export interface Hello {
   before: string;
   after: string;
 }
-export function helloAt(hour: number, period: Period): Hello {
-  if (hour >= 23) return { before: 'Non si dorme stasera', after: '?' };
-  if (hour < 5) return { before: 'Anche tu fai le ore piccole', after: '?' };
-  return { before: GREETINGS.it[period].replace(/,$/, ''), after: '.' };
+export function helloAt(hour: number, period: Period, lang: Lang = 'it'): Hello {
+  if (hour >= 23) return CHAT[lang].late;
+  if (hour < 5) return CHAT[lang].small;
+  return { before: GREETINGS[lang][period].replace(/,$/, ''), after: CHAT[lang].dot };
 }

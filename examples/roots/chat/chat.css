@@ -53,6 +53,8 @@ button:disabled { cursor: default; }
 .cc-main { position: absolute; left: var(--side); width: var(--wide); top: calc(10vh + 12px); bottom: calc(5vh + 6px); display: flex; flex-direction: column; pointer-events: none; }
 .cc-main > * { pointer-events: auto; }
 .cc-hello { flex: none; margin: 0 0 2.2vh; font-family: var(--display); font-weight: 200; font-size: min(5.2vh, 3.3vw); line-height: 1.12; letter-spacing: -0.015em; min-height: 1.12em; pointer-events: none; }
+/* la frase d'invito (personality/): più piccola del saluto, così anche le frasi lunghe restano in due righe */
+.cc-invite { display: inline-block; margin-top: 0.22em; font-size: 0.64em; line-height: 1.18; letter-spacing: -0.01em; max-width: 24em; text-wrap: balance; }
 
 /* ── messaggio scritto e avviso (la chat non è ancora collegata) ── */
 .stage { flex: 0 1 auto; min-height: 0; margin-top: 0.4vh; overflow: hidden auto; scrollbar-width: none; padding: 6px 4px 26px;
@@ -124,7 +126,8 @@ button:disabled { cursor: default; }
   /* tutto sta sotto Claudia e sopra la linea della tastiera: saluto, casella per scrivere, poi le risposte.
      Così quando la tastiera si apre non si muove nulla */
   .cc-main { left: 14px; right: 14px; width: auto; top: calc(var(--hy) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); transition: top 1s var(--move); }
-  .cc-hello { font-size: clamp(20px, 3vh, 28px); margin-bottom: 10px; }
+  .cc-hello { font-size: clamp(20px, 3vh, 28px); margin-bottom: 8px; }
+  .cc-invite { font-size: 0.74em; line-height: 1.16; margin-top: 0.12em; }
   .stage { margin-top: 14px; padding-bottom: 18px; }
   .turn-q { font-size: 13.5px; margin-bottom: 14px; }
   .cmd-bar { height: 56px; padding: 0 6px 0 18px; }

@@ -625,3 +625,18 @@
   .th--roots .cc-name { animation: none; -webkit-mask-image: none; mask-image: none; }
   .th--roots .cc-name-swash path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ═════════ al primo messaggio la vista fa spazio alla conversazione ═════════
+   Il saluto resta (si rimpicciolisce con calma), la frase d'invito e la riga sotto si ritirano: nessun salto,
+   nessun pannello nuovo. Su telefono il saluto è già piccolo: si ritira solo l'invito. */
+.th--roots .cc-hello { transition: font-size 0.9s var(--ease), margin 0.9s var(--ease); }
+.th--roots .cc-invite { transition: font-size 0.9s var(--ease), opacity 0.45s ease, margin 0.9s var(--ease); }
+.th--roots .cc[data-turn='1'] .cc-invite { font-size: 0; opacity: 0; margin-top: 0; }
+.th--roots .cc-sub { max-height: 8em; overflow: hidden; transition: max-height 0.9s var(--ease), opacity 0.45s ease, margin 0.9s var(--ease); }
+.th--roots .cc[data-turn='1'] .cc-sub { max-height: 0; opacity: 0; margin-bottom: 0; }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .cc[data-turn='1'] .cc-hello { font-size: min(4vh, 2.5vw); margin-bottom: 1.4vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th--roots :is(.cc-hello, .cc-invite, .cc-sub) { transition: none; }
+}
