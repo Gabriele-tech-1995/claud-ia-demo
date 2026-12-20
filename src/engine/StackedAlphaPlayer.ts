@@ -52,6 +52,10 @@ export class StackedAlphaPlayer {
   private sources = new Map<string, EngineClipSource>();
   private videos = new Map<string, HTMLVideoElement>();
   private loading = new Map<string, Promise<void>>();
+  /** video ancora in download (non ancora in `videos`): per misurare quanto ne è arrivato o annullarlo */
+  private inflight = new Map<string, HTMLVideoElement>();
+  /** download annullati: la Promise di load() si rifiuta invece di registrare il video */
+  private cancelled = new WeakSet<HTMLVideoElement>();
   private objectUrls = new Map<string, string>();
 
   private current: Layer | null = null;
@@ -206,6 +210,54 @@ export class StackedAlphaPlayer {
   }
 
   /**
+   * Quanta parte della clip è già scaricata, dall'inizio (0..1). Una clip si può riprodurre senza fermarsi solo
+   * quando è (quasi) tutta nel buffer: `isLoaded` diventa vero anche dopo LOAD_TIMEOUT_MS, a download in corso.
+   */
+  bufferedFraction(name: string): number {
+    const v = this.videos.get(name) ?? this.inflight.get(name);
+    if (!v || !(v.duration > 0) || !Number.isFinite(v.duration)) return 0;
+    let end = 0;
+    const b = v.buffered;
+    for (let i = 0; i < b.length; i++) if (b.start(i) <= 0.1) end = Math.max(end, b.end(i));
+    return Math.min(1, end / v.duration);
+  }
+
+  /** vero quando la clip è scaricata per intero (riproducibile senza attese di rete) */
+  isBuffered(name: string) {
+    return this.bufferedFraction(name) >= 0.98;
+  }
+
+  /** si risolve con true quando la clip è tutta scaricata, con false allo scadere di `timeoutMs` o se è annullata */
+  whenBuffered(name: string, timeoutMs: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const check = () => {
+        if (this.disposed || !(this.videos.has(name) || this.inflight.has(name) || this.loading.has(name))) return resolve(false);
+        if (this.isBuffered(name)) return resolve(true);
+        if (performance.now() - t0 >= timeoutMs) return resolve(false);
+        setTimeout(check, 200);
+      };
+      check();
+    });
+  }
+
+  /**
+   * Annulla il download di una clip non in riproduzione e ne libera la memoria (es. l'entrata a cui si rinuncia
+   * su una rete lenta: la banda va alle clip che servono davvero). Un load() successivo la riscarica.
+   */
+  cancel(name: string) {
+    if (this.current?.name === name) return false;
+    const v = this.inflight.get(name);
+    if (v) {
+      this.cancelled.add(v);
+      this.inflight.delete(name);
+      this.loading.delete(name);
+      releaseVideo(v);
+    }
+    return v ? true : this.unload(name);
+  }
+
+  /**
    * Scarica una clip (idempotente: chiamate ripetute condividono la stessa Promise).
    * Si risolve quando il video è riproducibile, o dopo LOAD_TIMEOUT_MS (la clip finirà di caricarsi al play).
    * Si rifiuta se il video non è decodificabile o la rete fallisce.
@@ -241,6 +293,7 @@ export class StackedAlphaPlayer {
       v.crossOrigin = 'anonymous';
       v.disablePictureInPicture = true;
       v.src = url;
+      this.inflight.set(name, v);
 
       await new Promise<void>((res, rej) => {
         let settled = false;
@@ -258,7 +311,7 @@ export class StackedAlphaPlayer {
         const onOk = () => done();
         // alcuni browser mobili non emettono canplaythrough senza interazione: basta loadeddata
         const onData = () => setTimeout(onOk, 50);
-        const onErr = () => done(new Error(`clip "${name}" non caricata (${mediaErrorText(v.error)})`));
+        const onErr = () => done(new Error(this.cancelled.has(v) ? `clip "${name}" annullata` : `clip "${name}" non caricata (${mediaErrorText(v.error)})`));
         v.addEventListener('canplaythrough', onOk);
         v.addEventListener('loadeddata', onData);
         v.addEventListener('error', onErr);
@@ -266,9 +319,10 @@ export class StackedAlphaPlayer {
         v.load();
       });
 
-      if (this.disposed) {
+      if (this.inflight.get(name) === v) this.inflight.delete(name);
+      if (this.disposed || this.cancelled.has(v)) {
         releaseVideo(v);
-        throw new Error('player rilasciato');
+        throw new Error(this.disposed ? 'player rilasciato' : `clip "${name}" annullata`);
       }
       // errori successivi (decodifica a metà, rete persa durante lo streaming)
       v.addEventListener('error', () => this.onVideoError(name, v));
@@ -278,15 +332,18 @@ export class StackedAlphaPlayer {
     this.loading.set(name, p);
     p.then(
       () => {
-        this.loading.delete(name);
+        if (this.loading.get(name) === p) this.loading.delete(name);
         this.ev.onLoad?.(name);
       },
       (err) => {
-        this.loading.delete(name);
+        const own = this.loading.get(name) === p;
+        if (own) this.loading.delete(name);
         const u = this.objectUrls.get(name);
-        if (u) URL.revokeObjectURL(u);
-        this.objectUrls.delete(name);
-        if (!this.disposed) this.ev.onError?.(name, toError(err), false);
+        if (u && own) {
+          URL.revokeObjectURL(u);
+          this.objectUrls.delete(name);
+        }
+        if (!this.disposed && own) this.ev.onError?.(name, toError(err), false);
       },
     );
     return p;
@@ -547,6 +604,8 @@ export class StackedAlphaPlayer {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     for (const v of this.videos.values()) releaseVideo(v);
+    for (const v of this.inflight.values()) releaseVideo(v);
+    this.inflight.clear();
     this.videos.clear();
     this.loading.clear();
     for (const u of this.objectUrls.values()) URL.revokeObjectURL(u);

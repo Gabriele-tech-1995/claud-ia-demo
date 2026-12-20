@@ -19,6 +19,9 @@ import { Emitter } from './emitter';
 import { StateDirector, type DirectorHost } from './StateDirector';
 import type { AvatarEventMap, AvatarState, ControllerOptions, PlayOptions } from './types';
 
+/** le clip non essenziali si scaricano dopo questo silenzio (nessun tocco né tasto) */
+const LAZY_QUIET_MS = 8000;
+
 type Pending = { kind: 'state'; state: AvatarState } | { kind: 'play'; name: string; opts: PlayOptions; resolve: (o: PlayOutcome) => void };
 
 export class AvatarController {
@@ -196,39 +199,75 @@ export class AvatarController {
 
   // ─────────────────────────── precaricamento ───────────────────────────
 
+  /**
+   * Caricamento a priorità: le clip «eager» si scaricano UNA ALLA VOLTA, nell'ordine di configurazione (per
+   * Claudia: entrata, riposo, saluto), e la successiva parte solo quando la precedente è arrivata per intero.
+   * Così su una rete lenta la prima clip non divide la banda con le altre. Il controller è pronto (`ready`)
+   * appena la prima clip è utilizzabile; le altre continuano a scaricarsi dietro.
+   * Poi, solo se la rete lo consente (niente risparmio dati né rete lenta) e la pagina è in vista, le clip «lazy»
+   * si scaricano una alla volta nei momenti di inattività; altrimenti arrivano solo quando servono (play()).
+   */
   private async preloadEager(gen: number) {
     const eager = [...this.clips.values()].filter((c) => c.preload === 'eager').map((c) => c.name);
     const loaded: string[] = [];
     const failed: string[] = [];
     let n = 0;
-    await Promise.all(
-      eager.map((name) =>
-        this.player!.load(name).then(
-          () => loaded.push(name),
-          () => failed.push(name),
-        ).finally(() => {
-          if (gen === this.generation) this.emitter.emit('progress', { loaded: ++n, total: eager.length, name });
-        }),
-      ),
-    );
+    for (const name of eager) {
+      if (gen !== this.generation || !this.player) return;
+      const player = this.player;
+      if (!player.isLoaded(name)) {
+        try {
+          await player.load(name);
+          loaded.push(name);
+        } catch {
+          failed.push(name);
+        }
+      } else loaded.push(name);
+      if (gen !== this.generation) return;
+      this.emitter.emit('progress', { loaded: ++n, total: eager.length, name });
+      if (!this._ready) this.markReady(loaded, failed);
+      // la prossima clip parte quando questa è tutta arrivata (o dopo 25 s: non si resta bloccati per sempre)
+      if (player.isLoaded(name)) await player.whenBuffered(name, 25000);
+    }
     if (gen !== this.generation) return;
-    this._ready = true;
+    if (!this._ready) this.markReady(loaded, failed);
     if (eager.length > 0 && failed.length === eager.length)
       this.enterFallback('Nessuna clip principale caricata', new Error(`clip non caricate: ${failed.join(', ')}`));
-    this.emitter.emit('ready', { loaded, failed });
-    this.flushPending();
     if (this.opts.lazyStrategy === 'idle') this.scheduleLazy(gen);
   }
 
-  /** scarica le clip 'lazy' una alla volta quando il browser è inattivo */
+  private markReady(loaded: string[], failed: string[]) {
+    this._ready = true;
+    this.emitter.emit('ready', { loaded: [...loaded], failed: [...failed] });
+    this.flushPending();
+  }
+
+  /** scarica le clip 'lazy' una alla volta quando il browser è inattivo, la pagina è in vista e la rete lo consente */
   private scheduleLazy(gen: number) {
     const queue = [...this.clips.values()].filter((c) => (c.preload ?? 'lazy') === 'lazy').map((c) => c.name);
+    // «inattività» vera: nessun tocco né tasto da LAZY_QUIET_MS (chi sta usando la pagina ha la banda tutta per sé)
+    let last = performance.now();
+    const touch = () => (last = performance.now());
+    window.addEventListener('pointerdown', touch, { passive: true });
+    window.addEventListener('keydown', touch);
+    const stop = () => {
+      window.removeEventListener('pointerdown', touch);
+      window.removeEventListener('keydown', touch);
+    };
     const next = () => {
-      if (gen !== this.generation || !this.player) return;
+      if (gen !== this.generation || !this.player) return stop();
+      if (!networkAllowsPrefetch()) return stop(); // rete lenta o risparmio dati: le clip arriveranno solo al bisogno
+      const quiet = performance.now() - last;
+      if (document.hidden || quiet < LAZY_QUIET_MS) return void setTimeout(() => this.whenIdle(next), document.hidden ? 2000 : LAZY_QUIET_MS - quiet);
       const name = queue.shift();
-      if (!name) return;
-      if (this.player.isLoaded(name)) return next();
-      this.player.load(name).catch(() => undefined).finally(() => this.whenIdle(next));
+      if (!name) return stop();
+      const player = this.player;
+      if (player.isBuffered(name)) return next();
+      player
+        .load(name)
+        .then(() => player.whenBuffered(name, 25000))
+        .catch(() => undefined)
+        .finally(() => this.whenIdle(next));
     };
     this.whenIdle(next);
   }
@@ -242,6 +281,21 @@ export class AvatarController {
     const w = window as Window & { cancelIdleCallback?: (h: number) => void };
     if (w.cancelIdleCallback) w.cancelIdleCallback(this.idleHandle);
     clearTimeout(this.idleHandle);
+  }
+
+  /** quanta parte della clip è già scaricata (0..1) */
+  bufferedFraction(name: string) {
+    return this.player?.bufferedFraction(name) ?? 0;
+  }
+
+  /** vero se la clip è scaricata per intero: si può riprodurre senza attese di rete */
+  isBuffered(name: string) {
+    return this.player?.isBuffered(name) ?? false;
+  }
+
+  /** Annulla il download di una clip (es. un'entrata a cui si rinuncia) e lascia la banda alle altre. */
+  cancelLoad(name: string) {
+    return this.player?.cancel(name) ?? false;
   }
 
   /** Scarica subito le clip indicate (default: tutte). Si risolve quando sono pronte; rifiuta se una fallisce. */
@@ -361,6 +415,19 @@ export class AvatarController {
     this.director.setSpeaking(on);
   }
 
+  /**
+   * In scena senza entrata: il personaggio compare direttamente nella posa di riposo (rete lenta, movimento
+   * ridotto). Con il movimento ridotto non parte alcuna clip: resta l'immagine statica della posa neutra.
+   */
+  arriveStill(): Promise<void> {
+    if (this.pending?.kind === 'play') this.pending.resolve('interrupted');
+    this.pending = null;
+    const prev = this.director.current;
+    const p = this.director.arriveStill();
+    this.emitter.emit('statechange', { state: 'IDLE', prev });
+    return p;
+  }
+
   /** Riporta il personaggio fuori scena e rende di nuovo disponibile il gesto firma. */
   reset() {
     const prev = this.director.current;
@@ -390,4 +457,12 @@ export class AvatarController {
       clipDuration: (name) => self.player?.duration(name) ?? NaN,
     };
   }
+}
+
+/** niente scaricamenti anticipati con il risparmio dati attivo o su una rete lenta (Network Information API, dove c'è) */
+function networkAllowsPrefetch(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!c) return true;
+  if (c.saveData) return false;
+  return !['slow-2g', '2g', '3g'].includes(c.effectiveType ?? '');
 }

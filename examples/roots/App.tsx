@@ -27,14 +27,30 @@ import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
+// la posa neutra (60 KB) si chiede subito: se l'entrata tarda, Claudia compare ferma al suo posto senza attese
+if (typeof Image !== 'undefined') {
+  const pose = new Image();
+  pose.fetchPriority = 'high';
+  pose.src = CLAUDIA_FALLBACK_SRC;
+}
 const SHIFT_MS = 1100;
 
 export function App() {
   const avatar = useAvatarController(claudiaBundledConfig, { lazyStrategy: 'idle' });
   const world = useRef<HTMLDivElement>(null);
+  // diagnostica dei collaudi: quanto è arrivato di ogni clip (window.__clips())
+  useEffect(() => {
+    (window as unknown as { __clips?: () => Record<string, number> }).__clips = () =>
+      Object.fromEntries(avatar.clipNames.map((n) => [n, Math.round(avatar.bufferedFraction(n) * 100) / 100]));
+  }, [avatar]);
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
+  // la posa neutra statica (immagine leggera) quando Claudia arriva senza entrata: rete lenta o movimento ridotto
+  const [still, setStill] = useState(false);
+  const onArrival = useCallback((kind: 'wait' | 'walk' | 'still') => {
+    if (kind === 'still') setStill(true);
+  }, []);
   const [pres] = useState(presentazioneAttiva); // modalità presentazione per l'evento (?presentazione=1)
   const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
@@ -84,7 +100,7 @@ export function App() {
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
           <div className="rs-walk">
-            <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} posterWhileLoading={false} style={{ width: '100%', height: '100%' }} />
+            <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} posterWhileLoading={still} style={{ width: '100%', height: '100%' }} />
           </div>
         </div>
       </Scene>
@@ -112,6 +128,7 @@ export function App() {
           nameMark={<Lettering />}
           languages={(p) => <LivingBranch {...p} regia={regia} />}
           regia={regia}
+          onArrival={onArrival}
         />
       )}
       {pres ? <Presentazione avatar={avatar} regia={regia} clock={clock} atm={atm} inside={!!session} /> : clock.debug && <AtmosphereDebug clock={clock} atm={atm} />}

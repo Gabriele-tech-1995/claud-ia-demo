@@ -127,6 +127,21 @@ export class StateDirector {
     }
   }
 
+  /**
+   * In scena direttamente nella posa di riposo, senza entrata (che da OFFSTAGE → IDLE partirebbe da sola).
+   * Con il movimento ridotto non parte nessuna clip: resta la posa statica.
+   */
+  arriveStill(): Promise<void> {
+    const tok = ++this.token;
+    this.clearLife();
+    this.state = 'IDLE';
+    if (this.reduced) return Promise.resolve();
+    this.host.setVisible(true);
+    return this.play(this.ch.idle, { crossfade: 0 }).then(() => {
+      if (tok === this.token) this.scheduleLife(tok);
+    });
+  }
+
   /** Porta il personaggio in uno stato. La Promise si risolve quando la sequenza principale dello stato è finita. */
   setState(state: AvatarState): Promise<void> {
     const prev = this.state;

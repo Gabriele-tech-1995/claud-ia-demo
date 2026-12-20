@@ -67,10 +67,15 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
   const run = useRef(0);
   const [running, setRunning] = useState(false);
 
-  // tutte le clip caricate subito: in sala non si aspetta nulla
+  // in sala si precarica TUTTO, esplicitamente: il contatore conta solo le clip arrivate per intero
+  // (riproducibili senza attese di rete), ed è leggibile anche da codice in window.__presentazione
   useEffect(() => {
     const names = avatar.clipNames;
-    const tick = () => setLoaded(names.filter((n) => avatar.isLoaded(n)).length);
+    const tick = () => {
+      const full = names.filter((n) => avatar.isBuffered(n));
+      setLoaded(full.length);
+      (window as unknown as { __presentazione?: unknown }).__presentazione = { pronte: full, totale: names.length };
+    };
     void avatar.preload(names).then(tick, tick);
     const id = window.setInterval(tick, 700);
     return () => window.clearInterval(id);
@@ -173,7 +178,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       <div className="pres-head">
         <strong>Presentazione</strong>
         <small>
-          clip {loaded}/{avatar.clipNames.length} · P nasconde · 1–7 animazioni
+          {loaded < avatar.clipNames.length ? `precarico le clip: ${loaded}/${avatar.clipNames.length}` : `clip pronte ${loaded}/${avatar.clipNames.length}`} · P nasconde · 1–7 animazioni
         </small>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? '–' : '+'}

@@ -36,6 +36,8 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 
 /** tempi della sequenza (ms): brevi, e sempre saltabili */
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
+/** quanto si aspetta che la clip dell'entrata sia arrivata per intero, prima di rinunciarvi per questa sessione */
+const ARRIVAL_MS = 4000;
 const T = { opening: 650, out: 1900, pass: 700, settle: 2350, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
@@ -47,6 +49,7 @@ export function Entrance({
   nameMark,
   languages,
   regia,
+  onArrival,
 }: {
   avatar: AvatarController;
   /** l'elemento radice del mondo (per le variabili CSS misurate) */
@@ -61,6 +64,8 @@ export function Entrance({
   languages?: (p: { lang: Lang; setLang: (l: Lang) => void; t: Strings }) => ReactNode;
   /** la regia di Claudia (Roots): ascolto mentre si scrive */
   regia?: Regia | null;
+  /** come arriva Claudia: Roots mostra la posa statica quando si rinuncia all'entrata */
+  onArrival?: (kind: 'wait' | 'walk' | 'still') => void;
 }) {
   const { lang, setLang, t } = useLocale();
   const [first] = useState(() => !introSeen() && !prefersReduced());
@@ -80,19 +85,47 @@ export function Entrance({
   const [walkingNow, setWalkingNow] = useState(false); // per «Salta» ed Esc anche durante la camminata
   const [clear, setClear] = useState(here); // ha finito di entrare: titolo e accesso possono comparire
   const [inside, setInside] = useState(here); // Claudia è salita oltre l'orizzonte
-  const [ready, setReady] = useState(avatar.isLoaded('entrata') && avatar.isLoaded('riposo'));
+  // come arriva Claudia: con la sua entrata ('walk') o già al suo posto, ferma nella posa neutra ('still').
+  // L'entrata parte solo se la clip è arrivata per intero entro ARRIVAL_MS e la persona non ha ancora toccato nulla:
+  // mai un'entrata a scatti, tagliata dal bordo, o in ritardo dopo che si è cominciato a usare la pagina.
+  const [arrival, setArrival] = useState<'wait' | 'walk' | 'still'>(() => (here ? 'walk' : prefersReduced() ? 'still' : 'wait'));
   const root = world;
   const col = useRef<HTMLElement>(null);
   const insideRef = useRef(false);
   const leaving = useRef(false);
   const quiet = useRef(0);
 
-  useAvatarEvent(avatar, 'ready', () => setReady(true));
   useEffect(() => {
-    if (ready) return;
-    const id = setInterval(() => avatar.isLoaded('entrata') && avatar.isLoaded('riposo') && setReady(true), 300);
-    return () => clearInterval(id);
-  }, [avatar, ready]);
+    if (arrival !== 'wait') return;
+    const t0 = performance.now();
+    // i 4 s contano dall'apertura della pagina (performance.now() parte dalla navigazione), non dal montaggio:
+    // su una rete lenta il codice stesso arriva tardi. Almeno 1,2 s di attesa restano comunque.
+    const deadline = Math.max(ARRIVAL_MS, t0 + 1200);
+    (window as unknown as { __mount?: number }).__mount = Math.round(t0);
+    const giveUp = (why: string) => {
+      (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'still', why, ms: Math.round(performance.now()) };
+      avatar.cancelLoad('entrata'); // la banda va al riposo e al saluto
+      setArrival('still');
+    };
+    const touched = () => giveUp('interazione');
+    const opts = { capture: true, once: true } as const;
+    window.addEventListener('pointerdown', touched, opts);
+    window.addEventListener('keydown', touched, opts);
+    const id = window.setInterval(() => {
+      if (avatar.isBuffered('entrata')) {
+        (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'walk', ms: Math.round(performance.now()) };
+        setArrival('walk');
+      } else if (performance.now() > deadline) giveUp('rete lenta');
+    }, 120);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('pointerdown', touched, opts);
+      window.removeEventListener('keydown', touched, opts);
+    };
+  }, [arrival, avatar]);
+  useEffect(() => {
+    onArrival?.(arrival);
+  }, [arrival, onArrival]);
 
   // ── la sequenza dell'ambiente (solo alla prima visita) ──
   useEffect(() => {
@@ -114,7 +147,16 @@ export function Entrance({
   }, []);
 
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
-  const onStage = ready && stage !== 'opening';
+  const onStage = arrival === 'walk' && stage !== 'opening';
+  // senza entrata: Claudia è subito al suo posto, nella posa neutra; poi il riposo (o niente, col movimento ridotto)
+  useEffect(() => {
+    if (arrival !== 'still' || here) return;
+    markIntroSeen();
+    setInside(true);
+    setClear(true);
+    insideRef.current = true;
+    void avatar.arriveStill();
+  }, [arrival, avatar, here]);
   useEffect(() => {
     if (!onStage) return;
     let alive = true;
@@ -132,10 +174,8 @@ export function Entrance({
     (async () => {
       // Entra con la SUA animazione (clip «entrata»): si affaccia dal bordo sinistro dello schermo, esce allo
       // scoperto e cammina fino al banco. La figura si sposta seguendo il tempo del video (walk.ts).
-      if (prefersReduced()) {
-        setInside(true);
-        setClear(true);
-      } else {
+      // (con il movimento ridotto o una rete lenta non si arriva qui: Claudia compare ferma, vedi `arrival`)
+      {
         setInside(true);
         const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
         if (fig && root.current) {
@@ -156,7 +196,7 @@ export function Entrance({
       // appena arrivata saluta con la mano, una volta, poi resta a riposo
       insideRef.current = true;
       await avatar.setState('GREETING');
-      if (alive && !leaving.current && avatar.state === 'GREETING') void avatar.setState('IDLE');
+      if (alive && !leaving.current && (avatar.state as string) === 'GREETING') void avatar.setState('IDLE');
     })();
     return () => {
       alive = false;
