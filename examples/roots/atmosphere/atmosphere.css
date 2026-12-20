@@ -370,3 +370,6 @@
    sagoma, così quando il video la sostituisce il colore non salta */
 .th--roots [data-claudia-avatar]:has(> img)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--a-av-gain); mix-blend-mode: multiply;
   -webkit-mask: var(--poster) center / contain no-repeat; mask: var(--poster) center / contain no-repeat; }
+
+/* finché la foto dell'ora non è arrivata (rete lenta) la scena ha già il colore del momento, non l'avorio del giorno */
+.th--roots .rs-env { background-color: var(--a-ground-deep); }

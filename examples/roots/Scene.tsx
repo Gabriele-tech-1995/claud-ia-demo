@@ -29,10 +29,15 @@ function Light({ atm, front }: { atm: Atmosphere; front?: boolean }) {
   );
 }
 
+/** La foto del mattino fa da base mentre arriva quella dell'ora; di sera e di notte no: su rete lenta si
+ *  vedrebbe per qualche secondo un uliveto in pieno giorno. Meglio il colore scuro della scena (atmosphere.css). */
+const DARK = new Set(['crepuscolo', 'notte']);
+
 export function Scene({ children, atm, birds }: { children: ReactNode; atm: Atmosphere; birds: number }) {
+  const base = !(DARK.has(atm.from) && DARK.has(atm.to));
   return (
     <div className="th-env rs-env">
-      <img className="rs-photo" src={uliveto} alt="" aria-hidden />
+      {base && <img className="rs-photo" src={uliveto} alt="" aria-hidden />}
       <Light atm={atm} />
       {/* l'ambiente vivo: nel cielo (dietro monti e ulivi) e tra gli ulivi, sempre dietro Claudia e il banco */}
       <AmbientSky birds={birds} />
@@ -51,7 +56,7 @@ export function Scene({ children, atm, birds }: { children: ReactNode; atm: Atmo
       <div className="th-person">{children}</div>
       <div className="rs-sink" aria-hidden />
       <div className="th-globe" aria-hidden>
-        <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
+        {base && <img className="rs-photo rs-photo--front" src={uliveto} alt="" />}
         <Light atm={atm} front />
         <div className="rs-bench-light" />
         {/* sul banco: il riflesso satinato di Claudia e, la sera, un lume caldo davanti a lei */}
