@@ -6,6 +6,7 @@
 import { useEffect, useMemo, type RefObject } from 'react';
 import type { Clock } from './clock';
 import { atmosphereAt, cssVars, type Atmosphere } from './phases';
+import { seasonMood, seasonOf } from './season';
 
 export function useAtmosphere(root: RefObject<HTMLElement>, clock: Clock): Atmosphere {
   // un passo ogni due minuti circa: abbastanza fine da non vedersi, abbastanza raro da non pesare
@@ -18,6 +19,17 @@ export function useAtmosphere(root: RefObject<HTMLElement>, clock: Clock): Atmos
     for (const [name, value] of Object.entries(vars)) el.style.setProperty(name, value);
     el.dataset.atm = atm.mix < 0.5 ? atm.from : atm.to;
     el.dataset.tone = atm.tokens.dark ? 'scuro' : 'chiaro';
+    // quali parti dell'ambiente vivo servono adesso: le altre non vengono nemmeno disegnate
+    const t = atm.tokens;
+    el.dataset.amb = [t.stars > 0.01 && 'stelle', t.flies > 0.01 && 'lucciole', t.fog[3] > 0.01 && 'foschia'].filter(Boolean).join(' ');
   }, [root, atm]);
+  // la stagione pesa sull'ambiente vivo (lucciole, foschia, uccelli, brezza)
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const mood = seasonMood(clock.date);
+    el.dataset.season = seasonOf(clock.date);
+    for (const [name, value] of Object.entries(mood)) el.style.setProperty(`--s-${name}`, String(value));
+  }, [root, clock.date]);
   return atm;
 }

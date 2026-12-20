@@ -38,8 +38,22 @@
 @property --a-sun { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --a-rays { syntax: '<number>'; inherits: true; initial-value: 0.5; }
 @property --a-bench-light { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-sink { syntax: '<color>'; inherits: true; initial-value: rgba(40, 36, 20, 0); }
+@property --a-plate { syntax: '<color>'; inherits: true; initial-value: rgba(250, 246, 238, 0); }
+@property --a-plate-blur { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a-field-edge { syntax: '<color>'; inherits: true; initial-value: rgba(29, 42, 24, 0.1); }
+@property --a-ring { syntax: '<number>'; inherits: true; initial-value: 0.18; }
+@property --a-foot { syntax: '<color>'; inherits: true; initial-value: rgba(252, 248, 238, 0.5); }
+@property --a-cast-len { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-cast-a { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-cloud { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.5); }
+@property --a-fog { syntax: '<color>'; inherits: true; initial-value: rgba(250, 246, 238, 0); }
+@property --a-stars { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a-breeze { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-birds { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --a-flies { syntax: '<number>'; inherits: true; initial-value: 0; }
 
-.th--roots { --a-time: 2.4s; transition: --a-ink var(--a-time) ease, --a-ink-soft var(--a-time) ease, --a-name var(--a-time) ease, --a-stroke var(--a-time) ease, --a-halo var(--a-time) ease, --a-mist var(--a-time) ease, --a-mist-top var(--a-time) ease, --a-mist-far var(--a-time) ease, --a-surface var(--a-time) ease, --a-surface-top var(--a-time) ease, --a-panel var(--a-time) ease, --a-edge var(--a-time) ease, --a-shadow var(--a-time) ease, --a-accent var(--a-time) ease, --a-btn-a var(--a-time) ease, --a-btn-b var(--a-time) ease, --a-ground var(--a-time) ease, --a-ground-light var(--a-time) ease, --a-stone var(--a-time) ease, --a-ground-deep var(--a-time) ease, --a-rim var(--a-time) ease, --a-aura var(--a-time) ease, --a-pool var(--a-time) ease, --a-vignette var(--a-time) ease, --a-dark var(--a-time) ease, --a-av-bright var(--a-time) ease, --a-av-sat var(--a-time) ease, --a-av-warm var(--a-time) ease, --a-prop-bright var(--a-time) ease, --a-prop-sat var(--a-time) ease, --a-glow var(--a-time) ease, --a-sun var(--a-time) ease, --a-rays var(--a-time) ease, --a-bench-light var(--a-time) ease; }
+.th--roots { --a-time: 2.4s; transition: --a-ink var(--a-time) ease, --a-ink-soft var(--a-time) ease, --a-name var(--a-time) ease, --a-stroke var(--a-time) ease, --a-halo var(--a-time) ease, --a-mist var(--a-time) ease, --a-mist-top var(--a-time) ease, --a-mist-far var(--a-time) ease, --a-surface var(--a-time) ease, --a-surface-top var(--a-time) ease, --a-panel var(--a-time) ease, --a-edge var(--a-time) ease, --a-shadow var(--a-time) ease, --a-accent var(--a-time) ease, --a-btn-a var(--a-time) ease, --a-btn-b var(--a-time) ease, --a-ground var(--a-time) ease, --a-ground-light var(--a-time) ease, --a-stone var(--a-time) ease, --a-ground-deep var(--a-time) ease, --a-rim var(--a-time) ease, --a-aura var(--a-time) ease, --a-pool var(--a-time) ease, --a-vignette var(--a-time) ease, --a-dark var(--a-time) ease, --a-av-bright var(--a-time) ease, --a-av-sat var(--a-time) ease, --a-av-warm var(--a-time) ease, --a-prop-bright var(--a-time) ease, --a-prop-sat var(--a-time) ease, --a-glow var(--a-time) ease, --a-sun var(--a-time) ease, --a-rays var(--a-time) ease, --a-bench-light var(--a-time) ease, --a-sink var(--a-time) ease, --a-plate var(--a-time) ease, --a-plate-blur var(--a-time) ease, --a-field-edge var(--a-time) ease, --a-ring var(--a-time) ease, --a-foot var(--a-time) ease, --a-cast-len var(--a-time) ease, --a-cast-a var(--a-time) ease, --a-cloud var(--a-time) ease, --a-fog var(--a-time) ease, --a-stars var(--a-time) ease, --a-breeze var(--a-time) ease, --a-birds var(--a-time) ease, --a-flies var(--a-time) ease; }
 @media (prefers-reduced-motion: reduce) { .th--roots { --a-time: 0.01s; } }
 
 /* ── la fotografia nella luce dell'ora: due versioni sovrapposte che sfumano ── */
@@ -62,6 +76,10 @@
 /* la sera, un lume caldo sul banco davanti a Claudia: è la luce che la tiene visibile */
 .rs-pool { position: absolute; left: calc(var(--px) - 50 * var(--k)); width: calc(100 * var(--k)); top: var(--hy); height: calc(var(--S) * 0.2925); pointer-events: none;
   background: radial-gradient(50% 62% at 50% 0%, var(--a-pool), transparent 78%); }
+
+/* dove Claudia incontra il banco, la sera l'ombra sale: così non sembra appoggiata sopra la scena */
+.rs-sink { position: absolute; z-index: 1; left: calc(var(--px) - 34 * var(--k)); width: calc(68 * var(--k)); top: calc(var(--hy) - 30 * var(--k)); height: calc(30 * var(--k)); pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 100%, var(--a-sink), transparent 100%); }
 
 /* ── Claudia nella luce: correzione leggera, luce di contorno e alone nel colore dell'ora ── */
 .th--roots .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm))
@@ -102,7 +120,7 @@
   /* la grana e le venature della stessa pietra del banco, sopra il colore dell'ora: non una superficie piatta */
   .rs-ground::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hy) + var(--S) * 0.17); opacity: var(--a-stone);
     background: url('../assets/atmosfere/pietra.webp') 44% 0 / calc(var(--S) * 16 / 9) auto repeat-y;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1)); }
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1), rgba(0, 0, 0, 0.5) calc(var(--S) * 0.3), rgba(0, 0, 0, 0.12) calc(var(--S) * 0.5), transparent calc(var(--S) * 0.66)); mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--S) * 0.1), rgba(0, 0, 0, 0.5) calc(var(--S) * 0.3), rgba(0, 0, 0, 0.12) calc(var(--S) * 0.5), transparent calc(var(--S) * 0.66)); }
   /* e una luce morbida che scende da Claudia verso la conversazione */
   .rs-ground::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--hy) + var(--S) * 0.14); height: calc(var(--S) * 0.6);
     background: radial-gradient(70% 60% at 50% 0%, var(--a-ground-light), transparent 100%); }
@@ -121,10 +139,10 @@
 .th--roots .cc-loading { color: var(--a-ink-soft); }
 .th--roots .cc-hello::before { background: var(--a-halo); }
 
-.th--roots .cmd-bar { background: var(--a-surface); box-shadow: inset 0 1px 0 var(--a-surface-top), 0 18px 34px -20px var(--a-shadow), 0 2px 6px -1px var(--a-shadow); }
-.th--roots .cmd-bar:focus-within { box-shadow: inset 0 1px 0 var(--a-surface-top), 0 0 0 4px color-mix(in srgb, var(--a-accent) 18%, transparent), 0 18px 34px -20px var(--a-shadow); }
+.th--roots .cmd-bar { background: var(--a-surface); box-shadow: inset 0 0 0 1px var(--a-field-edge), inset 0 1px 0 var(--a-surface-top), 0 18px 34px -20px var(--a-shadow), 0 2px 6px -1px var(--a-shadow); }
+.th--roots .cmd-bar:focus-within { box-shadow: inset 0 0 0 1.5px var(--a-accent), inset 0 1px 0 var(--a-surface-top), 0 0 0 4px color-mix(in srgb, var(--a-accent) calc(var(--a-ring) * 100%), transparent), 0 18px 34px -20px var(--a-shadow); }
 .th--roots .cmd-bar input { color: var(--a-ink); caret-color: var(--a-accent); }
-.th--roots .cmd-bar input::placeholder { color: var(--a-ink-soft); opacity: 0.78; }
+.th--roots .cmd-bar input::placeholder { color: var(--a-ink-soft); opacity: calc(0.78 + 0.2 * var(--a-dark)); }
 .th--roots .cmd-leaf { color: var(--a-accent); }
 .th--roots .cmd-send { background: radial-gradient(circle at 35% 30%, var(--a-btn-a), var(--a-btn-b) 78%); box-shadow: 0 6px 14px -6px var(--a-shadow); }
 
@@ -136,13 +154,14 @@
 .th--roots .cc .pop, .th--roots .cc .drawer { background: var(--a-panel); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-edge), 0 30px 60px -28px var(--a-shadow); }
 .th--roots .cc .turn-q, .th--roots .cc .back { background: var(--a-surface); color: var(--a-ink); }
 
-/* ── i marchi: di sera passano al negativo ── */
-.rs-lockup-pair { position: relative; display: block; }
-.th--roots .rs-lockup-pair .rs-lockup-ia { opacity: calc(1 - var(--a-dark)); }
-.th--roots .rs-lockup-pair .rs-lockup-ia--neg { position: absolute; left: 0; top: 0; opacity: var(--a-dark); }
-/* di Evergreen Life abbiamo solo il marchio a colori: di sera lo mostriamo in bianco, senza ridisegnarlo */
-.th--roots .rs-lockup-co { filter: brightness(calc(1 - var(--a-dark))) invert(var(--a-dark)); }
-.th--roots .rs-lockup-sep { background: color-mix(in srgb, var(--a-ink) 30%, transparent); }
+/* ── i marchi: sempre gli originali, senza filtri. Di sera cambia solo ciò che sta dietro: l'ambiente si sfoca
+   in quel punto e una superficie neutra leggerissima, senza bordi, li tiene leggibili ── */
+.th--roots .rs-lockup { position: relative; isolation: isolate; }
+.th--roots .rs-lockup::before { content: ''; position: absolute; z-index: -1; inset: -80px -130px -46px -140px; pointer-events: none;
+  background: radial-gradient(farthest-side, var(--a-plate) 0, var(--a-plate) 46%, color-mix(in srgb, var(--a-plate) 45%, transparent) 70%, transparent 100%);
+  -webkit-backdrop-filter: blur(calc(var(--a-plate-blur) * 1px)); backdrop-filter: blur(calc(var(--a-plate-blur) * 1px));
+  -webkit-mask-image: radial-gradient(farthest-side, #000 0, #000 50%, transparent 86%); mask-image: radial-gradient(farthest-side, #000 0, #000 50%, transparent 86%); }
+.th--roots .rs-lockup-sep { background: rgba(23, 61, 42, 0.28); }
 
 /* ── pannello di prova (?atmosfera=prova) ── */
 .atm-debug { position: absolute; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); padding: 10px 14px 8px; border-radius: 16px;
@@ -152,6 +171,9 @@
 .atm-debug-row span { flex: 1; opacity: 0.8; }
 .atm-debug-row button { border: 0; border-radius: 999px; padding: 4px 10px; background: rgba(243, 236, 221, 0.16); color: inherit; font: inherit; }
 .atm-debug-row button:disabled { opacity: 0.4; }
+.atm-debug-set { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.atm-debug-set button { border: 0; border-radius: 999px; padding: 3px 9px; background: rgba(243, 236, 221, 0.12); color: inherit; font: inherit; font-size: 11px; }
+.atm-debug button[aria-pressed='true'] { background: #9ec470; color: #10141a; }
 .atm-debug input { display: block; width: 100%; margin: 6px 0 2px; accent-color: #9ec470; }
 .atm-debug small { opacity: 0.7; }
 
@@ -179,6 +201,7 @@
 .th--roots[data-tone='scuro'] .th-ctx-opts label { color: var(--a-ink-soft); }
 .th--roots[data-tone='scuro'] .th-ctx-opts label.on { color: #fbf7ee; background: radial-gradient(circle at 35% 30%, var(--a-btn-a), var(--a-btn-b) 80%); }
 .th--roots[data-tone='scuro'] .th-ctx small, .th--roots[data-tone='scuro'] .th-ctx legend, .th--roots[data-tone='scuro'] .th-demo { color: var(--a-ink-soft); text-shadow: 0 0 8px var(--a-halo); }
+/* il nome dentro il saluto è parte della frase: segue il colore del testo, come di giorno (i marchi veri, in alto, non cambiano mai) */
 .th--roots .rs-name-svg path { transition: fill 1.6s ease; }
 .th--roots[data-tone='scuro'] .rs-name-svg path[fill='#173D2A'] { fill: #fbf7ee; }
 .th--roots[data-tone='scuro'] .rs-name-svg path[fill='#5E9B3C'] { fill: #a9db7e; }
@@ -196,3 +219,85 @@
 .th--roots .rs-tree-base, .th--roots .rs-leaf > img { filter: brightness(var(--a-prop-bright)) saturate(var(--a-prop-sat)); }
 .th--roots[data-tone='scuro'] .th-scrim { background: rgba(8, 12, 22, 0.8); }
 .th--roots[data-tone='scuro'] .rs-leaf-name { color: var(--a-ink); }
+
+/* ═════════ l'ambiente vivo (atmosphere/Ambient.tsx) ═════════
+   Due riquadri sovrapposti alla fotografia, con le sue stesse misure: il cielo (ritagliato sulla sagoma del cielo,
+   così nuvole, stelle e uccelli passano dietro monti e ulivi) e l'uliveto (foschia e lucciole).
+   Solo trasformazioni e opacità. Niente puntatore, niente livelli sopra testi, marchi, Claudia o comandi. */
+.amb-sky, .amb-land { position: absolute; left: 50%; top: calc(var(--hy) - var(--S) * 0.7075); width: calc(var(--S) * 16 / 9); height: var(--S); transform: translateX(-52%); pointer-events: none; overflow: hidden; contain: strict; }
+.amb-sky { height: calc(var(--S) * 0.4); -webkit-mask: url('../assets/atmosfere/cielo.webp') 0 0 / 100% 100% no-repeat; mask: url('../assets/atmosfere/cielo.webp') 0 0 / 100% 100% no-repeat; }
+.amb-land { height: calc(var(--S) * 0.7075); }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) { .amb-sky, .amb-land { transform: translateX(-56%); } }
+
+/* nuvole: due veli a velocità diverse, nel colore dell'ora */
+.amb-cloud { position: absolute; left: 0; top: 3%; width: 200%; height: 46%; background: var(--a-cloud); will-change: transform;
+  -webkit-mask: url('../assets/atmosfere/nuvole.webp') 0 0 / 50% 100% repeat-x; mask: url('../assets/atmosfere/nuvole.webp') 0 0 / 50% 100% repeat-x; animation: ambDrift 520s linear infinite; }
+.amb-cloud--b { top: 20%; height: 30%; width: 320%; opacity: 0.7; -webkit-mask-size: 50% 100%; mask-size: 50% 100%; animation-duration: 830s; animation-delay: -310s; }
+@keyframes ambDrift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* stelle: poche, sopra quelle fisse della fotografia; ognuna col suo tempo */
+.amb-stars { position: absolute; inset: 0; }
+.th--roots:not([data-amb~='stelle']) .amb-stars, .th--roots:not([data-amb~='lucciole']) .amb-flies, .th--roots:not([data-amb~='foschia']) .amb-fog { display: none; }
+.amb-stars i { position: absolute; width: calc(var(--z) * 1px); height: calc(var(--z) * 1px); border-radius: 50%; background: #f1f5ff; box-shadow: 0 0 calc(var(--z) * 1.6px) rgba(196, 214, 255, 0.7);
+  opacity: var(--a-stars); animation: ambTwinkle var(--t) ease-in-out var(--d) infinite alternate, ambShimmer calc(var(--t) * 1.618) ease-in-out var(--d) infinite alternate; }
+@keyframes ambTwinkle { from { opacity: calc(var(--a-stars) * var(--low)); } to { opacity: var(--a-stars); } }
+@keyframes ambShimmer { from { scale: 0.82; } to { scale: 1.12; } }
+
+/* un piccolo stormo lontano, ogni tanto */
+.amb-flock { position: absolute; left: 0; width: 100%; height: 0; font-size: calc(var(--S) * 0.0105); color: rgba(46, 50, 58, 0.62); opacity: min(1, calc(var(--a-birds) * 2.5)); animation: ambCross var(--cross) linear both; }
+.amb-flock--left { animation-name: ambCrossLeft; }
+@keyframes ambCross { from { transform: translate(-16%, 0); } to { transform: translate(104%, calc(var(--S) * -0.035)); } }
+@keyframes ambCrossLeft { from { transform: translate(104%, 0); } to { transform: translate(-16%, calc(var(--S) * -0.03)); } }
+.amb-flock svg { position: absolute; width: calc(1em * var(--z)); height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transform-origin: 50% 62%; animation: ambWing var(--t) ease-in-out var(--d) infinite alternate; }
+@keyframes ambWing { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
+
+/* foschia dell'alba: bassa, a banchi, si dirada da sola mentre arriva il mattino */
+.amb-fog { position: absolute; left: 0; top: 36%; width: 200%; height: 40%; background: var(--a-fog); opacity: var(--s-fog, 1); will-change: transform;
+  -webkit-mask: url('../assets/atmosfere/nuvole.webp') 0 0 / 50% 100% repeat-x; mask: url('../assets/atmosfere/nuvole.webp') 0 0 / 50% 100% repeat-x; animation: ambDrift 380s linear infinite; }
+.amb-fog--b { top: 50%; height: 34%; width: 280%; animation-duration: 610s; animation-delay: -200s; animation-direction: reverse; }
+
+/* lucciole: rare, tra gli ulivi; vagano piano e si accendono ognuna col suo ritmo */
+.amb-flies { position: absolute; inset: 0; }
+.amb-fly { position: absolute; width: 0; height: 0; animation: ambRoam0 var(--t) ease-in-out var(--d) infinite alternate; }
+.amb-fly--1 { animation-name: ambRoam1; }
+.amb-fly--2 { animation-name: ambRoam2; }
+.amb-fly b { position: absolute; left: 0; top: 0; width: calc(var(--S) * 0.0042 * var(--z)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f6ffc2 0 34%, rgba(214, 240, 110, 0.5) 46%, rgba(214, 240, 110, 0) 72%); scale: 2.4; opacity: 0;
+  animation: ambBlink var(--b) ease-in-out var(--d) infinite; }
+@keyframes ambRoam0 { 0% { transform: translate(0, 0); } 30% { transform: translate(calc(var(--S) * 0.03), calc(var(--S) * -0.02)); } 62% { transform: translate(calc(var(--S) * 0.012), calc(var(--S) * -0.045)); } 100% { transform: translate(calc(var(--S) * 0.06), calc(var(--S) * -0.012)); } }
+@keyframes ambRoam1 { 0% { transform: translate(0, 0); } 24% { transform: translate(calc(var(--S) * -0.022), calc(var(--S) * -0.03)); } 70% { transform: translate(calc(var(--S) * -0.05), calc(var(--S) * 0.006)); } 100% { transform: translate(calc(var(--S) * -0.035), calc(var(--S) * -0.04)); } }
+@keyframes ambRoam2 { 0% { transform: translate(0, 0); } 40% { transform: translate(calc(var(--S) * 0.018), calc(var(--S) * 0.012)); } 75% { transform: translate(calc(var(--S) * -0.02), calc(var(--S) * -0.026)); } 100% { transform: translate(calc(var(--S) * 0.03), calc(var(--S) * -0.05)); } }
+@keyframes ambBlink { 0%, 54% { opacity: 0; } 62% { opacity: calc(var(--a-flies) * var(--s-flies, 1)); } 70% { opacity: calc(var(--a-flies) * var(--s-flies, 1) * 0.2); } 79% { opacity: calc(var(--a-flies) * var(--s-flies, 1) * 0.9); } 90%, 100% { opacity: 0; } }
+
+/* brezza irregolare: alle oscillazioni lente dei rami si somma una folata con un suo ritmo, più o meno forte secondo l'ora e la stagione */
+@keyframes rsGust { 0%, 100% { rotate: 0deg; } 9% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.9deg); } 15% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.25deg); } 22% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 1.3deg); } 34% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * -0.25deg); } 55% { rotate: 0deg; } 63% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.6deg); } 71% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * -0.4deg); } 84% { rotate: 0deg; } }
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .rs-branch { animation: rsSway 9s ease-in-out infinite alternate, rsGust 23s ease-in-out infinite; }
+  .th--roots[data-first='1'] .rs-branch { animation: rsBranchIn 1.7s var(--ease) both 0.2s, rsSway 9s ease-in-out infinite alternate 1.9s, rsGust 23s ease-in-out infinite 2.4s; }
+  .th--roots .rs-frond--a { animation: rsFrondA 11s ease-in-out infinite alternate, rsGust 31s ease-in-out -7s infinite; }
+  .th--roots .rs-frond--b { animation: rsFrondB 12s ease-in-out infinite alternate, rsGust 27s ease-in-out -15s infinite; }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+  .th--roots[data-view] .rs-branch { animation: rsGust 21s ease-in-out infinite; }
+  .th--roots[data-first='1'][data-view] .rs-branch { animation: thFade 1.2s ease both 0.4s, rsGust 21s ease-in-out infinite 1.6s; }
+  .th--roots .rs-frond--a { animation: rsGust 29s ease-in-out -9s infinite; }
+}
+
+/* pagina nascosta: l'ambiente si ferma. Meno movimento richiesto: resta fermo, con stelle e nuvole al loro posto */
+.th--roots[data-ambient='fermo'] :is(.amb-sky, .amb-land) *, .th--roots[data-ambient='fermo'] :is(.rs-branch, .rs-frond, .rs-rays, .rs-dapple, .rs-air i) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .amb-sky *, .amb-land *, .th--roots .rs-branch, .th--roots .rs-frond { animation: none !important; }
+  .amb-flock, .amb-flies { display: none; }
+}
+
+/* ── ombre sul banco coerenti con l'ora: lunghe e morbide con il sole basso, quasi assenti di notte ── */
+.th--roots .rs-bottle i { transform-origin: 22% 50%; transform: scaleX(var(--a-cast-len)); opacity: var(--a-cast-a); }
+.th--roots .rs-cast { opacity: calc(0.35 + 0.65 * var(--a-cast-a)); }
+.th--roots .rs-dapple { opacity: calc(0.13 * var(--a-cast-a)); }
+
+/* ── dichiarazioni in piccolo: contrasto localizzato, senza pannelli ── */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+  .th--roots .cc-foot, .th--roots .th-ai { isolation: isolate; color: var(--a-ink); }
+  .th--roots .cc-foot span { color: var(--a-ink); }
+  .th--roots .cc-foot::before, .th--roots .th-ai::before { content: ''; position: absolute; z-index: -1; inset: -12px -30px -10px -22px; border-radius: 18px; background: var(--a-foot); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+}

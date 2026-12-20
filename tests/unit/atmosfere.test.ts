@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sunTimes, PLACE } from '../../examples/roots/atmosphere/sun';
 import { atmosphereAt, cssVars, keyframes, PHASES, TOKENS } from '../../examples/roots/atmosphere/phases';
 import { periodOf } from '../../examples/roots/greeting';
+import { seasonMood, seasonOf } from '../../examples/roots/atmosphere/season';
 
 let failures = 0;
 const ok = (cond: boolean, msg: string) => {
@@ -46,6 +47,13 @@ const css = readFileSync('examples/roots/atmosphere/atmosphere.css', 'utf8'); //
 const mancanti = Object.keys(cssVars(TOKENS.mattina)).filter((v) => !css.includes(`@property ${v} `));
 ok(mancanti.length === 0, `tutte le variabili sono dichiarate${mancanti.length ? `: mancano ${mancanti.join(', ')}` : ''}`);
 ok(PHASES.every((p) => Object.keys(TOKENS[p]).length === Object.keys(TOKENS.mattina).length), 'tutti i momenti hanno gli stessi token');
+
+// stagioni e ambiente vivo: lucciole solo nella bella stagione, niente uccelli di notte, stelle solo col buio
+ok(seasonOf(new Date(2026, 0, 15)) === 'inverno' && seasonOf(new Date(2026, 6, 10)) === 'estate' && seasonOf(new Date(2026, 6, 10), -35) === 'inverno', 'stagioni (anche a emisferi invertiti)');
+ok(seasonMood(new Date(2026, 11, 20)).flies === 0 && seasonMood(new Date(2026, 5, 20)).flies === 1, "lucciole: nessuna a dicembre, tutte a giugno");
+ok(TOKENS.notte.birds === 0 && TOKENS.crepuscolo.birds === 0 && TOKENS.mattina.stars === 0 && TOKENS.pomeriggio.flies === 0, 'uccelli solo di giorno, stelle e lucciole solo col buio');
+// i marchi non vengono mai toccati: nessun filtro e nessuna versione in negativo nell'intestazione
+ok(!/rs-lockup-(co|ia)[^{]*\{[^}]*filter/.test(css) && !readFileSync('examples/roots/App.tsx', 'utf8').includes('logo-negativo'), "marchi dell'intestazione senza filtri né negativo");
 
 console.log(failures ? `\n${failures} test falliti` : '\nTutti i test superati');
 process.exit(failures ? 1 : 0);

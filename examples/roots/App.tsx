@@ -18,8 +18,9 @@ import { GREETINGS, helloAt, periodOf } from './greeting';
 import { useClock } from './atmosphere/clock';
 import { useAtmosphere } from './atmosphere/useAtmosphere';
 import { AtmosphereDebug } from './atmosphere/AtmosphereDebug';
+import { useAmbientPause } from './atmosphere/Ambient';
+import { seasonMood } from './atmosphere/season';
 import logo from './assets/marchio/logo.svg';
-import logoNegativo from './assets/marchio/logo-negativo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
@@ -34,6 +35,8 @@ export function App() {
   const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
+  useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
+  const birds = Math.round(atm.tokens.birds * seasonMood(clock.date).birds * 10) / 10;
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
@@ -69,7 +72,7 @@ export function App() {
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
     <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
-      <Scene atm={atm}>
+      <Scene atm={atm} birds={birds}>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
           <div className="rs-walk">
@@ -83,11 +86,8 @@ export function App() {
         <div className="th-brand rs-lockup">
           <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} />
           <i className="rs-lockup-sep" aria-hidden />
-          {/* di sera il marchio passa alla versione in negativo: le due sono sovrapposte e sfumano una nell'altra */}
-          <span className="rs-lockup-pair">
-            <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
-            <img className="rs-lockup-ia rs-lockup-ia--neg" src={logoNegativo} alt="" aria-hidden width={1797} height={456} />
-          </span>
+          {/* i due marchi restano sempre gli originali: di sera cambia solo lo sfondo dietro di loro */}
+          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
         </div>
       </header>
       <div className="th-scrim" aria-hidden />

@@ -3,7 +3,7 @@
  *   ?ora=21:30          un orario qualsiasi (anche solo «21»)
  *   ?ora=alba | mattina | pomeriggio | tramonto | crepuscolo | notte   (anche «sera» = tramonto)
  *   ?data=2026-06-21    un altro giorno dell'anno (cambia alba e tramonto)
- *   ?atmosfera=prova    mostra il cursore per scorrere le 24 ore
+ *   ?atmosfera=prova    pannello di diagnostica: ore, momenti, stagioni, giornata intera in pochi secondi
  * Niente di tutto questo tocca l'orologio del dispositivo.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -22,10 +22,9 @@ function simulatedDate(): Date | null {
   return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null;
 }
 
-function simulatedHour(sun: SunTimes): number | null {
-  const raw = (param('ora') ?? '').trim().toLowerCase();
-  if (!raw) return null;
-  const named: Record<string, number> = {
+/** L'ora tipica di ogni momento, per un certo giorno. */
+export function namedHours(sun: SunTimes): Record<string, number> {
+  return {
     alba: sun.sunrise - 0.1,
     mattina: sun.sunrise + 2,
     pomeriggio: sun.noon + 1.6,
@@ -34,6 +33,12 @@ function simulatedHour(sun: SunTimes): number | null {
     crepuscolo: sun.sunset + 0.55,
     notte: 23,
   };
+}
+
+function simulatedHour(sun: SunTimes): number | null {
+  const raw = (param('ora') ?? '').trim().toLowerCase();
+  if (!raw) return null;
+  const named = namedHours(sun);
   if (raw in named) return named[raw];
   const m = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(raw);
   if (!m) return null;
@@ -50,6 +55,10 @@ export interface Clock {
   debug: boolean;
   /** imposta un'ora simulata (null = torna all'orologio vero) */
   simulate: (hour: number | null) => void;
+  /** il giorno che decide alba, tramonto e stagione */
+  date: Date;
+  /** imposta un altro giorno (null = oggi) */
+  setDate: (date: Date | null) => void;
 }
 
 const now = () => {
@@ -58,7 +67,8 @@ const now = () => {
 };
 
 export function useClock(): Clock {
-  const date = useMemo(() => simulatedDate() ?? new Date(), []);
+  const [chosen, setDate] = useState<Date | null>(simulatedDate);
+  const date = useMemo(() => chosen ?? new Date(), [chosen]);
   const sun = useMemo(() => sunTimes(date), [date]);
   const [forced, setForced] = useState<number | null>(() => simulatedHour(sun));
   const [real, setReal] = useState(now);
@@ -73,5 +83,5 @@ export function useClock(): Clock {
       document.removeEventListener('visibilitychange', tick);
     };
   }, [forced]);
-  return { hour: forced ?? real, sun, simulated: forced !== null, debug: param('atmosfera') === 'prova', simulate: setForced };
+  return { hour: forced ?? real, sun, simulated: forced !== null, debug: param('atmosfera') === 'prova', simulate: setForced, date, setDate };
 }

@@ -14,6 +14,7 @@ import ramo from './assets/ramo.webp';
 import olife from './assets/olife.webp';
 import type { Atmosphere } from './atmosphere/phases';
 import { PHOTOS } from './atmosphere/photos';
+import { AmbientLand, AmbientSky } from './atmosphere/Ambient';
 
 /** La fotografia nella luce dell'ora: il momento in corso e, sopra, quello verso cui si sta andando. */
 function Light({ atm, front }: { atm: Atmosphere; front?: boolean }) {
@@ -28,11 +29,14 @@ function Light({ atm, front }: { atm: Atmosphere; front?: boolean }) {
   );
 }
 
-export function Scene({ children, atm }: { children: ReactNode; atm: Atmosphere }) {
+export function Scene({ children, atm, birds }: { children: ReactNode; atm: Atmosphere; birds: number }) {
   return (
     <div className="th-env rs-env">
       <img className="rs-photo" src={uliveto} alt="" aria-hidden />
       <Light atm={atm} />
+      {/* l'ambiente vivo: nel cielo (dietro monti e ulivi) e tra gli ulivi, sempre dietro Claudia e il banco */}
+      <AmbientSky birds={birds} />
+      <AmbientLand />
       <div className="th-dawn" aria-hidden />
       <div className="th-sun" aria-hidden />
       <div className="rs-rays" aria-hidden />
@@ -43,6 +47,7 @@ export function Scene({ children, atm }: { children: ReactNode; atm: Atmosphere 
       {/* le foglie che cadono dal ramo vivente: dietro Claudia e dietro il banco */}
       <div className="rs-fall" aria-hidden />
       <div className="th-person">{children}</div>
+      <div className="rs-sink" aria-hidden />
       <div className="th-globe" aria-hidden>
         <img className="rs-photo rs-photo--front" src={uliveto} alt="" />
         <Light atm={atm} front />
