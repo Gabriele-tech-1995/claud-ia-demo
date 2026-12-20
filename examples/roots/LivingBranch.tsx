@@ -152,6 +152,8 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
   const [gone, setGone] = useState<Record<number, boolean>>({});
   const [note, setNote] = useState<{ text: string; lang: Lang; n: number } | null>(null);
   const [open, setOpen] = useState(false);
+  // la lingua appena scelta: si vede subito (foglia, sigla, conferma) anche se il cambio vero arriva al culmine dello sguardo
+  const [chosen, setChosen] = useState<Lang | null>(null);
   const timers = useRef<number[]>([]);
   const chip = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -170,7 +172,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
   // la conferma resta qualche istante, poi si dissolve
   useEffect(() => {
     if (!note) return;
-    const id = window.setTimeout(() => setNote(null), 2600);
+    const id = window.setTimeout(() => setNote(null), 3600);
     return () => clearTimeout(id);
   }, [note]);
 
@@ -178,8 +180,16 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
    * Il cambio lingua è una piccola scena (direction/Regia.ts, `lingua`): la foglia si stacca, Claudia la guarda
    * (riposo 2), la lingua cambia quando lo sguardo è al culmine, poi lei torna frontale e accoglie.
    * Senza regia, con meno movimento o se Claudia è occupata: tutto subito.
+   * Il riscontro invece è immediato: la scelta si vede e la conferma compare nel momento del clic,
+   * così l'attesa si legge come parte della scena e non come lentezza dell'interfaccia.
    */
-  const scene = (commit: () => void, drop: () => void) => {
+  const scene = (l: Lang, drop: () => void) => {
+    setChosen(l);
+    confirm(l);
+    const commit = () => {
+      setLang(l);
+      setChosen((c) => (c === l ? null : c));
+    };
     if (regia) regia.lingua(commit, drop);
     else commit(), drop();
   };
@@ -190,10 +200,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
     const img = leafRefs.current[k];
     const busy = gone[k];
     scene(
-      () => {
-        setLang(l);
-        confirm(l);
-      },
+      l,
       () => {
         if (reduced() || busy || !img) return;
         // portata dal vento verso destra, oltre Claudia, che la segue con lo sguardo
@@ -210,10 +217,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
     setOpen(false);
     chip.current?.focus({ preventScroll: true });
     scene(
-      () => {
-        setLang(l);
-        confirm(l);
-      },
+      l,
       // la foglia si stacca dal ramo in alto a destra (dove Claudia si volta) e scende lungo il bordo, dietro di lei
       () => !reduced() && branchImg.current && fall(branchImg.current, SRC[k], -1, []),
     );
@@ -244,7 +248,8 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
     all[(at + keys[e.key] + all.length) % all.length].focus();
   };
 
-  const current = LANGS.find((l) => l.code === lang)!;
+  const shown = chosen ?? lang;
+  const current = LANGS.find((l) => l.code === shown)!;
   return (
     <>
       {/* computer: il ramo con le dieci foglie */}
@@ -258,8 +263,9 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
                 type="button"
                 lang={l.code}
                 className="rs-leaf"
-                aria-pressed={l.code === lang}
+                aria-pressed={l.code === shown}
                 aria-label={l.name}
+                data-chosen={l.code === chosen ? '1' : undefined}
                 data-gone={gone[k] ? '1' : '0'}
                 data-side={tx < ox ? 'l' : 'r'}
                 onClick={() => pickLeaf(k)}
@@ -286,13 +292,14 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${t.language}: ${current.name}. ${CHANGE[lang]}`}
+        data-chosen={chosen ? '1' : undefined}
         onClick={() => setOpen((o) => !o)}
       >
         <svg className="rs-chip-leaf" viewBox="0 0 12 24" aria-hidden>
           <path d="M6 0C11.4 6.6 11.4 16.4 6 24C.6 16.4.6 6.6 6 0Z" />
           <path d="M6 2.5V22" />
         </svg>
-        <span className="rs-chip-code">{lang}</span>
+        <span className="rs-chip-code">{shown}</span>
       </button>
       {open && (
         <div className="rs-sprig" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
@@ -309,7 +316,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
             <ul>
               {LANGS.map((l, k) => (
                 <li key={l.code} className={k % 2 ? 'r' : 'l'} style={{ ['--n' as string]: k } as CSSProperties}>
-                  <button type="button" lang={l.code} aria-pressed={l.code === lang} onClick={() => pickSprig(k)}>
+                  <button type="button" lang={l.code} aria-pressed={l.code === shown} onClick={() => pickSprig(k)}>
                     <span className="rs-sprig-leaf" style={{ ['--a' as string]: `${axis(k)}deg` } as CSSProperties}>
                       <img src={SRC[k]} alt="" draggable={false} />
                     </span>

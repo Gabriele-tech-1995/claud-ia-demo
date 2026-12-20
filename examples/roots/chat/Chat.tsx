@@ -205,6 +205,27 @@ export function Chat({
                 <small>{session.email || tx.guestAccess}</small>
                 <span className="acc-role">{profileLabel}</span>
               </div>
+              {/* telefono: la lingua sta qui, nel menu dell'account (su computer ha il suo menu nella barra) */}
+              <div className="acc-langs" role="group" aria-label={tx.language}>
+                <p className="pop-title">{tx.language}</p>
+                <div className="acc-langs-grid">
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.code}
+                      role="menuitemradio"
+                      lang={l.code}
+                      aria-checked={l.code === lang}
+                      className={l.code === lang ? 'on' : ''}
+                      onClick={() => {
+                        setLang(l.code);
+                        setMenu(null);
+                      }}
+                    >
+                      {l.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <p className="pop-note">{tx.demoNote}</p>
               <button role="menuitem" className="pop-exit" onClick={exit}>
                 <Icon name="logout" size={16} /> {tx.exit}
