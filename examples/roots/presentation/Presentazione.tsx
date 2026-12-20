@@ -5,7 +5,7 @@
  * avviare il percorso completo (accesso dimostrativo → saluto → messaggio → risposta → avviso) e azzerare tutto.
  * Si basa sulla diagnostica delle atmosfere e sulla regia: non c'è un secondo motore. Tutto avviene nella pagina,
  * senza servizi esterni; i dati di accesso del percorso sono dimostrativi e non escono dal browser.
- * Tasto P: nasconde o mostra il pannello (sul palco resta solo la scena).
+ * Tasto P: nasconde o mostra il pannello (sul palco resta solo la scena). Tasti 1–7: le animazioni, anche a pannello nascosto.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { AvatarController } from '../../../src/index';
@@ -80,6 +80,9 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.key === 'p' || e.key === 'P') setShown((s) => !s);
+      // 1–7: le sette animazioni anche a pannello nascosto (nell'ordine dei pulsanti)
+      const k = Number(e.key);
+      if (k >= 1 && k <= ANIMAZIONI.length) animaRef.current(ANIMAZIONI[k - 1].cue);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -91,6 +94,8 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
     else void regia?.dimostra(cue);
     setStatus(`Animazione: ${cue}`);
   };
+  const animaRef = useRef(anima);
+  animaRef.current = anima;
 
   const lingua = async () => {
     if (inside) return setStatus('Il cambio lingua con la foglia si mostra nella schermata d’ingresso.');
@@ -168,7 +173,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       <div className="pres-head">
         <strong>Presentazione</strong>
         <small>
-          clip {loaded}/{avatar.clipNames.length} · P nasconde
+          clip {loaded}/{avatar.clipNames.length} · P nasconde · 1–7 animazioni
         </small>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? '–' : '+'}

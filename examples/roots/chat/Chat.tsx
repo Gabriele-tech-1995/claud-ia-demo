@@ -142,6 +142,8 @@ export function Chat({
   };
   const exit = () => {
     setMenu(null);
+    // congedo: mentre la conversazione si ritira, Claudia sorride (se non l'ha appena fatto)
+    void regia?.positivo();
     setLeaving(true);
     setTimeout(onExit, LEAVE_MS);
   };
