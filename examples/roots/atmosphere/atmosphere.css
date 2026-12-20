@@ -249,6 +249,10 @@
 /* un piccolo stormo lontano, ogni tanto */
 .amb-flock { position: absolute; left: 0; width: 100%; height: 0; font-size: calc(var(--S) * 0.0105); color: rgba(46, 50, 58, 0.62); opacity: min(1, calc(var(--a-birds) * 2.5)); animation: ambCross var(--cross) linear both; }
 .amb-flock--left { animation-name: ambCrossLeft; }
+/* stormo già in volo (momento nello sguardo): parte a metà traversata e sfuma dalla foschia invece di apparire */
+.amb-flock--lead { animation: ambCross var(--cross) linear var(--lead) both, ambEmerge 1.2s ease-out both; }
+.amb-flock--lead.amb-flock--left { animation-name: ambCrossLeft, ambEmerge; }
+@keyframes ambEmerge { from { opacity: 0; } }
 @keyframes ambCross { from { transform: translate(-16%, 0); } to { transform: translate(104%, calc(var(--S) * -0.035)); } }
 @keyframes ambCrossLeft { from { transform: translate(104%, 0); } to { transform: translate(-16%, calc(var(--S) * -0.03)); } }
 .amb-flock svg { position: absolute; width: calc(1em * var(--z)); height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transform-origin: 50% 62%; animation: ambWing var(--t) ease-in-out var(--d) infinite alternate; }

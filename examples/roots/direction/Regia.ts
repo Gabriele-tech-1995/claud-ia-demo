@@ -31,7 +31,12 @@ export const REGIA = {
   /** cambio lingua: la lingua cambia quando lo sguardo è al culmine, e in ogni caso entro maxWaitMs */
   lingua: { maxWaitMs: 2700, commitAfterPeak: 0.35 },
   /** a volte, mentre a riposo guarda di lato, da quella parte succede qualcosa */
-  momentoSguardo: { probability: 0.35, cooldownMs: 75000 },
+  /**
+   * Il momento nello sguardo. Lo stormo nasce già avviato (`stormoLead`, frazione della traversata) e sfuma dalla foschia
+   * mentre lei si volta, così al culmine dello sguardo è davvero nel cielo dalla sua parte (non ancora fuori dal bordo);
+   * la stella parte poco dopo l'inizio del voltarsi (`stellaDopoS`) e si spegne mentre lei la sta ancora guardando.
+   */
+  momentoSguardo: { probability: 0.35, cooldownMs: 75000, stormoLead: 0.22, stellaDopoS: 0.35 },
 } as const;
 
 export type Layout = 'desktop' | 'mobile';
@@ -42,6 +47,8 @@ export interface MomentoEvent {
   side?: 'l' | 'r';
   /** chi l'ha chiesto: il calendario del paesaggio, lo sguardo di Claudia, la modalità presentazione */
   reason: 'calendario' | 'sguardo' | 'presentazione';
+  /** solo stormo: quanta parte della traversata ha già fatto quando compare (0 = entra dal bordo) */
+  lead?: number;
 }
 
 /** ciò che la Regia usa del controller (AvatarController lo soddisfa) */
@@ -212,7 +219,10 @@ export class Regia {
     if (!kind) return;
     this.momentAt = t;
     // il momento arriva mentre lei comincia a voltarsi, così lo «scopre» con lo sguardo
-    this.later(() => this.opts.onMomento({ kind, side: CLAUDIA_SGUARDO.side, reason: 'sguardo' }), CLAUDIA_SGUARDO.start * 1000 - 300);
+    const m = REGIA.momentoSguardo;
+    const at = kind === 'stella' ? (CLAUDIA_SGUARDO.start + m.stellaDopoS) * 1000 : CLAUDIA_SGUARDO.start * 1000 - 300;
+    const lead = kind === 'stormo' ? m.stormoLead : undefined;
+    this.later(() => this.opts.onMomento({ kind, side: CLAUDIA_SGUARDO.side, reason: 'sguardo', lead }), at);
     this.note(`momento: ${kind} dove guarda Claudia`);
   }
 

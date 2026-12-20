@@ -255,10 +255,14 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    RIFINITURA FINALE
    ═══════════════════════════════════════════════════════════════════════════ */
-/* foglie e pulviscolo restano nel paesaggio: non passano sopra le parole (a sinistra) né sul banco */
-.th--roots .rs-air { -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh); mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* foglie e pulviscolo restano nel paesaggio: non passano sopra le parole (a sinistra) né sul banco,
+   e non attraversano mai il volto di Claudia: davanti a lei restano sul corpo, ma intorno al viso
+   (un ovale morbido che segue la figura in ogni formato) si dissolvono prima di arrivarci */
+.th--roots .rs-air {
+  --face: radial-gradient(calc(var(--fh) * 0.105) calc(var(--fh) * 0.14) at var(--px) calc(var(--hy) - var(--fh) * var(--vis) + var(--fh) * 0.175), transparent 64%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh), var(--face); mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh), var(--face); -webkit-mask-composite: source-in; mask-composite: intersect; }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) {
-  .th--roots .rs-air { -webkit-mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)); mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)); }
+  .th--roots .rs-air { -webkit-mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)), var(--face); mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)), var(--face); }
 }
 
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) {

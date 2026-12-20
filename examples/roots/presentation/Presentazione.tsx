@@ -194,7 +194,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
             <button type="button" onClick={lingua}>
               Cambio lingua (foglia)
             </button>
-            <button type="button" onClick={() => emitMomento({ kind: 'stormo', side: 'r', reason: 'presentazione' })}>
+            <button type="button" onClick={() => emitMomento({ kind: 'stormo', side: 'r', reason: 'presentazione', lead: 0.22 })}>
               Stormo
             </button>
             <button type="button" onClick={() => emitMomento({ kind: 'folata', side: 'l', reason: 'presentazione' })}>

@@ -5,7 +5,7 @@
  * CSS: qui non c'è nessun colore. I movimenti sono solo trasformazioni e opacità (li fa la scheda grafica),
  * si fermano quando la pagina è nascosta e non partono se la persona ha chiesto meno movimento.
  */
-import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { onMomento } from './moments';
 import type { MomentoEvent } from '../direction/Regia';
 
@@ -37,18 +37,45 @@ interface Flock {
   top: number;
   toLeft: boolean;
   cross: number;
+  lead: number;
   birds: Array<{ x: number; y: number; size: number; beat: number; delay: number }>;
 }
 
-function newFlock(id: number, side?: 'l' | 'r'): Flock {
+/**
+ * Dove guarda Claudia, in frazione della larghezza del cielo: il punto a `k` larghezze della figura dal centro,
+ * dalla parte `side`. Il cielo è più largo dello schermo su telefono, quindi si misura sul posto. null se non c'è la figura.
+ */
+function gazeFraction(sky: HTMLElement | null, side: 'l' | 'r', k: number): number | null {
+  const fig = document.querySelector('.th-figure')?.getBoundingClientRect();
+  const box = sky?.getBoundingClientRect();
+  if (!fig || !box || !box.width || !fig.width) return null;
+  // su telefono la figura riempie lo schermo e il ramo vivente occupa l'angolo in alto: si resta più vicini alla testa
+  const kk = fig.width > innerWidth * 0.6 ? k * 0.5 : k;
+  const x = fig.left + fig.width / 2 + (side === 'r' ? 1 : -1) * kk * fig.width;
+  return (Math.min(innerWidth - 24, Math.max(24, x)) - box.left) / box.width;
+}
+
+/** ritardo tra l'arrivo del momento nello sguardo e il culmine dello sguardo (Regia: inizio − 0,3 s → culmine) */
+const PEAK_AFTER_S = 1.3;
+
+function newFlock(id: number, side?: 'l' | 'r', lead = 0, sky: HTMLElement | null = null): Flock {
   const r = Math.random;
+  const cross = AMBIENT.flockCross[0] + r() * (AMBIENT.flockCross[1] - AMBIENT.flockCross[0]);
+  if (lead > 0 && side) {
+    // al culmine dello sguardo lo stormo è nel cielo dove lei guarda, in qualsiasi formato (ambCross / ambCrossLeft)
+    const g = gazeFraction(sky, side, 0.25);
+    if (g !== null) lead = Math.min(0.9, Math.max(0, (side === 'r' ? (1.04 - g) / 1.2 : (g + 0.16) / 1.2) - PEAK_AFTER_S / cross));
+  }
   const n = Math.round(AMBIENT.flockSize[0] + r() * (AMBIENT.flockSize[1] - AMBIENT.flockSize[0]));
   return {
     id,
-    top: 16 + r() * 40,
+    // già in volo (sguardo): una quota libera dalle fronde in primo piano, sopra i monti
+    top: lead > 0 ? 34 + r() * 14 : 16 + r() * 40,
     // «side» è la parte del cielo dove deve farsi vedere: lo stormo arriva da lì e la attraversa verso il centro
     toLeft: side ? side === 'r' : r() < 0.5,
-    cross: AMBIENT.flockCross[0] + r() * (AMBIENT.flockCross[1] - AMBIENT.flockCross[0]),
+    cross,
+    // già avviato: compare a metà strada sfumando dalla foschia (vedi .amb-flock--lead), senza scatti
+    lead: lead > 0 ? lead * cross : 0,
     // una formazione larga e disordinata, non una freccia perfetta
     birds: Array.from({ length: n }, (_, k) => ({ x: k * 1.5 + r() * 1.1, y: Math.abs(k - n / 2) * 1.1 + r() * 2.2, size: 0.75 + r() * 0.45, beat: 0.62 + r() * 0.3, delay: -r() })),
   };
@@ -63,20 +90,23 @@ export const AmbientSky = memo(function AmbientSky({ birds }: { birds: number })
   const [flock, setFlock] = useState<Flock | null>(null);
   const [meteor, setMeteor] = useState<{ id: number; x: number; y: number; side: 'l' | 'r' } | null>(null);
   const day = birds > 0.2;
+  const skyRef = useRef<HTMLDivElement>(null);
   // i momenti arrivano dal calendario del paesaggio o dalla regia di Claudia (atmosphere/moments.ts)
   useEffect(() => {
     let n = 0;
     return onMomento((m: MomentoEvent) => {
-      if (m.kind === 'stormo' && (day || m.reason === 'presentazione')) setFlock(newFlock(++n, m.side));
+      if (m.kind === 'stormo' && (day || m.reason === 'presentazione')) setFlock(newFlock(++n, m.side, m.lead, skyRef.current));
       if (m.kind === 'stella') {
         // bassa, sopra i monti dalla parte indicata: una scia breve che si spegne prima dell'orizzonte
-        const x = m.side === 'l' ? 28 + Math.random() * 18 : 62 + Math.random() * 22;
+        // per la regia: accanto alla figura dalla parte dove guarda, così si vede anche su telefono
+        const g = m.reason === 'calendario' ? null : gazeFraction(skyRef.current, m.side ?? 'r', 0.18 + Math.random() * 0.2);
+        const x = g !== null ? g * 100 : m.side === 'l' ? 28 + Math.random() * 18 : 62 + Math.random() * 22;
         setMeteor({ id: ++n, x, y: 14 + Math.random() * 22, side: m.side ?? 'r' });
       }
     });
   }, [day]);
   return (
-    <div className="amb-sky" aria-hidden>
+    <div className="amb-sky" ref={skyRef} aria-hidden>
       <i className="amb-cloud amb-cloud--a" />
       <i className="amb-cloud amb-cloud--b" />
       <div className="amb-stars">
@@ -88,7 +118,7 @@ export const AmbientSky = memo(function AmbientSky({ birds }: { birds: number })
         <i key={meteor.id} className={`amb-meteor amb-meteor--${meteor.side}`} style={vars({ left: `${meteor.x}%`, top: `${meteor.y}%` })} onAnimationEnd={() => setMeteor(null)} />
       )}
       {flock && (
-        <div key={flock.id} className={`amb-flock${flock.toLeft ? ' amb-flock--left' : ''}`} style={vars({ top: `${flock.top}%`, '--cross': `${flock.cross}s` })} onAnimationEnd={(e) => e.target === e.currentTarget && setFlock(null)}>
+        <div key={flock.id} className={`amb-flock${flock.toLeft ? ' amb-flock--left' : ''}${flock.lead ? ' amb-flock--lead' : ''}`} style={vars({ top: `${flock.top}%`, '--cross': `${flock.cross}s`, '--lead': `${-flock.lead}s` })} onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName.startsWith('ambCross') && setFlock(null)}>
           {flock.birds.map((b, k) => (
             <svg key={k} viewBox="0 0 20 8" style={vars({ left: `${b.x}em`, top: `${b.y}em`, '--z': b.size, '--t': `${b.beat}s`, '--d': `${b.delay}s` })}>
               <path d="M1 5 Q5.5 0.5 10 5 Q14.5 0.5 19 5" />

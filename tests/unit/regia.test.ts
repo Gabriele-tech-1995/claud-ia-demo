@@ -189,6 +189,7 @@ async function main() {
     host.emit('clipstart', { name: 'riposo2', loop: false, state: 'IDLE' });
     await wait(700);
     ok(momenti.length === 1 && momenti[0].kind === 'stormo' && momenti[0].side === 'r', 'sguardo a riposo: stormo dalla parte dove guarda');
+    ok((momenti[0]?.lead ?? 0) > 0, 'sguardo: lo stormo è già in volo, al culmine è nel cielo dalla sua parte');
     advance(20_000);
     host.emit('clipstart', { name: 'riposo2', loop: false, state: 'IDLE' });
     await wait(700);
@@ -196,6 +197,8 @@ async function main() {
     regia.dispose();
     const n = setup({ birds: 0, stars: 0.9, random: 0.1 });
     n.host.emit('clipstart', { name: 'riposo2', loop: false, state: 'IDLE' });
+    await wait(700);
+    ok(n.momenti.length === 0, 'stella: non prima che lei cominci a voltarsi');
     await wait(700);
     ok(n.momenti[0]?.kind === 'stella', 'col buio: una stella cadente invece dello stormo');
     n.regia.dispose();
