@@ -9,6 +9,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 @property --hy { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --fh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --bd { syntax: '<number>'; inherits: true; initial-value: 0.012; }
 
 .th {
   --u: 1vh; /* su smartphone diventa 1dvh: l'altezza davvero visibile, barre del browser comprese */

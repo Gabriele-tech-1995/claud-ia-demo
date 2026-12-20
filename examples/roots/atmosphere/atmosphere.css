@@ -117,7 +117,8 @@
   /* comparsa morbida: si posa sul banco (scala dal fondo) e affiora piano, senza scatto */
   /* posizione e misura vengono solo da --hy e --fh, che si animano con la scena: la bottiglia scorre e si rimpicciolisce insieme a Claudia, appoggiata al banco (niente transizione propria su top/left, che la faceva restare indietro) */
   .th--roots .rs-bottle { transition: translate 0.6s ease-out, scale 1.4s var(--ease) 0.2s, opacity 1.4s ease 0.2s; }
-  .th--roots[data-view='inside'] .rs-bottle { left: calc(var(--px) + 24vw); top: calc(var(--hy) + var(--S) * 0.052 - 17 * var(--k)); }
+  /* dentro il banco si vede più profondo: la bottiglia sta più avanti sul piano (--bd), nello stesso istante in cui cambia la scena */
+  .th--roots[data-view='inside'] .rs-bottle { --bd: 0.052; left: calc(var(--px) + min(24vw, var(--fh) * 0.19)); }
   .th--roots .rs-bottle .rs-bottle-mirror { opacity: 0.55; -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); }
   .rs-ground { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
     background: linear-gradient(180deg, transparent calc(var(--hy) + var(--S) * 0.15), var(--a-ground) calc(var(--hy) + var(--S) * 0.262), var(--a-ground) calc(var(--hy) + var(--S) * 0.32), var(--a-ground-deep) 100%); }
