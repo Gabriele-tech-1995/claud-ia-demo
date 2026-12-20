@@ -114,7 +114,7 @@ button:disabled { cursor: default; }
 
 /* ═══════════ SMARTPHONE (e schermi verticali) ═══════════
    Claudia in alto, la conversazione sotto, la capsula per scrivere in fondo, sempre sopra la tastiera. */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .cc { --side: 16px; --wide: auto; }
   .cc-tools { top: 12px; right: 12px; gap: 6px; }
   .ai-long, .who-text, .pop-wrap--lang { display: none; }

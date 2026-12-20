@@ -8,8 +8,8 @@ import { Calendario, emitMomento, type MomentiEnv } from '../atmosphere/moments'
 import { Regia } from './Regia';
 
 const media = (q: string) => window.matchMedia?.(q).matches ?? false;
-/** la stessa soglia del ramo delle lingue (skin.css): sotto, rametto in alto a destra; sopra, ramo a sinistra */
-export const ROOTS_PHONE = '(max-aspect-ratio: 3/2), (max-width: 760px)';
+/** la stessa soglia del ramo delle lingue (skin.css): telefono in verticale o in orizzontale (altezza ≤ 500 px) → rametto in alto a destra; computer → ramo a sinistra */
+export const ROOTS_PHONE = '(max-aspect-ratio: 3/2), (max-width: 760px), (max-height: 500px)';
 
 /** `env` è letto a ogni momento (cambia con l'ora): uccelli, brezza e stelle permessi adesso */
 export function useRegia(avatar: AvatarController, env: MomentiEnv): Regia | null {

@@ -15,6 +15,7 @@ import { AtmosphereDebug } from '../atmosphere/AtmosphereDebug';
 import { emitMomento } from '../atmosphere/moments';
 import { LANGS } from '../entrance/locales';
 import type { Regia } from '../direction/Regia';
+import { ROOTS_PHONE } from '../direction/useRegia';
 import type { ClaudiaCue } from '../../../src/config/claudia';
 
 export const presentazioneAttiva = () => {
@@ -61,7 +62,7 @@ async function waitFor(sel: string, alive: () => boolean, ms = 12000) {
 export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: AvatarController; regia: Regia | null; clock: Clock; atm: Atmosphere; inside: boolean }) {
   const [shown, setShown] = useState(true);
   // su telefono parte chiuso: la scena resta visibile, si apre con +
-  const [open, setOpen] = useState(() => !window.matchMedia?.('(max-aspect-ratio: 3/2), (max-width: 760px)').matches);
+  const [open, setOpen] = useState(() => !window.matchMedia?.(ROOTS_PHONE).matches);
   const [status, setStatus] = useState('');
   const [loaded, setLoaded] = useState(0);
   const run = useRef(0);

@@ -154,19 +154,22 @@
 .th--roots .cc-foot { color: rgba(29, 42, 24, 0.6); }
 
 /* schermi larghi: mentre Claudia entra dal bordo sinistro e attraversa, il velo di luce si fa da parte; torna con il testo */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .rs-veil, .th--roots .th-shade { transition: opacity 1.6s ease; }
   .th--roots[data-view='entrance']:not([data-clear='1']) .th-shade { opacity: 0; }
   .th--roots[data-view='entrance']:not([data-clear='1']) .rs-veil { opacity: 0.35; }
 }
 
 /* ═════════ SMARTPHONE: stessa disposizione; il testo sta sul banco, che si schiarisce verso il basso ═════════ */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .rs-veil { background: linear-gradient(180deg, rgba(246, 240, 226, 0.82), rgba(246, 240, 226, 0) 15%); }
   /* resta visibile solo il piano del banco; subito sotto la pietra diventa carta, dove si legge */
   .th--roots .th-shade { background: linear-gradient(180deg, rgba(243, 236, 221, 0) calc(var(--hy) + var(--S) * 0.05), rgba(243, 236, 221, 0.9) calc(var(--hy) + var(--S) * 0.105), #f3ecdd calc(var(--hy) + var(--S) * 0.17)); }
   /* il ramo resta in alto a destra e passa DIETRO a Claudia: il suo viso è sempre libero */
-  .rs-branch, .th--roots[data-view='inside'] .rs-branch { z-index: 0; left: auto; right: calc(-15 * var(--k)); top: calc(5 * var(--k)); width: calc(46 * var(--k)); transform: scaleX(-1); transform-origin: 50% 50%; animation: none; }
+  /* …e non tocca mai i marchi: il suo bordo sinistro resta almeno 8 px oltre la capsula (fine capsula: --lk-end).
+     Sui telefoni stretti il ramo si accorcia invece di sovrapporsi */
+  .th--roots { --lk-end: 280px; }
+  .rs-branch, .th--roots[data-view='inside'] .rs-branch { z-index: 0; left: auto; right: calc(-15 * var(--k)); top: calc(5 * var(--k)); width: min(calc(46 * var(--k)), calc(100vw + 15 * var(--k) - var(--lk-end) - 8px)); transform: scaleX(-1); transform-origin: 50% 50%; animation: none; }
   .rs-photo { transform: translateX(-56%); transition: none; }
   .rs-frond--a { left: calc(-44 * var(--k)); right: auto; bottom: auto; top: calc(var(--hy) - 40 * var(--k)); width: calc(64 * var(--k)); transform: rotate(24deg); animation: none; z-index: 0; }
   .rs-frond--b { display: none; }
@@ -181,7 +184,7 @@
 
 /* fotografia più viva e nitida; nella sfumatura a sinistra, l'ombra chiara di un ramo */
 .th--roots .rs-photo { filter: saturate(1.16) contrast(1.04); }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .rs-branch-shadow { z-index: 0; left: 21vw; top: -3vh; width: 30vw; filter: blur(5px) saturate(0.35) brightness(1.75); opacity: 0.34; }
   .th--roots[data-view='inside'] .rs-branch-shadow { opacity: 0.22; }
 }
@@ -191,7 +194,7 @@
    Un bagliore caldo color crema che nasce dall'angolo in alto a sinistra e si spegne nel paesaggio con un
    contorno morbido e irregolare; dentro, i raggi del sole e le ombre delle foglie che si muovono piano.
    ═══════════════════════════════════════════════════════════════════════════ */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .rs-veil { background:
       radial-gradient(62% 78% at 0% 0%, rgba(255, 248, 228, 0.98) 0%, rgba(255, 246, 224, 0.93) 32%, rgba(255, 244, 220, 0.6) 58%, rgba(255, 244, 220, 0) 82%),
       radial-gradient(46% 62% at 4% 100%, rgba(253, 246, 230, 0.82) 0%, rgba(253, 246, 230, 0.5) 46%, rgba(253, 246, 230, 0) 80%),
@@ -236,7 +239,7 @@
 .th--roots .rs-rays { transition: opacity 1.2s ease; }
 
 /* su telefono, senza puntatore */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   /* la foto resta un'immagine semplice (niente animazioni né livelli propri): su Safari per iPhone un livello
      animato che cambia misura veniva ridisegnato a metà quando si apre il modulo */
   .th--roots .rs-photo, .th--roots[data-first='1'] .rs-env > .rs-photo { animation: none; transition: none; translate: none; width: calc(var(--S) * 16 / 9); filter: none !important; }
@@ -246,7 +249,7 @@
 .th--roots .th-figure { transition: translate 3.8s cubic-bezier(0.42, 0, 0.2, 1), opacity 0.8s ease; }
 
 /* telefono: il modulo resta attaccato al banco mentre la scena sale (niente fascia chiara scoperta) */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots:not([data-crossing='1']) .th-col { transition: none; }
 }
 
@@ -264,11 +267,11 @@
 .th--roots .rs-air {
   --face: radial-gradient(calc(var(--fh) * 0.105) calc(var(--fh) * 0.14) at var(--px) calc(var(--hy) - var(--fh) * var(--vis) + var(--fh) * 0.175), transparent 64%, #000 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh), var(--face); mask-image: linear-gradient(90deg, transparent 34%, #000 48%), linear-gradient(180deg, transparent 9vh, #000 15vh), var(--face); -webkit-mask-composite: source-in; mask-composite: intersect; }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .rs-air { -webkit-mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)), var(--face); mask-image: linear-gradient(180deg, transparent 72px, #000 110px, #000 calc(var(--hy) - 30px), transparent var(--hy)), var(--face); }
 }
 
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   /* la nota demo si ferma prima della fila delle lingue */
   .th--roots .th-demo { max-width: min(30vw, 440px); }
   /* conversazione e casella restano nella luce, senza entrare tra gli ulivi né coprire la confezione */
@@ -278,7 +281,7 @@
 }
 
 /* telefono: anche qui la dichiarazione IA, in fondo, sopra la barra di sistema */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .th-ai { display: block; left: 26px; right: 26px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: none; font-size: 10px; line-height: 1.45; text-align: center; color: rgba(29, 42, 24, 0.58); text-shadow: none; }
   /* chi parla: un'etichetta più piccola, il testo resta protagonista */
   .th--roots .turn-who { font-size: 9px; letter-spacing: 0.13em; padding: 4px 8px; }
@@ -289,7 +292,7 @@
 
 /* la conversazione scorre sotto il saluto: in alto sfuma, niente righe tagliate a metà */
 .th--roots .stage { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px); mask-image: linear-gradient(180deg, transparent 0, #000 22px); }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .cc { --wide: min(44vw, 660px); }
 }
 
@@ -301,7 +304,7 @@
 .th--roots .rs-lockup-co { height: clamp(33px, 3.55vh, 45px); }
 .th--roots .rs-lockup-sep { width: 1px; height: clamp(28px, 3.05vh, 39px); margin: 0 clamp(18px, 1.6vw, 27px) 0 clamp(20px, 1.8vw, 30px); background: rgba(23, 61, 42, 0.28); }
 .th--roots .rs-lockup-ia { height: clamp(29.5px, 3.2vh, 40px); }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .th-top { padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 8px)); }
   .th--roots .rs-lockup { flex-direction: row; }
   .th--roots .rs-lockup-co { height: 23.8px; }
@@ -309,12 +312,13 @@
   .th--roots .rs-lockup-ia { height: 21.6px; }
 }
 @media (max-width: 345px) {
+  .th--roots { --lk-end: 248px; }
   .th--roots .rs-lockup-co { height: 20.5px; }
   .th--roots .rs-lockup-sep { height: 17.5px; margin: 0 11px 0 12px; }
   .th--roots .rs-lockup-ia { height: 18.4px; }
 }
 
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   /* la colonna lascia il posto alla dichiarazione IA: così il calcolo dello spazio (--need) ne tiene conto
      e nulla le passa sopra, a qualunque altezza */
   .th--roots .th-col { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 30px); }
@@ -326,20 +330,20 @@
 @media (max-width: 345px) {
   .th--roots .th-go-label { font-size: 11px; letter-spacing: 0.06em; }
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   /* la nota demo accanto ai campi resta sempre: è un'informazione obbligatoria, non un ornamento */
   .th--roots[data-open='1'] .th-demo { display: block !important; }
 }
 
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   /* le diciture piccole accanto ai campi: un alone color carta le stacca dagli ulivi */
   .th--roots .th-demo, .th--roots .th-ctx small, .th--roots .th-ctx legend { text-shadow: 0 0 6px rgba(253, 246, 230, 0.95), 0 0 2px rgba(253, 246, 230, 0.9); color: rgba(29, 42, 24, 0.74); }
 }
 /* portatili bassi: la dichiarazione IA resta visibile (prima spariva sotto gli 800 px d'altezza) */
-@media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .th-ai { display: block; }
 }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   /* la dichiarazione IA va in basso a sinistra, allineata alla colonna: lontana dalle lingue e dalle fronde */
   .th--roots .th-ai { left: clamp(18px, 5vh, 56px); right: auto; max-width: min(31vw, 410px); text-align: left; }
 }
@@ -359,7 +363,7 @@
 .rs-fall { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .rs-falling { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; transform-origin: 50% 20%;
   filter: drop-shadow(0 3px 3px rgba(40, 46, 20, 0.22)); }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) and (min-height: 501px) {
   .th--roots:has(.rs-tree) .rs-branch { visibility: hidden; }
   .rs-tree { display: block; position: absolute; z-index: 3; left: calc(var(--px) - 54 * var(--k)); top: calc(-4.5 * var(--k)); width: calc(45 * var(--k)); aspect-ratio: 1127 / 579; rotate: -9deg; transform-origin: 0 0;
     translate: calc(var(--mx, 0) * 22px) calc(var(--my, 0) * 10px); transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -403,7 +407,7 @@
 @keyframes rsNote { 0% { opacity: 0; translate: 0 6px; } 8%, 84% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -4px; } }
 
 /* ── 08 · telefono e tablet: il ramo in alto a destra è il punto d'accesso; le lingue si aprono come un rametto ── */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .rs-sprig-anchor { display: block; position: absolute; z-index: 0; right: 15%; top: calc(14 * var(--k)); width: 22px; height: 58px; pointer-events: none; }
   .rs-chip { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 9; right: max(12px, env(safe-area-inset-right, 0px)); top: max(10px, calc(env(safe-area-inset-top, 0px) + 2px));
     min-width: 44px; height: 44px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: rgba(251, 247, 238, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -458,7 +462,7 @@
 }
 
 /* ── 09 · telefono: in copertina titolo, frase di presentazione, pulsante; Claudia un poco più vicina ai marchi ── */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots { --fh: min(calc((var(--hy) - calc(var(--u) * 7.2)) / var(--vis)), 172vw); }
   .th--roots[data-open='0'] .th-sub { order: 0; margin-top: 12px; }
   .th--roots[data-open='0'] .th-start { margin-top: 22px; }
@@ -487,7 +491,7 @@
 .th--roots .th-link.th-switch:hover:not(:disabled) { background: rgba(255, 253, 247, 0.92); box-shadow: inset 0 0 0 1px var(--lume), 0 6px 14px -10px rgba(33, 67, 26, 0.7); }
 .th--roots .th-link.th-switch:focus-visible { outline: 2px solid var(--lume); outline-offset: 2px; }
 .th--roots .th-switch::before { width: 18px; height: 18px; }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .th-eye { min-height: 44px; right: 4px; }
   .th--roots .th-ctx-opts label { padding: 9px 13px; }
   .th--roots .th-link.th-switch { align-self: center; margin-top: 12px; min-height: 40px; }
@@ -495,7 +499,7 @@
 
 /* ── 05 · il passaggio tra la luce del modulo e il paesaggio: profondità di campo, non un velo ── */
 .rs-depth { position: absolute; inset: 0; pointer-events: none; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   /* dietro le parole il paesaggio è appena fuori fuoco, come in una fotografia: la nitidezza torna verso Claudia */
   .rs-depth { -webkit-backdrop-filter: blur(2.5px) saturate(0.96); backdrop-filter: blur(2.5px) saturate(0.96);
     -webkit-mask-image: radial-gradient(70% 120% at 0% 40%, #000 30%, rgba(0, 0, 0, 0.6) 52%, transparent 74%); mask-image: radial-gradient(70% 120% at 0% 40%, #000 30%, rgba(0, 0, 0, 0.6) 52%, transparent 74%); }
@@ -511,7 +515,7 @@
 /* ── 06 · il banco: più luce sul fronte (meno peso), uno spigolo che prende il sole; OLife appoggiata davvero ── */
 .rs-bench-light { position: absolute; left: 0; right: 0; top: var(--hy); bottom: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 251, 238, 0.5) 0, rgba(255, 251, 238, 0.12) 3px, rgba(255, 251, 238, 0) calc(var(--S) * 0.02), rgba(255, 248, 232, 0) calc(var(--S) * 0.075), rgba(255, 248, 232, 0.14) calc(var(--S) * 0.09), rgba(255, 246, 228, 0.24) 100%); }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .rs-bottle { height: calc(17 * var(--k)); top: calc(var(--hy) + var(--S) * 0.056 - 17 * var(--k)); }
 }
 /* ombra di contatto: un nucleo scuro e stretto sotto il fondo, poi l'ombra morbida portata verso destra (la luce viene da sinistra) */
@@ -520,11 +524,11 @@
 .rs-bottle img { filter: drop-shadow(0 calc(0.3 * var(--k)) calc(0.35 * var(--k)) rgba(50, 40, 22, 0.32)) brightness(1.02) contrast(1.02); }
 
 /* ── 10 · dichiarazioni IA: testo pieno, nessun riquadro; un alone color carta le rende leggibili sulla pietra ── */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .th-ai { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 12px; color: rgba(29, 42, 24, 0.86);
     text-shadow: 0 0 8px rgba(253, 246, 230, 0.95), 0 0 3px rgba(253, 246, 230, 0.95), 0 1px 0 rgba(253, 246, 230, 0.8); }
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .th-ai { font-size: 10.5px; color: rgba(29, 42, 24, 0.72); }
 }
 
@@ -538,7 +542,7 @@
 .th.th--roots .th-figure { translate: 0 0; }
 
 /* su telefono la risposta di CLAUD-IA ha il marchio più piccolo; il messaggio scritto è carta quasi opaca: niente sfocatura dello sfondo dietro (costa a ogni fotogramma) */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .turn-who--ai { margin-right: 8px; gap: 5px; }
   .th--roots .turn-who--ai svg { width: 11px; height: 11px; }
   .th--roots .cc .turn-q { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(253, 250, 243, 0.9); }
@@ -550,7 +554,7 @@
 .th--roots .cc-foot { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; max-width: none; font-size: 12px; line-height: 1.5;
   color: rgba(29, 42, 24, 0.86); text-shadow: 0 0 8px rgba(253, 246, 230, 0.95), 0 0 3px rgba(253, 246, 230, 0.95), 0 1px 0 rgba(253, 246, 230, 0.8); }
 .th--roots .cc-foot span { display: block; }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .cc .ai-badge { display: none; }
   .th--roots .cc-foot { display: block; left: 26px; right: 26px; max-width: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); font-size: 10.5px; line-height: 1.45; text-align: center; color: rgba(29, 42, 24, 0.72); text-shadow: none; }
 }
@@ -579,7 +583,7 @@
 .th--roots .cc-dock .who { width: 36px; height: 36px; }
 .th--roots .cc-dock .pop-wrap { position: relative; }
 .th--roots .cc-dock .pop-wrap::before { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 1px; background: rgba(29, 42, 24, 0.12); }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .cc-dock { padding: 3px; }
   .th--roots .cc-dock .tool, .th--roots .cc-dock .tool--icon, .th--roots .cc-dock .tool--profile { height: 34px; }
   .th--roots .cc-dock .tool--icon { width: 34px; }
@@ -593,7 +597,7 @@
 
 /* computer: una riga di presentazione sotto il saluto, come nell'accesso */
 .cc-sub { display: none; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .cc-sub { display: block; flex: none; max-width: 34em; margin: -0.6vh 0 3vh; font-size: clamp(15px, 1.75vh, 18px); line-height: 1.5; color: rgba(29, 42, 24, 0.82);
     text-shadow: 0 0 12px rgba(250, 246, 236, 0.95), 0 0 3px rgba(250, 246, 236, 0.9); animation: rsIn 0.9s var(--ease) both 0.28s; }
 }
@@ -648,9 +652,62 @@
 .th--roots .cc[data-turn='1'] .cc-hello br { display: none; }
 .th--roots .cc-sub { max-height: 8em; overflow: hidden; transition: max-height 0.9s var(--ease), opacity 0.45s ease, margin 0.9s var(--ease); }
 .th--roots .cc[data-turn='1'] .cc-sub { max-height: 0; opacity: 0; margin-bottom: 0; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .cc[data-turn='1'] .cc-hello { font-size: min(4vh, 2.5vw); margin-bottom: 1.4vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .th--roots :is(.cc-hello, .cc-invite, .cc-sub) { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   10 · TELEFONO IN ORIZZONTALE (schermo largo ma basso, ≤ 500 px): non è un computer.
+   Stessa composizione a due colonne (parole a sinistra, Claudia a destra sul banco), ma con le misure del
+   telefono: marchi piccoli in una fascia propria, lingue nell'etichetta in alto a destra, colonna che scorre
+   da sotto i marchi fino sopra la dichiarazione IA (che non copre mai nulla), margini delle zone sicure.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .th--roots { --sl: max(18px, calc(env(safe-area-inset-left, 0px) + 6px)); --sr: max(12px, env(safe-area-inset-right, 0px));
+    --st: max(10px, env(safe-area-inset-top, 0px)); --sb: max(6px, env(safe-area-inset-bottom, 0px)); --foot: 36px; }
+  @supports (height: 100dvh) { .th--roots { --k: 1dvh; } }
+  /* marchi: le misure del telefono, in una fascia alta 44 px */
+  .th--roots .th-top { height: auto; min-height: 0; padding: var(--st) 0 0 var(--sl); }
+  .th--roots .rs-lockup-co { height: 23.8px; }
+  .th--roots .rs-lockup-sep { height: 20.5px; margin: 0 13px 0 15px; }
+  .th--roots .rs-lockup-ia { height: 21.6px; }
+  .th--roots .rs-lockup { margin-top: 10px; }
+  .th--roots .rs-lockup::before { inset: -8px -13px -8px -10px; }
+  /* la colonna: da sotto i marchi a sopra la dichiarazione IA; se non basta, scorre (mai tagliata) */
+  .th--roots .th-col { left: var(--sl); top: calc(var(--st) + 52px); bottom: calc(var(--sb) + var(--foot)); max-height: none; width: min(46vw, 400px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px 4px 12px 0; }
+  .th--roots .th-col::-webkit-scrollbar { display: none; }
+  .th--roots .th-say h1 { font-size: clamp(21px, 7dvh, 30px); }
+  /* il saluto su una riga sola: lascia ai campi e al pulsante l'altezza che c'è */
+  .th--roots .th-line { display: inline-block; vertical-align: bottom; }
+  .th--roots .th-line:first-child { margin-right: 0.28em; }
+  .th--roots .th-ctx legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .th--roots .th-ctx small { display: none; }
+  /* quando c'è altro sotto, il bordo basso sfuma: si capisce che la colonna scorre */
+  .th--roots .th-col { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); }
+  .th--roots .th-act { margin-top: 10px; }
+  .th--roots .th-field { margin-bottom: 8px; }
+  .th--roots .th-field input { height: 46px; padding-top: 18px; font-size: 16px; }
+  .th--roots .th-ctx { margin-top: 8px; }
+  .th--roots .th-go { height: 48px; margin-top: 12px; }
+  .th--roots .th-go-core { width: 38px; }
+  .th--roots .th-switch { margin-top: 10px; }
+  /* la dichiarazione IA: una riga (due al massimo) in basso, sotto la colonna, sempre leggibile */
+  .th--roots .th-ai { display: block; left: var(--sl); right: var(--sr); bottom: var(--sb); max-width: none; font-size: 10.5px; line-height: 1.4; text-align: left; }
+  /* il ramo: in alto a destra, dietro Claudia e l'etichetta delle lingue, lontano dai marchi */
+  .rs-branch, .th--roots[data-view='inside'] .rs-branch { z-index: 0; left: auto; right: -3vw; top: -2dvh; width: min(30vw, 250px); transform: scaleX(-1); transform-origin: 50% 50%; animation: none; }
+  .th--roots[data-first='1'] .rs-branch { animation: thFade 1.2s ease both 0.4s; }
+  .rs-branch-shadow { display: none; }
+  .th--roots .rs-branch { translate: max(0px, calc(var(--mx, 0) * 44px)) calc(var(--my, 0) * 20px); }
+  .rs-chip, .rs-sprig-close, .rs-lang-note { right: var(--sr); }
+  /* il rametto delle lingue aperto: due colonne più larghe e scorrevoli, l'altezza è poca */
+  .rs-sprig-box { top: calc(var(--st) + 50px); bottom: var(--sb); width: min(100% - 120px, 560px); overflow-y: auto; }
+  .rs-sprig-stem { display: none; }
+}
+/* telefono in verticale: l'inclinazione sposta il ramo solo verso destra, mai verso i marchi */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
+  .th--roots .rs-branch { translate: max(0px, calc(var(--mx, 0) * 44px)) calc(var(--my, 0) * 20px); }
 }

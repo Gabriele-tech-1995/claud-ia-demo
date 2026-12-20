@@ -59,7 +59,7 @@
 /* ── la fotografia nella luce dell'ora: due versioni sovrapposte che sfumano ── */
 .rs-atm { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
 .th--roots .rs-photo.rs-photo--atm { animation: none; transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 2.6s ease; }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .rs-photo.rs-photo--atm { transition: opacity 2.6s ease; }
 }
 
@@ -100,13 +100,13 @@
 .th--roots .rs-veil, .th--roots .th-shade, .th--roots .rs-depth { transition: opacity 1.6s ease; }
 .th--roots[data-view='inside'] .rs-veil, .th--roots[data-view='inside'] .rs-depth { opacity: 0; }
 .rs-ground { display: none; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .rs-mist { background:
       radial-gradient(40% 40% at 21% 27%, var(--a-mist) 0%, var(--a-mist) 30%, var(--a-mist-far) 100%),
       radial-gradient(36% 22% at 10% 0%, var(--a-mist-top) 0%, var(--a-mist-top) 28%, var(--a-mist-far) 100%); }
   .th--roots[data-view='inside'] .th-shade { opacity: 0; }
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .rs-mist { background: linear-gradient(180deg, var(--a-mist-top) 0%, var(--a-mist-far) 17%); }
   /* la pietra continua sotto il banco nel colore dell'ora: la conversazione sta nello stesso luogo */
   /* il banco si vede davvero: il piano di pietra resta scoperto fino allo spigolo, e le parole stanno sotto, sul fronte */
@@ -168,7 +168,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, calc(var(--a-dark) * 0.1)), rgba(255, 255, 255, 0)), var(--a-plate);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(0.22 + var(--a-dark) * 0.18)), inset 0 -1px 0 rgba(120, 104, 70, 0.08), 0 10px 24px -16px rgba(10, 14, 24, calc(0.2 + var(--a-dark) * 0.35));
   -webkit-backdrop-filter: blur(calc(var(--a-plate-blur) * 1px)) saturate(1.1); backdrop-filter: blur(calc(var(--a-plate-blur) * 1px)) saturate(1.1); }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) { .th--roots .rs-lockup::before { inset: -8px -13px -8px -10px; } }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) { .th--roots .rs-lockup::before { inset: -8px -13px -8px -10px; } }
 .th--roots .rs-lockup-sep { background: rgba(23, 61, 42, 0.28); }
 
 /* ── pannello di prova (?atmosfera=prova) ── */
@@ -191,7 +191,7 @@
 .th--roots[data-tone='scuro'] .rs-veil, .th--roots[data-tone='scuro'] .th-shade, .th--roots[data-tone='scuro'] .rs-depth { opacity: 0 !important; }
 .th--roots[data-tone='scuro'][data-view='entrance'] .rs-mist { opacity: 1; }
 .th--roots[data-tone='scuro'][data-view='entrance'] .rs-ground { opacity: 1; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots[data-view='entrance'] .rs-mist { background:
       radial-gradient(52% 78% at 8% 46%, var(--a-mist) 0%, var(--a-mist) 46%, var(--a-mist-far) 100%),
       radial-gradient(36% 22% at 10% 0%, var(--a-mist-top) 0%, var(--a-mist-top) 28%, var(--a-mist-far) 100%); }
@@ -235,7 +235,7 @@
 .amb-sky, .amb-land { position: absolute; left: 50%; top: calc(var(--hy) - var(--S) * 0.7075); width: calc(var(--S) * 16 / 9); height: var(--S); transform: translateX(-52%); pointer-events: none; overflow: hidden; contain: strict; }
 .amb-sky { height: calc(var(--S) * 0.4); -webkit-mask: url('../assets/atmosfere/cielo.webp') 0 0 / 100% 100% no-repeat; mask: url('../assets/atmosfere/cielo.webp') 0 0 / 100% 100% no-repeat; }
 .amb-land { height: calc(var(--S) * 0.7075); }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) { .amb-sky, .amb-land { transform: translateX(-56%); } }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) { .amb-sky, .amb-land { transform: translateX(-56%); } }
 
 /* nuvole: due veli a velocità diverse, nel colore dell'ora */
 .amb-cloud { position: absolute; left: 0; top: 3%; width: 200%; height: 46%; background: var(--a-cloud); will-change: transform;
@@ -305,13 +305,13 @@
 
 /* brezza irregolare: alle oscillazioni lente dei rami si somma una folata con un suo ritmo, più o meno forte secondo l'ora e la stagione */
 @keyframes rsGust { 0%, 100% { rotate: 0deg; } 9% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.9deg); } 15% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.25deg); } 22% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 1.3deg); } 34% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * -0.25deg); } 55% { rotate: 0deg; } 63% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * 0.6deg); } 71% { rotate: calc(var(--a-breeze) * var(--s-breeze, 1) * -0.4deg); } 84% { rotate: 0deg; } }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .rs-branch { animation: rsSway 9s ease-in-out infinite alternate, rsGust 23s ease-in-out infinite; }
   .th--roots[data-first='1'] .rs-branch { animation: rsBranchIn 1.7s var(--ease) both 0.2s, rsSway 9s ease-in-out infinite alternate 1.9s, rsGust 23s ease-in-out infinite 2.4s; }
   .th--roots .rs-frond--a { animation: rsFrondA 11s ease-in-out infinite alternate, rsGust 31s ease-in-out -7s infinite; }
   .th--roots .rs-frond--b { animation: rsFrondB 12s ease-in-out infinite alternate, rsGust 27s ease-in-out -15s infinite; }
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots[data-view] .rs-branch { animation: rsGust 21s ease-in-out infinite; }
   .th--roots[data-first='1'][data-view] .rs-branch { animation: thFade 1.2s ease both 0.4s, rsGust 21s ease-in-out infinite 1.6s; }
   .th--roots .rs-frond--a { animation: rsGust 29s ease-in-out -9s infinite; }
@@ -331,7 +331,7 @@
 .th--roots .rs-dapple { opacity: calc(0.13 * var(--a-cast-a)); }
 
 /* ── dichiarazioni in piccolo: contrasto localizzato, senza pannelli ── */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots .cc-foot, .th--roots .th-ai { isolation: isolate; color: var(--a-ink); }
   .th--roots .cc-foot span { color: var(--a-ink); }
   .th--roots .cc-foot::before, .th--roots .th-ai::before { content: ''; position: absolute; z-index: -1; inset: -12px -30px -10px -22px; border-radius: 18px; background: var(--a-foot); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
@@ -353,7 +353,7 @@
 .pres-set button:disabled { opacity: 0.55; }
 .pres-status { margin: 8px 0 6px; min-height: 1.35em; opacity: 0.85; }
 .atm-debug--inline { position: static; transform: none; width: auto; margin: 4px -4px 0; padding: 8px 4px 2px; background: none; box-shadow: none; border-top: 1px solid rgba(243, 236, 221, 0.15); border-radius: 0; }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) { .pres { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); max-height: 52dvh; } }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) { .pres { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); max-height: 52dvh; } }
 
 /* ── la stagione nella luce, senza rigenerare il paesaggio: una velatura leggera in luce morbida sopra le foto
    dell'ora (dietro Claudia, il banco e i testi), più debole col buio. Inverno: luce fredda e pallida, sole basso.

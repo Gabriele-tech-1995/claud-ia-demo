@@ -119,7 +119,7 @@
 .th .th-say, .th .th-say > * { transition: opacity 1.1s ease 0.1s, translate 1.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .th .th-act, .th .th-start { transition: opacity 1.1s ease 0.28s, translate 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.14s, transform 0.6s var(--ease); }
 .th[data-view='entrance']:not([data-clear='1']) .th-say, .th[data-view='entrance']:not([data-clear='1']) .th-say > *, .th[data-view='entrance']:not([data-clear='1']) .th-act, .th[data-view='entrance']:not([data-clear='1']) .th-start { opacity: 0; translate: calc(-100% - 14vw) 0; pointer-events: none; transition: none; }
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   /* sul bordo il pianeta curva verso il basso: lei sta un po' più giù e risale camminando lungo l'orizzonte */
   .th:not(.th--roots):not([data-at='place']) .th-figure { translate: calc(var(--fw) * 0.4056 - var(--px)) calc(9 * var(--k)); }
 }
@@ -261,7 +261,7 @@
 .th[data-crossing='1'] .th-act, .th[data-crossing='1'] .th-sub, .th[data-crossing='1'] .th-langs, .th[data-crossing='1'] .th-ai { opacity: 0; pointer-events: none; transition-duration: 0.3s; }
 
 /* ═══════════ dentro (data-view='inside'): la scena fa un passo indietro e lascia spazio alla conversazione ═══════════ */
-@media (min-aspect-ratio: 3/2) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th[data-view='inside'] { --hy: 77vh; --fh: calc(84 * var(--k)); }
 }
 .th[data-view='inside'] .th-dawn { opacity: 0.8; }
@@ -270,7 +270,7 @@
    Claudia a tre quarti, grande, che sorge dietro il pianeta nella metà alta; sotto, sulla superficie del
    pianeta, la fascia delle lingue e l'accesso. Quando un campo ha il fuoco il modulo sale in alto, così la
    tastiera non copre nulla. */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   /* la testa di Claudia parte sotto l'intestazione: il volto resta libero */
   /* e l'orizzonte scende solo quanto lo spazio sotto lo permette (--need: altezza di lingue + accesso) */
   /* il pianeta è più tondo e l'orizzonte dipende dal momento:
@@ -355,12 +355,12 @@
   .th-skip { top: auto; bottom: calc(var(--u) * 2.4); right: 50%; transform: translateX(50%); }
 
 }
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   /* dentro: Claudia grande; saluto e casella restano sopra la linea della tastiera (255 + ~130px) */
   .th[data-view='inside'] { --hy: max(calc(var(--u) * 22), min(calc(var(--u) * 44), calc(calc(var(--u) * 100) - 384px))); }
 }
 /* lo spazio non basta: prima si rinuncia alla nota demo, poi alla frase di presentazione (mai allo scorrimento) */
-@media (max-aspect-ratio: 3/2), (max-width: 760px) {
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th:not([data-tight='0']) .th-demo { display: none; }
   .th[data-tight='2'] .th-sub { display: none; }
 }
@@ -369,7 +369,7 @@
   .th-go { padding-left: 18px; }
 }
 /* schermi larghi ma bassi (portatili piccoli, telefono in orizzontale) */
-@media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (max-height: 800px) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th-col { top: 12vh; max-height: 86vh; overflow-y: auto; scrollbar-width: none; }
   .th-say h1 { font-size: min(7vh, 4.6vw); }
   .th-sub, .th-ctx small, .th-ai { display: none; }
@@ -379,7 +379,7 @@
   .th-guest { height: 42px; }
   .th-go, .th-guest { font-size: 12.5px; letter-spacing: 0.12em; white-space: nowrap; }
 }
-@media (min-aspect-ratio: 3/2) and (max-height: 520px) and (min-width: 761px) {
+@media (min-aspect-ratio: 3/2) and (max-height: 520px) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th-langs-name { display: none; }
   .th-demo { display: none; }
 }
@@ -392,7 +392,7 @@
 }
 
 @supports (height: 100dvh) {
-  @media (max-aspect-ratio: 3/2), (max-width: 760px) { .th { --u: 1dvh; } }
+  @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) { .th { --u: 1dvh; } }
 }
 
 html:has(.th), html:has(.th) body { overflow: hidden; overscroll-behavior: none; }

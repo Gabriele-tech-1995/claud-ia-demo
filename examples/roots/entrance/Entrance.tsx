@@ -367,7 +367,9 @@ export function Entrance({
             </svg>
           </span>
         </button>
-        <section className="th-act">
+        {/* sullo schermo largo e sul telefono in orizzontale i campi sono già visibili: appena li si usa il modulo
+            conta come aperto, così ruotando il telefono in verticale non si torna alla copertina */}
+        <section className="th-act" onFocus={() => setOpen(true)}>
           <AuthPanel t={t} mode={mode} busy={crossing} onMode={setMode} onGuest={GUEST ? () => void enter(guestSession()) : undefined} onSubmit={submit} onTyping={onTyping} />
           <button type="button" className="th-link th-backlink" onClick={() => setOpen(false)}>
             {t.back}
