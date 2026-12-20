@@ -120,6 +120,8 @@ const NIGHT_UI = {
 export const TOKENS: Record<Phase, Tokens> = {
   alba: {
     ...DAY_UI,
+    // vetro satinato avorio dietro i marchi (atmosphere.css, .rs-lockup::before)
+    plate: [250, 246, 238, 0.24], plateBlur: 8,
     sink: [60, 44, 50, 0.16], foot: [255, 242, 234, 0.66], castLen: 1.7, castA: 0.5, cloud: [255, 222, 204, 0.5], fog: [250, 240, 234, 0.6], stars: 0, breeze: 0.6, birds: 0.5, flies: 0,
     halo: [255, 240, 232, 0.9], mist: [255, 238, 228, 0.62], mistTop: [255, 240, 232, 0.82], mistFar: [255, 232, 222, 0], shadow: [70, 40, 40, 0.5],
     ground: [232, 216, 204, 1], groundDeep: [222, 204, 194, 1], groundLight: [255, 236, 226, 0.45], stone: 0.45,
@@ -128,6 +130,8 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   mattina: {
     ...DAY_UI,
+    // vetro satinato avorio dietro i marchi (atmosphere.css, .rs-lockup::before)
+    plate: [250, 246, 238, 0.16], plateBlur: 6,
     sink: [40, 36, 20, 0], foot: [252, 248, 238, 0.7], castLen: 1, castA: 1, cloud: [255, 255, 255, 0.8], fog: [250, 246, 238, 0], stars: 0, breeze: 1, birds: 1, flies: 0,
     halo: [250, 246, 236, 0.95], mist: [255, 247, 228, 0.66], mistTop: [255, 248, 232, 0.86], mistFar: [255, 246, 224, 0], shadow: [50, 40, 20, 0.6],
     ground: [243, 236, 221, 1], groundDeep: [238, 229, 211, 1], groundLight: [255, 250, 238, 0.5], stone: 0.5,
@@ -136,6 +140,8 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   pomeriggio: {
     ...DAY_UI,
+    // vetro satinato avorio dietro i marchi (atmosphere.css, .rs-lockup::before)
+    plate: [250, 246, 238, 0.16], plateBlur: 6,
     sink: [40, 36, 20, 0], foot: [252, 247, 232, 0.7], castLen: 0.8, castA: 1, cloud: [255, 255, 250, 0.7], fog: [250, 246, 238, 0], stars: 0, breeze: 1.1, birds: 0.8, flies: 0,
     halo: [252, 246, 230, 0.95], mist: [255, 246, 222, 0.62], mistTop: [255, 247, 228, 0.86], mistFar: [255, 244, 216, 0], shadow: [50, 40, 20, 0.6],
     ground: [244, 235, 216, 1], groundDeep: [238, 227, 204, 1], groundLight: [255, 248, 230, 0.5], stone: 0.5,
@@ -144,6 +150,8 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   tramonto: {
     ...DAY_UI,
+    // vetro satinato avorio dietro i marchi (atmosphere.css, .rs-lockup::before)
+    plate: [250, 244, 234, 0.48], plateBlur: 10,
     sink: [70, 34, 14, 0.2], foot: [255, 232, 206, 0.66], castLen: 2.3, castA: 0.85, cloud: [255, 180, 126, 0.55], fog: [255, 220, 190, 0], stars: 0, breeze: 0.8, birds: 0.6, flies: 0,
     ink: [44, 30, 14, 1], inkSoft: [52, 36, 20, 0.84], name: [70, 44, 14, 1], stroke: [176, 106, 40, 1],
     halo: [255, 226, 196, 0.92], mist: [255, 222, 186, 0.6], mistTop: [255, 230, 204, 0.8], mistFar: [255, 206, 160, 0], shadow: [90, 44, 16, 0.55],
@@ -154,7 +162,7 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   crepuscolo: {
     ...NIGHT_UI,
-    sink: [18, 14, 40, 0.5], plate: [248, 244, 238, 0.86], plateBlur: 14, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
+    sink: [18, 14, 40, 0.5], plate: [250, 246, 236, 0.8], plateBlur: 14, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
     surface: [38, 36, 60, 0.66], panel: [34, 32, 54, 0.97],
     halo: [30, 26, 52, 0.75], mist: [36, 32, 62, 0.5], mistTop: [30, 26, 54, 0.55], mistFar: [36, 32, 62, 0], shadow: [10, 8, 26, 0.7],
     ground: [50, 48, 74, 1], groundDeep: [36, 34, 58, 1], groundLight: [120, 108, 160, 0.22], stone: 0.4,
@@ -163,7 +171,7 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   notte: {
     ...NIGHT_UI,
-    sink: [4, 8, 22, 0.62], plate: [246, 244, 238, 0.88], plateBlur: 14, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
+    sink: [4, 8, 22, 0.62], plate: [250, 246, 236, 0.9], plateBlur: 16, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
     halo: [8, 14, 28, 0.8], mist: [10, 18, 36, 0.52], mistTop: [8, 14, 30, 0.55], mistFar: [10, 18, 36, 0], shadow: [0, 4, 14, 0.8],
     ground: [22, 30, 46, 1], groundDeep: [13, 19, 32, 1], groundLight: [70, 92, 140, 0.2], stone: 0.36,
     avBright: 0.8, avSat: 0.8, avWarm: 0.03, rim: [160, 186, 236, 0.14], aura: [120, 150, 220, 0.02],

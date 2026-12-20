@@ -19,8 +19,8 @@ import { LANGS, useLocale } from '../entrance/locales';
 import { CHAT, isHello } from './testi';
 import { fasciaOf, memoriaBrowser, scegli, visita } from '../personality/scegli';
 import type { Regia } from '../direction/Regia';
-// versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
-import logo from '../assets/marchio/logo-negativo.svg';
+// il marchio originale del committente (mai versioni in negativo: regola di Gabriele, 20/12)
+import logo from '../assets/marchio/logo.svg';
 
 
 interface Turn {

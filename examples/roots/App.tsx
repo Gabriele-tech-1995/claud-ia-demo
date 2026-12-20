@@ -23,7 +23,6 @@ import { useAmbientPause } from './atmosphere/Ambient';
 import { seasonMood } from './atmosphere/season';
 import { useRegia } from './direction/useRegia';
 import logo from './assets/marchio/logo.svg';
-import logoNegativo from './assets/marchio/logo-negativo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
@@ -93,12 +92,8 @@ export function App() {
         <div className="th-brand rs-lockup">
           <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} />
           <i className="rs-lockup-sep" aria-hidden />
-          {/* nessun filtro sui marchi. Di sera, sulla capsula scura, CLAUD-IA passa al file in negativo fornito dal committente:
-              le due versioni sono sovrapposte e sfumano una nell'altra. Evergreen Life resta sempre nel suo verde. */}
-          <span className="rs-lockup-pair">
-            <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
-            <img className="rs-lockup-ia rs-lockup-ia--neg" src={logoNegativo} alt="" aria-hidden width={1797} height={456} />
-          </span>
+          {/* i file originali, sempre: il contrasto lo dà il vetro satinato del contenitore (atmosphere.css) */}
+          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
         </div>
       </header>
       <div className="th-scrim" aria-hidden />

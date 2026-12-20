@@ -52,8 +52,9 @@ ok(PHASES.every((p) => Object.keys(TOKENS[p]).length === Object.keys(TOKENS.matt
 ok(seasonOf(new Date(2026, 0, 15)) === 'inverno' && seasonOf(new Date(2026, 6, 10)) === 'estate' && seasonOf(new Date(2026, 6, 10), -35) === 'inverno', 'stagioni (anche a emisferi invertiti)');
 ok(seasonMood(new Date(2026, 11, 20)).flies === 0 && seasonMood(new Date(2026, 5, 20)).flies === 1, "lucciole: nessuna a dicembre, tutte a giugno");
 ok(TOKENS.notte.birds === 0 && TOKENS.crepuscolo.birds === 0 && TOKENS.mattina.stars === 0 && TOKENS.pomeriggio.flies === 0, 'uccelli solo di giorno, stelle e lucciole solo col buio');
-// i marchi non ricevono mai filtri: di sera CLAUD-IA usa il file in negativo ufficiale, Evergreen Life resta com'è
+// i marchi restano i file originali a ogni ora: niente filtri, niente negativi; il contrasto lo dà il vetro satinato
 ok(!/rs-lockup-(co|ia)[^{]*\{[^}]*filter/.test(css), "marchi dell'intestazione senza filtri");
+ok(!css.includes('lockup-ia--neg') && (['alba', 'mattina', 'pomeriggio', 'tramonto', 'crepuscolo', 'notte'] as const).every((ph, k, a) => k === 0 || TOKENS[ph].plate[3] >= TOKENS[a[k - 1]].plate[3] || ph === 'mattina'), 'marchi sempre originali; il vetro dietro diventa più pieno verso la notte');
 
 console.log(failures ? `\n${failures} test falliti` : '\nTutti i test superati');
 process.exit(failures ? 1 : 0);
