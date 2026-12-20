@@ -154,7 +154,7 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   crepuscolo: {
     ...NIGHT_UI,
-    sink: [18, 14, 40, 0.5], plate: [246, 238, 240, 0.82], plateBlur: 12, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
+    sink: [18, 14, 40, 0.5], plate: [248, 244, 238, 0.86], plateBlur: 14, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
     surface: [38, 36, 60, 0.66], panel: [34, 32, 54, 0.97],
     halo: [30, 26, 52, 0.75], mist: [36, 32, 62, 0.5], mistTop: [30, 26, 54, 0.55], mistFar: [36, 32, 62, 0], shadow: [10, 8, 26, 0.7],
     ground: [50, 48, 74, 1], groundDeep: [36, 34, 58, 1], groundLight: [120, 108, 160, 0.22], stone: 0.4,
@@ -163,7 +163,7 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   notte: {
     ...NIGHT_UI,
-    sink: [4, 8, 22, 0.62], plate: [232, 238, 246, 0.86], plateBlur: 12, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
+    sink: [4, 8, 22, 0.62], plate: [246, 244, 238, 0.88], plateBlur: 14, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
     halo: [8, 14, 28, 0.8], mist: [10, 18, 36, 0.52], mistTop: [8, 14, 30, 0.55], mistFar: [10, 18, 36, 0], shadow: [0, 4, 14, 0.8],
     ground: [22, 30, 46, 1], groundDeep: [13, 19, 32, 1], groundLight: [70, 92, 140, 0.2], stone: 0.36,
     avBright: 0.8, avSat: 0.8, avWarm: 0.03, rim: [160, 186, 236, 0.14], aura: [120, 150, 220, 0.02],
