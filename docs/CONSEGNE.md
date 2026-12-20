@@ -100,11 +100,14 @@ tests/verifica/con-anteprima.sh node tests/verifica/ramo-vivente.cjs            
 tests/verifica/con-anteprima.sh node tests/verifica/globale.cjs                  # CLAUD-IA Global: 8 città, fuso del dispositivo e ?fuso=
 tests/verifica/con-anteprima.sh node tests/verifica/accoglienza.cjs              # accesso durante l'entrata, movimento ridotto a pagina aperta
 node tests/verifica/offline.cjs                                                  # Roots offline (avvia da sé tools/evento.mjs), ~8 min
+node tests/verifica/offline-conclusivo.cjs                                       # entrata + 7 animazioni senza rete (computer e telefono), aggiornamento con scheda aperta, ~15 min
 ```
 
 **CLAUD-IA Global** (`examples/roots/atmosphere/where.ts`): lingua, fuso, data locale, riferimento geografico, emisfero, sole e stagione sono separati. Il luogo è un riferimento APPROSSIMATIVO ricavato dal fuso IANA del dispositivo (`zones.ts`, generato da `tools/fusi.py` dai dati tzdata), mai una posizione reale; niente geolocalizzazione, niente servizi esterni, niente meteo. Diagnostica: `?fuso=Australia/Sydney` (o il menu nel pannello delle atmosfere).
 
 **Roots offline** (`examples/roots/offline/`): Service Worker `sw.js` generato in build (`tools/offline-vite.ts`) con il manifesto dei soli file della demo. Pagine prima dalla rete (3,5 s al massimo), file e clip dalla cache; le clip si salvano mentre il video le scarica (un solo download), solo intere, e si servono anche a pezzi (Range → 206). Nessun altro indirizzo viene toccato o salvato (servizi futuri: `richiestaServizio()` in `offline.ts`, che senza rete fallisce con `ReteAssente`). Per l'evento: «Prepara presentazione offline» nel pannello di `?presentazione=1`; copia locale indipendente da GitHub Pages con `npm run pacchetto:evento` (cartella `dist-evento/`, istruzioni in `LEGGIMI.txt`), oppure `npm run evento`.
+
+Versioni della cache: ogni file del manifesto ha l'impronta SHA-256 del contenuto (`h`), e la versione è l'impronta dell'insieme: un file cambiato con lo stesso nome e la stessa dimensione viene riscaricato. Ogni copia in cache porta l'intestazione `X-Roots-Impronta`; «Prepara» ricalcola le impronte e scarta le copie rovinate. All'aggiornamento si conservano la versione nuova e la precedente, così una scheda rimasta aperta sulla vecchia continua a trovare i suoi file anche senza rete.
 
 - Una verifica alla volta: usano la stessa porta.
 - Le suite complete durano circa due minuti e mezzo.

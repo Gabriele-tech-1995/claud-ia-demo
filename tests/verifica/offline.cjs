@@ -393,6 +393,8 @@ const entra = async (p) => {
     const t = await p.locator('.pres-offline').innerText();
     ok(/Incompleta|Non riuscito/.test(t) && /spazio/i.test(t), `spazio insufficiente: lo dice chiaramente («${t.split('\n')[0].slice(0, 140)}»)`);
     ok((await p.locator('.pres-offline').getAttribute('data-pronta')) !== '1', 'spazio insufficiente: non si dichiara pronta');
+    // (il clic nel pannello non salta più la camminata: si aspetta che Claudia arrivi al banco)
+    await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined);
     ok((await look(p)).clear === '1', 'spazio insufficiente: la demo funziona lo stesso');
     ok(errs.length === 0, `spazio: nessun errore nella pagina${errs.length ? ' (' + errs[0] + ')' : ''}`);
     await ctx.close();
