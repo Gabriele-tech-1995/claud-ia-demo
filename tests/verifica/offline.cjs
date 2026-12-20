@@ -48,7 +48,7 @@ const byte = async () => Number(await (await fetch(B + '/__byte')).text());
 const manifesto = (dir = path.join(ROOT, 'dist-demo')) => {
   const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
   const versione = /versione:"([^"]+)"/.exec(sw)[1];
-  const voci = [...sw.matchAll(/\{u:"([^"]+)",b:(\d+),t:"(\w+)"\}/g)].map((m) => ({ u: m[1], b: Number(m[2]), t: m[3] }));
+  const voci = [...sw.matchAll(/\{u:"([^"]+)",b:(\d+),t:"(\w+)",h:"(\w+)"\}/g)].map((m) => ({ u: m[1], b: Number(m[2]), t: m[3], h: m[4] }));
   return { versione, voci };
 };
 
