@@ -21,6 +21,8 @@ import type { AvatarEventMap } from '../../../src/controller/types';
 
 /** Tempi della regia: un solo posto dove regolarli. */
 export const REGIA = {
+  /** un gesto chiesto durante l'entrata aspetta che lei sia arrivata e abbia salutato, al massimo questo tempo */
+  entrata: { maxWaitMs: 15000 },
   /** l'ascolto parte alla prima battuta dopo almeno `quietMs` di silenzio, e non prima di `cooldownMs` dal precedente */
   ascolto: { quietMs: 2500, cooldownMs: 14000 },
   /** all'accesso: se Claudia ha già salutato da meno di `recentMs` (all'arrivo), sorride invece di risalutare */
@@ -242,8 +244,23 @@ export class Regia {
       return Promise.resolve('dropped');
     }
     this.last[cue] = t;
+    // l'entrata (camminata e saluto d'arrivo) è una sola sequenza: un gesto chiesto mentre è in corso (l'accesso
+    // ora compare prima che lei arrivi) parte quando lei è al suo posto, invece di interromperla a metà
+    if (this.inEntrata()) {
+      this.note(`${cue}: dopo l'entrata`);
+      return this.dopoEntrata().then(() => (this.closed ? 'dropped' : this.cues.trigger(cue, ttlMs === undefined ? undefined : { ttlMs })));
+    }
     this.note(`${cue}`);
     return this.cues.trigger(cue, ttlMs === undefined ? undefined : { ttlMs });
+  }
+
+  private inEntrata() {
+    return this.host.state === 'INTRO' || this.host.state === 'GREETING';
+  }
+
+  private async dopoEntrata() {
+    const t0 = this.now();
+    while (this.inEntrata() && !this.closed && this.now() - t0 < REGIA.entrata.maxWaitMs) await this.sleep(150);
   }
 
   private note(s: string) {

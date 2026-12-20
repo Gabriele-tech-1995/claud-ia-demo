@@ -510,7 +510,8 @@ export class StackedAlphaPlayer {
   private tick() {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.tick);
-    if (this.lost) return;
+    // contesto grafico perso (iOS in background, troppe schede): non si disegna, ma il tempo delle clip continua a
+    // contare (fine clip, evento frame), così chi aspetta la fine di un gesto non resta appeso
     const gl = this.gl;
     const cur = this.current;
     let changed = false;
@@ -520,7 +521,7 @@ export class StackedAlphaPlayer {
       const u = this.uploaded;
       const step = u ? Math.abs(v.currentTime - u.t) : 0;
       const fresh = !u || u.v !== v || (step > 0 && v.paused) || (n !== undefined ? n !== u.n || step >= 2 * UPLOAD_STEP_S : step >= UPLOAD_STEP_S);
-      if (v.readyState >= 2 && !this.seeking && fresh && this.fade > 0) {
+      if (!this.lost && v.readyState >= 2 && !this.seeking && fresh && this.fade > 0) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, this.texA);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
@@ -549,7 +550,7 @@ export class StackedAlphaPlayer {
       this.ev.onFrame?.(cur.name, v.currentTime);
     }
 
-    if (this.blank) return;
+    if (this.blank || this.lost) return;
     // nulla da ridisegnare: stesso fotogramma, nessuna dissolvenza in corso
     if (!changed && !this.previous && this.fade === this.lastFade && !this.gradeDirty) return;
     this.gradeDirty = false;

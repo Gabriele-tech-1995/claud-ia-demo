@@ -22,7 +22,7 @@ import type { AvatarEventMap, AvatarState, ControllerOptions, PlayOptions } from
 /** le clip non essenziali si scaricano dopo questo silenzio (nessun tocco né tasto) */
 const LAZY_QUIET_MS = 8000;
 
-type Pending = { kind: 'state'; state: AvatarState } | { kind: 'play'; name: string; opts: PlayOptions; resolve: (o: PlayOutcome) => void };
+type Pending = { kind: 'state'; state: AvatarState; resolve: () => void } | { kind: 'play'; name: string; opts: PlayOptions; resolve: (o: PlayOutcome) => void };
 
 export class AvatarController {
   private readonly emitter = new Emitter<AvatarEventMap>();
@@ -187,8 +187,7 @@ export class AvatarController {
     if (this._disposed) return;
     this.detach();
     this.director.dispose();
-    if (this.pending?.kind === 'play') this.pending.resolve('stopped');
-    this.pending = null;
+    this.dropPending('stopped');
     this._disposed = true;
     this.emitter.clear();
   }
@@ -196,6 +195,8 @@ export class AvatarController {
   private enterFallback(reason: string, error?: Error) {
     if (this._fallback) return;
     this._fallback = true;
+    // uno stato in attesa del motore non partirà più: chi lo aspetta non deve restare appeso
+    if (this.pending?.kind === 'state') this.dropPending('error');
     this.emitter.emit('fallback', { reason, error });
   }
 
@@ -321,8 +322,17 @@ export class AvatarController {
     const p = this.pending;
     this.pending = null;
     if (!p) return;
-    if (p.kind === 'state') void this.setState(p.state);
+    if (p.kind === 'state') void this.setState(p.state).then(p.resolve);
     else void this.play(p.name, p.opts).then(p.resolve);
+  }
+
+  /** Scarta il comando in attesa del motore, chiudendo la sua Promise (una richiesta più recente lo sostituisce). */
+  private dropPending(outcome: PlayOutcome) {
+    const p = this.pending;
+    this.pending = null;
+    if (!p) return;
+    if (p.kind === 'play') p.resolve(outcome);
+    else p.resolve();
   }
 
   // ─────────────────────────── comandi manuali ───────────────────────────
@@ -392,7 +402,7 @@ export class AvatarController {
     if (!this.player || this._fallback) {
       if (this._fallback) return Promise.resolve('error');
       // non ancora collegato: si conserva solo l'ultima richiesta
-      if (this.pending?.kind === 'play') this.pending.resolve('interrupted');
+      this.dropPending('interrupted');
       return new Promise((resolve) => (this.pending = { kind: 'play', name, opts: merged, resolve }));
     }
     if (this.player.fade === 0 && state === null) this.player.fade = 1;
@@ -408,9 +418,10 @@ export class AvatarController {
    */
   setState(state: AvatarState): Promise<void> {
     if (!this.player || !this._ready) {
-      if (this.pending?.kind === 'play') this.pending.resolve('interrupted');
-      this.pending = { kind: 'state', state };
-      return Promise.resolve();
+      // motore non ancora pronto: lo stato parte appena lo è, e la Promise si risolve quando la sua sequenza
+      // principale è davvero finita (chi aspetta la fine dell'entrata non va avanti prima che sia cominciata)
+      this.dropPending('interrupted');
+      return new Promise<void>((resolve) => (this.pending = { kind: 'state', state, resolve }));
     }
     const prev = this.director.current;
     const p = this.director.setState(state);
@@ -428,8 +439,7 @@ export class AvatarController {
    * ridotto). Con il movimento ridotto non parte alcuna clip: resta l'immagine statica della posa neutra.
    */
   arriveStill(): Promise<void> {
-    if (this.pending?.kind === 'play') this.pending.resolve('interrupted');
-    this.pending = null;
+    this.dropPending('interrupted');
     const prev = this.director.current;
     const p = this.director.arriveStill();
     this.emitter.emit('statechange', { state: 'IDLE', prev });

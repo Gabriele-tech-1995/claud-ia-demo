@@ -46,7 +46,7 @@ export function App() {
     (window as unknown as { __clips?: () => Record<string, number> }).__clips = () =>
       Object.fromEntries(avatar.clipNames.map((n) => [n, Math.round(avatar.bufferedFraction(n) * 100) / 100]));
     // e cosa sta facendo Claudia (stato e clip in riproduzione)
-    (window as unknown as { __claudia?: () => { state: string; clip: string | null } }).__claudia = () => ({ state: avatar.state, clip: avatar.currentClip });
+    (window as unknown as { __claudia?: () => { state: string; clip: string | null; progress: number } }).__claudia = () => ({ state: avatar.state, clip: avatar.currentClip, progress: avatar.progress });
   }, [avatar]);
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});

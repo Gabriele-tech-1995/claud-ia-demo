@@ -357,7 +357,8 @@ export function Entrance({
     if (!walkingNow || clear || window.matchMedia?.(ROOTS_PHONE).matches) return;
     const act = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== 'Tab') return;
-      if ((e.target as Element | null)?.closest?.('.th-skip')) return; // «Salta» fa già lo stesso
+      // «Salta» fa già lo stesso; il pannello di chi presenta non c'entra con l'accesso
+      if ((e.target as Element | null)?.closest?.('.th-skip, .pres')) return;
       skip();
     };
     window.addEventListener('pointerdown', act, true);
