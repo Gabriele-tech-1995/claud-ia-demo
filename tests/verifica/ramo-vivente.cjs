@@ -12,7 +12,9 @@ const G = {
   de: ['Guten Morgen,', 'Guten Tag,', 'Guten Abend,'], es: ['Buenos días,', 'Buenas tardes,', 'Buenas noches,'], pt: ['Bom dia,', 'Boa tarde,', 'Boa noite,'],
   ro: ['Bună dimineața,', 'Bună ziua,', 'Bună seara,'], ru: ['Доброе утро,', 'Добрый день,', 'Добрый вечер,'], lv: ['Labrīt,', 'Labdien,', 'Labvakar,'], bg: ['Добро утро,', 'Добър ден,', 'Добър вечер,'],
 };
-const at = (hh, mm) => new Date(2026, 11, 17, hh, mm, 0); // ora locale del dispositivo
+// ora locale del dispositivo; giugno: il tramonto è dopo le 18, quindi valgono i confini fissi 05 / 12 / 18
+// (d’inverno «Buonasera» comincia poco prima del tramonto, vedi periodOf in greeting.ts)
+const at = (hh, mm) => new Date(2026, 5, 21, hh, mm, 0);
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 (async () => {
