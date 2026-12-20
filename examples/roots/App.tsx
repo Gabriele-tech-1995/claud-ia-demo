@@ -18,6 +18,7 @@ import { GREETINGS, periodOf } from './greeting';
 import { useClock } from './atmosphere/clock';
 import { useAtmosphere } from './atmosphere/useAtmosphere';
 import { AtmosphereDebug } from './atmosphere/AtmosphereDebug';
+import { Presentazione, presentazioneAttiva } from './presentation/Presentazione';
 import { useAmbientPause } from './atmosphere/Ambient';
 import { seasonMood } from './atmosphere/season';
 import { useRegia } from './direction/useRegia';
@@ -34,6 +35,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
   const [shift, setShift] = useState(false);
+  const [pres] = useState(presentazioneAttiva); // modalità presentazione per l'evento (?presentazione=1)
   const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
@@ -114,7 +116,7 @@ export function App() {
           regia={regia}
         />
       )}
-      {clock.debug && <AtmosphereDebug clock={clock} atm={atm} />}
+      {pres ? <Presentazione avatar={avatar} regia={regia} clock={clock} atm={atm} inside={!!session} /> : clock.debug && <AtmosphereDebug clock={clock} atm={atm} />}
     </div>
   );
 }

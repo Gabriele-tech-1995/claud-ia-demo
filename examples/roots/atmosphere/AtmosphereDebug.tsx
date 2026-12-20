@@ -12,7 +12,7 @@ const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(
 /** una giornata intera in 48 secondi */
 const DAY_MS = 48_000;
 
-export function AtmosphereDebug({ clock, atm }: { clock: Clock; atm: Atmosphere }) {
+export function AtmosphereDebug({ clock, atm, inline = false }: { clock: Clock; atm: Atmosphere; inline?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const { hour, simulate } = clock;
   useEffect(() => {
@@ -24,7 +24,7 @@ export function AtmosphereDebug({ clock, atm }: { clock: Clock; atm: Atmosphere 
   const named = namedHours(clock.sun);
   const now = atm.mix < 0.5 ? atm.from : atm.to;
   return (
-    <div className="atm-debug" role="group" aria-label="Diagnostica delle atmosfere">
+    <div className={`atm-debug${inline ? ' atm-debug--inline' : ''}`} role="group" aria-label="Diagnostica delle atmosfere">
       <div className="atm-debug-row">
         <strong>{hhmm(hour)}</strong>
         <span>{atm.from === atm.to || atm.mix === 0 ? atm.from : `${atm.from} → ${atm.to} ${Math.round(atm.mix * 100)}%`}</span>
