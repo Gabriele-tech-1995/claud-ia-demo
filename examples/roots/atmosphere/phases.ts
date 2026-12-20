@@ -47,6 +47,10 @@ export interface Tokens {
   avBright: number;
   avSat: number;
   avWarm: number;
+  /** bilanciamento del colore di Claudia nella luce dell'ora (moltiplicatori r, g, b × 255; 255 = neutro):
+   *  agisce nello shader del video, solo sui suoi pixel. Di sera e di notte toglie un po' di rosso e di verde
+   *  (luce di luna, più fredda) invece di scurire tutto */
+  avGain: RGBA;
   rim: RGBA;
   aura: RGBA;
   /** ombra che sale dal banco sulla parte bassa di Claudia */
@@ -125,7 +129,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     sink: [60, 44, 50, 0.16], foot: [255, 242, 234, 0.66], castLen: 1.7, castA: 0.5, cloud: [255, 222, 204, 0.5], fog: [250, 240, 234, 0.6], stars: 0, breeze: 0.6, birds: 0.5, flies: 0,
     halo: [255, 240, 232, 0.9], mist: [255, 238, 228, 0.62], mistTop: [255, 240, 232, 0.82], mistFar: [255, 232, 222, 0], shadow: [70, 40, 40, 0.5],
     ground: [232, 216, 204, 1], groundDeep: [222, 204, 194, 1], groundLight: [255, 236, 226, 0.45], stone: 0.45,
-    avBright: 0.97, avSat: 0.95, avWarm: 0.04, rim: [255, 206, 190, 0.42], aura: [255, 214, 200, 0.2],
+    avBright: 0.97, avSat: 0.95, avWarm: 0.04, avGain: [255, 252, 250, 1], rim: [255, 206, 190, 0.42], aura: [255, 214, 200, 0.2],
     propBright: 0.86, propSat: 0.85, glow: 0.6, sun: 0.2, rays: 0.15, benchLight: 0.5, pool: [255, 200, 150, 0], vignette: [70, 44, 50, 0.24],
   },
   mattina: {
@@ -135,7 +139,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     sink: [40, 36, 20, 0], foot: [252, 248, 238, 0.7], castLen: 1, castA: 1, cloud: [255, 255, 255, 0.8], fog: [250, 246, 238, 0], stars: 0, breeze: 1, birds: 1, flies: 0,
     halo: [250, 246, 236, 0.95], mist: [255, 247, 228, 0.66], mistTop: [255, 248, 232, 0.86], mistFar: [255, 246, 224, 0], shadow: [50, 40, 20, 0.6],
     ground: [243, 236, 221, 1], groundDeep: [238, 229, 211, 1], groundLight: [255, 250, 238, 0.5], stone: 0.5,
-    avBright: 1, avSat: 1, avWarm: 0, rim: [255, 246, 214, 0.5], aura: [255, 240, 200, 0.22],
+    avBright: 1, avSat: 1, avWarm: 0, avGain: [255, 255, 255, 1], rim: [255, 246, 214, 0.5], aura: [255, 240, 200, 0.22],
     propBright: 1, propSat: 1, glow: 0.8, sun: 1, rays: 0.5, benchLight: 1, pool: [255, 200, 150, 0], vignette: [70, 52, 24, 0.22],
   },
   pomeriggio: {
@@ -145,7 +149,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     sink: [40, 36, 20, 0], foot: [252, 247, 232, 0.7], castLen: 0.8, castA: 1, cloud: [255, 255, 250, 0.7], fog: [250, 246, 238, 0], stars: 0, breeze: 1.1, birds: 0.8, flies: 0,
     halo: [252, 246, 230, 0.95], mist: [255, 246, 222, 0.62], mistTop: [255, 247, 228, 0.86], mistFar: [255, 244, 216, 0], shadow: [50, 40, 20, 0.6],
     ground: [244, 235, 216, 1], groundDeep: [238, 227, 204, 1], groundLight: [255, 248, 230, 0.5], stone: 0.5,
-    avBright: 1.01, avSat: 1.03, avWarm: 0.03, rim: [255, 244, 206, 0.5], aura: [255, 238, 190, 0.2],
+    avBright: 1.01, avSat: 1.03, avWarm: 0.03, avGain: [255, 255, 255, 1], rim: [255, 244, 206, 0.5], aura: [255, 238, 190, 0.2],
     propBright: 1.02, propSat: 1.06, glow: 0.4, sun: 0.25, rays: 0.34, benchLight: 0.9, pool: [255, 200, 150, 0], vignette: [70, 52, 24, 0.2],
   },
   tramonto: {
@@ -157,7 +161,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     halo: [255, 226, 196, 0.92], mist: [255, 222, 186, 0.6], mistTop: [255, 230, 204, 0.8], mistFar: [255, 206, 160, 0], shadow: [90, 44, 16, 0.55],
     surface: [255, 246, 234, 0.9],
     ground: [232, 198, 166, 1], groundDeep: [214, 174, 142, 1], groundLight: [255, 224, 190, 0.42], stone: 0.5,
-    avBright: 0.98, avSat: 1.06, avWarm: 0.22, rim: [255, 176, 100, 0.6], aura: [255, 170, 100, 0.2],
+    avBright: 0.98, avSat: 1.06, avWarm: 0.22, avGain: [255, 252, 246, 1], rim: [255, 176, 100, 0.6], aura: [255, 170, 100, 0.2],
     propBright: 0.86, propSat: 0.98, glow: 0.25, sun: 0, rays: 0.3, benchLight: 0.7, pool: [255, 190, 130, 0], vignette: [90, 40, 20, 0.3],
   },
   crepuscolo: {
@@ -166,7 +170,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     surface: [38, 36, 60, 0.66], panel: [34, 32, 54, 0.97],
     halo: [30, 26, 52, 0.75], mist: [36, 32, 62, 0.5], mistTop: [30, 26, 54, 0.55], mistFar: [36, 32, 62, 0], shadow: [10, 8, 26, 0.7],
     ground: [50, 48, 74, 1], groundDeep: [36, 34, 58, 1], groundLight: [120, 108, 160, 0.22], stone: 0.4,
-    avBright: 0.86, avSat: 0.86, avWarm: 0.05, rim: [200, 176, 230, 0.2], aura: [150, 130, 200, 0.04],
+    avBright: 0.9, avSat: 0.86, avWarm: 0.02, avGain: [240, 232, 252, 1], rim: [200, 176, 230, 0.2], aura: [150, 130, 200, 0.04],
     propBright: 0.5, propSat: 0.7, glow: 0.05, sun: 0, rays: 0, benchLight: 0.25, pool: [255, 196, 136, 0.14], vignette: [14, 10, 34, 0.42],
   },
   notte: {
@@ -174,7 +178,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     sink: [4, 8, 22, 0.62], plate: [250, 246, 236, 0.9], plateBlur: 16, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
     halo: [8, 14, 28, 0.8], mist: [10, 18, 36, 0.52], mistTop: [8, 14, 30, 0.55], mistFar: [10, 18, 36, 0], shadow: [0, 4, 14, 0.8],
     ground: [22, 30, 46, 1], groundDeep: [13, 19, 32, 1], groundLight: [70, 92, 140, 0.2], stone: 0.36,
-    avBright: 0.8, avSat: 0.8, avWarm: 0.03, rim: [160, 186, 236, 0.14], aura: [120, 150, 220, 0.02],
+    avBright: 0.88, avSat: 0.84, avWarm: 0, avGain: [220, 231, 252, 1], rim: [160, 186, 236, 0.14], aura: [120, 150, 220, 0.02],
     propBright: 0.34, propSat: 0.55, glow: 0, sun: 0, rays: 0, benchLight: 0.12, pool: [255, 198, 140, 0.32], vignette: [2, 6, 20, 0.5],
   },
 };

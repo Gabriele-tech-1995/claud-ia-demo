@@ -29,6 +29,7 @@ export class AvatarController {
   private clips = new Map<string, ClipConfig>();
   private choreography: Choreography;
   private player: StackedAlphaPlayer | null = null;
+  private grade: [number, number, number] = [1, 1, 1];
   private director: StateDirector;
   private opts: Required<ControllerOptions>;
   private pending: Pending | null = null;
@@ -162,6 +163,7 @@ export class AvatarController {
       return false;
     }
     this.player = player;
+    player.setGrade(...this.grade);
     this._fallback = false;
     player.register([...this.clips.values()].map((c) => ({ name: c.name, src: c.src })));
     player.fade = this.director.current === 'OFFSTAGE' && !this.pending ? 0 : 1;
@@ -281,6 +283,12 @@ export class AvatarController {
     const w = window as Window & { cancelIdleCallback?: (h: number) => void };
     if (w.cancelIdleCallback) w.cancelIdleCallback(this.idleHandle);
     clearTimeout(this.idleHandle);
+  }
+
+  /** luce della scena sul personaggio: moltiplicatori r, g, b (1 = neutro); vale anche per le clip future */
+  setGrade(r: number, g: number, b: number) {
+    this.grade = [r, g, b];
+    this.player?.setGrade(r, g, b);
   }
 
   /** quanta parte della clip è già scaricata (0..1) */

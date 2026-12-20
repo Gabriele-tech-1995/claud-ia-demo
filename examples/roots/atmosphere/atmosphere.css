@@ -365,3 +365,7 @@
 .th--roots[data-season='autunno'] .rs-season { --s-light: 0.28; background: linear-gradient(180deg, #f6dcb0 0%, #e2a865 55%, #c98a4d 100%); }
 /* l'errore del modulo resta leggibile anche di sera e di notte: un arancio chiaro invece del rosso mattone */
 .th--roots[data-tone='scuro'] .th-error { color: #ffc49a; text-shadow: 0 0 10px var(--a-halo); }
+/* la posa ferma (immagine) prende lo stesso bilanciamento del video: un velo moltiplicato ritagliato sulla sua
+   sagoma, così quando il video la sostituisce il colore non salta */
+.th--roots [data-claudia-avatar]:has(> img)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--a-av-gain); mix-blend-mode: multiply;
+  -webkit-mask: var(--poster) center / contain no-repeat; mask: var(--poster) center / contain no-repeat; }

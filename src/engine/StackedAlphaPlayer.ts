@@ -48,6 +48,10 @@ export class StackedAlphaPlayer {
   private uMix: WebGLUniformLocation | null = null;
   private uHasB: WebGLUniformLocation | null = null;
   private uFade: WebGLUniformLocation | null = null;
+  private uGrade: WebGLUniformLocation | null = null;
+  /** bilanciamento del colore (moltiplicatori r, g, b) e se va ridisegnato anche a fotogramma fermo */
+  private grade: [number, number, number] = [1, 1, 1];
+  private gradeDirty = false;
 
   private sources = new Map<string, EngineClipSource>();
   private videos = new Map<string, HTMLVideoElement>();
@@ -152,6 +156,7 @@ export class StackedAlphaPlayer {
     this.uMix = gl.getUniformLocation(prog, 'mixAB');
     this.uHasB = gl.getUniformLocation(prog, 'hasB');
     this.uFade = gl.getUniformLocation(prog, 'fade');
+    this.uGrade = gl.getUniformLocation(prog, 'grade');
     gl.clearColor(0, 0, 0, 0);
     this.uploaded = null;
     this.lastFade = -1;
@@ -546,7 +551,8 @@ export class StackedAlphaPlayer {
 
     if (this.blank) return;
     // nulla da ridisegnare: stesso fotogramma, nessuna dissolvenza in corso
-    if (!changed && !this.previous && this.fade === this.lastFade) return;
+    if (!changed && !this.previous && this.fade === this.lastFade && !this.gradeDirty) return;
+    this.gradeDirty = false;
     if (this.fade === 0 && !this.previous) {
       if (this.drewZero) return;
       this.drewZero = true;
@@ -576,9 +582,21 @@ export class StackedAlphaPlayer {
     gl.uniform1f(this.uMix, mixAB);
     gl.uniform1f(this.uHasB, hasB);
     gl.uniform1f(this.uFade, this.fade);
+    gl.uniform3f(this.uGrade, this.grade[0], this.grade[1], this.grade[2]);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /**
+   * Bilanciamento del colore del personaggio secondo la luce della scena (moltiplicatori r, g, b; 1 = neutro).
+   * Agisce solo sui pixel del personaggio, nello shader: nessun alone, nessun costo in più per fotogramma.
+   */
+  setGrade(r: number, g: number, b: number) {
+    const n = [r, g, b].map((x) => Math.max(0, Math.min(1.5, Number.isFinite(x) ? x : 1))) as [number, number, number];
+    if (n.every((x, i) => Math.abs(x - this.grade[i]) < 0.001)) return;
+    this.grade = n;
+    this.gradeDirty = true;
   }
 
   /** Canvas trasparente subito (senza attendere il prossimo giro del ciclo di disegno). */

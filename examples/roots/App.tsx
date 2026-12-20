@@ -58,6 +58,11 @@ export function App() {
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
+  // la luce dell'ora sul colore di Claudia (nel video, solo sui suoi pixel): di sera e di notte più fredda, non più scura
+  const [gr, gg, gb] = atm.tokens.avGain;
+  useEffect(() => {
+    avatar.setGrade(gr / 255, gg / 255, gb / 255);
+  }, [avatar, gr, gg, gb]);
   useLightMode(world); // sui dispositivi lenti la luce su Claudia si alleggerisce (perf.ts)
   const mood = seasonMood(clock.date);
   const birds = Math.round(atm.tokens.birds * mood.birds * 10) / 10;
@@ -97,7 +102,7 @@ export function App() {
 
   const data = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [`data-${k}`, String(v)]));
   return (
-    <div ref={world} className="th th--roots" {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
+    <div ref={world} className="th th--roots" style={{ ['--poster' as string]: `url(${CLAUDIA_FALLBACK_SRC})` }} {...data} data-view={session ? 'inside' : 'entrance'} data-shift={shift ? '1' : '0'} onScroll={(e) => e.currentTarget.scrollTo(0, 0)}>
       <Scene atm={atm} birds={birds}>
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}

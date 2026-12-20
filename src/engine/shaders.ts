@@ -13,6 +13,7 @@ export const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec2 uv;
 uniform sampler2D a; uniform sampler2D b; uniform float mixAB; uniform float hasB; uniform float fade;
+uniform vec3 grade;                                        // bilanciamento del colore per la luce della scena (1,1,1 = neutro)
 vec4 px(sampler2D t){
   vec3 c = texture2D(t, vec2(uv.x, uv.y*0.5)).rgb;          // colore premoltiplicato
   float m = texture2D(t, vec2(uv.x, 0.5 + uv.y*0.5)).r;     // maschera
@@ -22,5 +23,6 @@ void main(){
   vec4 ca = px(a);
   vec4 o = ca;
   if (hasB > 0.5) { vec4 cb = px(b); o = mix(cb, ca, mixAB); }
+  o.rgb = min(o.rgb * grade, vec3(o.a));                    // resta premoltiplicato: niente aloni sui bordi
   gl_FragColor = o * fade;
 }`;
