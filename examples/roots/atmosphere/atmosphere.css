@@ -355,6 +355,10 @@
 .pres-set .pres-go, .pres-set .pres-go:hover:not(:disabled) { background: #9ec470; color: #10141a; }
 .pres-set button:disabled { opacity: 0.55; }
 .pres-status { margin: 8px 0 6px; min-height: 1.35em; opacity: 0.85; }
+.pres-offline small { display: block; margin-top: 3px; opacity: 0.7; }
+.pres-offline[data-pronta='1'] { color: #b9da8f; opacity: 1; }
+.pres-bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: rgba(243, 236, 221, 0.16); overflow: hidden; }
+.pres-bar > span { display: block; height: 100%; background: #9ec470; transition: width 0.3s ease; }
 .atm-debug--inline { position: static; transform: none; width: auto; margin: 4px -4px 0; padding: 8px 4px 2px; background: none; box-shadow: none; border-top: 1px solid rgba(243, 236, 221, 0.15); border-radius: 0; }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) { .pres { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); max-height: 52dvh; } }
 

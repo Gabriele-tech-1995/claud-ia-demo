@@ -5,6 +5,7 @@
  * avviare il percorso completo (accesso dimostrativo → saluto → messaggio → risposta → avviso) e azzerare tutto.
  * Si basa sulla diagnostica delle atmosfere e sulla regia: non c'è un secondo motore. Tutto avviene nella pagina,
  * senza servizi esterni; i dati di accesso del percorso sono dimostrativi e non escono dal browser.
+ * «Prepara presentazione offline» salva tutta la demo sul dispositivo e verifica che si apra senza rete (OfflinePanel).
  * Tasto P: nasconde o mostra il pannello (sul palco resta solo la scena). Tasti 1–7: le animazioni, anche a pannello nascosto.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -17,6 +18,8 @@ import { LANGS, type Lang } from '../entrance/locales';
 import type { Regia } from '../direction/Regia';
 import { ROOTS_PHONE } from '../direction/useRegia';
 import type { ClaudiaCue } from '../../../src/config/claudia';
+import { OfflinePanel } from './OfflinePanel';
+import { controllata } from '../offline/offline';
 
 export const presentazioneAttiva = () => {
   try {
@@ -99,7 +102,11 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       setLoaded(full.length);
       (window as unknown as { __presentazione?: unknown }).__presentazione = { pronte: full, totale: names.length };
     };
-    void avatar.preload(names).then(tick, tick);
+    // con il salvataggio offline attivo si aspetta (al massimo 4 s) che il Service Worker controlli la pagina:
+    // così le clip precaricate passano da lui e restano salvate, senza riscaricarle con «Prepara»
+    void controllata(4000)
+      .then(() => avatar.preload(names))
+      .then(tick, tick);
     const id = window.setInterval(tick, 700);
     return () => window.clearInterval(id);
   }, [avatar]);
@@ -275,6 +282,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
           <p className="pres-status" role="status">
             {status || 'Pronto.'}
           </p>
+          <OfflinePanel />
           <AtmosphereDebug clock={clock} atm={atm} inline />
         </>
       )}

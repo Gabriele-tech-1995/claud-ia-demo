@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-demo
+dist-evento
 tests/out
 tools/.venv
 *.tgz

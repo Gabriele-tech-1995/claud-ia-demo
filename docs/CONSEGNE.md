@@ -97,7 +97,14 @@ tests/verifica/con-anteprima.sh node tests/verifica/tastiera-roots.cjs          
 tests/verifica/con-anteprima.sh node tests/verifica/caricamento.cjs              # al caricamento si vede solo Claudia
 tests/verifica/con-anteprima.sh node tests/verifica/uscita.cjs                   # uscita dalla chat
 tests/verifica/con-anteprima.sh node tests/verifica/ramo-vivente.cjs             # selettore lingue (ramo) e saluto per orario, ~9 min
+tests/verifica/con-anteprima.sh node tests/verifica/globale.cjs                  # CLAUD-IA Global: 8 città, fuso del dispositivo e ?fuso=
+tests/verifica/con-anteprima.sh node tests/verifica/accoglienza.cjs              # accesso durante l'entrata, movimento ridotto a pagina aperta
+node tests/verifica/offline.cjs                                                  # Roots offline (avvia da sé tools/evento.mjs), ~8 min
 ```
+
+**CLAUD-IA Global** (`examples/roots/atmosphere/where.ts`): lingua, fuso, data locale, riferimento geografico, emisfero, sole e stagione sono separati. Il luogo è un riferimento APPROSSIMATIVO ricavato dal fuso IANA del dispositivo (`zones.ts`, generato da `tools/fusi.py` dai dati tzdata), mai una posizione reale; niente geolocalizzazione, niente servizi esterni, niente meteo. Diagnostica: `?fuso=Australia/Sydney` (o il menu nel pannello delle atmosfere).
+
+**Roots offline** (`examples/roots/offline/`): Service Worker `sw.js` generato in build (`tools/offline-vite.ts`) con il manifesto dei soli file della demo. Pagine prima dalla rete (3,5 s al massimo), file e clip dalla cache; le clip si salvano mentre il video le scarica (un solo download), solo intere, e si servono anche a pezzi (Range → 206). Nessun altro indirizzo viene toccato o salvato (servizi futuri: `richiestaServizio()` in `offline.ts`, che senza rete fallisce con `ReteAssente`). Per l'evento: «Prepara presentazione offline» nel pannello di `?presentazione=1`; copia locale indipendente da GitHub Pages con `npm run pacchetto:evento` (cartella `dist-evento/`, istruzioni in `LEGGIMI.txt`), oppure `npm run evento`.
 
 - Una verifica alla volta: usano la stessa porta.
 - Le suite complete durano circa due minuti e mezzo.
@@ -163,3 +170,4 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 4. Safari su iPhone: entrata, saluto e riposo con le clip nuove vanno provati a mano su un telefono vero.
 5. Quando la chat sarà collegata: `regia.risposta()` all'inizio di ogni risposta, `regia.errore()` con i messaggi d'errore veri, `regia.positivo()` per i momenti positivi (ringraziamenti). Oggi lo fa `Chat.tsx` per il saluto e per l'avviso.
 6. Traduzioni delle frasi e della vista interna (ro, ru, lv, bg soprattutto): dimostrative, da far validare da madrelingua.
+7. Offline su Safari (iPhone, iPad, Mac): il Service Worker risponde alle richieste parziali dei video con 206, ma è provato solo su Chromium. Va provato a mano: prima visita, seconda visita, modalità aereo e riapertura, «Prepara presentazione offline». Safari può cancellare i dati di un sito non usato per 7 giorni: preparare la copia offline il giorno prima, non una settimana prima.
