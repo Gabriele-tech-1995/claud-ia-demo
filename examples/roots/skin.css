@@ -716,7 +716,9 @@
    La loro altezza vera (--ai-h all'accesso, --foot-h dopo) è misurata in pagina (footHeight.ts): la colonna sopra
    finisce lì e, se il contenuto è più alto (registrazione su iPhone SE, testi tedeschi), scorre. */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
-  .th--roots .th-col { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px + var(--ai-h, 30px)); padding-bottom: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .th--roots .th-col { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px + var(--ai-h, 30px)); padding-bottom: 6px; }
+  /* scorre solo quando il contenuto non ci sta (data-scroll, Entrance.tsx); il bordo allargato lascia spazio all'alone del titolo */
+  .th--roots .th-col[data-scroll='1'] { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px -26px 0; padding: 14px 26px 6px; }
   .th--roots .th-col::-webkit-scrollbar { display: none; }
   .th--roots .th-col > *, .th--roots .th-say > *, .th--roots .th-act > * { flex-shrink: 0; }
   .th--roots .cc-main { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px + var(--foot-h, 46px)); }

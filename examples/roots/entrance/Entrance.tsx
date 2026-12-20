@@ -216,16 +216,40 @@ export function Entrance({
     if (!el || typeof ResizeObserver === 'undefined') return;
     const fit = () => {
       const view = window.innerHeight; // l'altezza a tastiera chiusa: la tastiera non deve cambiare la scena
-      const need = el.offsetHeight + 34; // respiro sopra e sotto
+      // Altezza del contenuto, non della colonna: la colonna finisce sopra la dichiarazione IA e può essere più
+      // bassa del suo contenuto (allora scorre). Misurare la colonna la farebbe rimpicciolire a ogni giro.
+      let lo = Infinity;
+      let hi = -Infinity;
+      el.querySelectorAll(':scope > *, :scope > * > *').forEach((k) => {
+        const r = k.getBoundingClientRect();
+        if (r.height <= 0) return;
+        lo = Math.min(lo, r.top);
+        hi = Math.max(hi, r.bottom);
+      });
+      const cs = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const content = (hi > lo ? hi - lo : 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const below = Math.max(0, view - box.bottom); // dichiarazione IA e margine sotto la colonna
+      const need = content + below + 10; // 10: respiro sopra
       root.current?.style.setProperty('--need', `${need}px`);
+      // scorre solo se serve davvero: così, quando c'è posto, nulla viene ritagliato (alone chiaro del titolo)
+      el.dataset.scroll = content > el.clientHeight + 1 ? '1' : '0';
       const spare = view - need - view * 0.26; // sopra deve restare almeno un quarto di schermo per la scena
       setTight((now) => (spare < 0 ? Math.min(2, now + 1) : now));
     };
     const ro = new ResizeObserver(fit);
-    ro.observe(el);
+    const watch = () => {
+      ro.disconnect();
+      ro.observe(el);
+      el.querySelectorAll(':scope > *, :scope > * > *').forEach((k) => ro.observe(k));
+    };
+    watch();
+    const mo = new MutationObserver(watch);
+    mo.observe(el, { childList: true, subtree: true });
     window.addEventListener('resize', fit);
     return () => {
       ro.disconnect();
+      mo.disconnect();
       window.removeEventListener('resize', fit);
     };
   }, []);
