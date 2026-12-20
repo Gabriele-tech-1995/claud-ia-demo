@@ -14,6 +14,7 @@ import { useLocale, type Lang, type Strings } from './locales';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 import { arrivedAt, measure, offsetAt } from './walk';
 import { useFootHeight } from '../footHeight';
+import { ROOTS_PHONE } from '../direction/useRegia';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
 /** il nome non va mai a capo sul trattino */
@@ -39,6 +40,10 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
 /** quanto si aspetta che la clip dell'entrata sia arrivata per intero, prima di rinunciarvi per questa sessione */
 const ARRIVAL_MS = 4000;
+/** su telefono: titolo e accesso compaiono questo tempo dopo l'inizio della camminata (lei si vede già entrare) */
+const EARLY_PHONE_MS = 1000;
+/** dove comincia il corpo di Claudia nel fotogramma (frazione della larghezza, dal bordo sinistro) */
+const BODY_LEFT = 0.3;
 const T = { opening: 650, out: 1900, pass: 700, settle: 2350, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
@@ -147,6 +152,29 @@ export function Entrance({
   useEffect(() => {
     const id = setTimeout(() => setClear(true), 8000);
     return () => clearTimeout(id);
+  }, []);
+
+  // su telefono Claudia entra nella metà alta e l'accesso sta in quella bassa: non si coprono, quindi titolo e
+  // «Accedi» compaiono poco dopo l'inizio della camminata, senza aspettare che arrivi al banco
+  useEffect(() => {
+    if (!walkingNow || clear || !window.matchMedia?.(ROOTS_PHONE).matches) return;
+    const id = setTimeout(() => setClear(true), EARLY_PHONE_MS);
+    return () => clearTimeout(id);
+  }, [walkingNow, clear]);
+
+  // movimento ridotto chiesto a sessione già aperta: la sequenza del titolo si chiude subito e l'accesso compare.
+  // Claudia si ferma nella posa statica (StateDirector + ClaudiaAvatar); se stava camminando l'entrata finisce
+  // da sola, al suo posto, senza salto animato.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const change = () => {
+      if (!mq.matches) return;
+      setStage('ready');
+      setClear(true);
+    };
+    mq.addEventListener?.('change', change);
+    return () => mq.removeEventListener?.('change', change);
   }, []);
 
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
@@ -269,13 +297,14 @@ export function Entrance({
 
   // profondità: con il mouse, stelle e foglia si spostano appena (solo dove c'è un puntatore preciso)
   useEffect(() => {
-    if (prefersReduced() || !window.matchMedia?.('(pointer: fine)').matches) return;
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
     let frame = 0;
     const move = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
+      const still = prefersReduced(); // letto a ogni movimento: vale anche se cambia a pagina aperta
       frame = requestAnimationFrame(() => {
-        root.current?.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-        root.current?.style.setProperty('--my', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+        root.current?.style.setProperty('--mx', still ? '0' : ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        root.current?.style.setProperty('--my', still ? '0' : ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
       });
     };
     window.addEventListener('pointermove', move);
@@ -316,7 +345,28 @@ export function Entrance({
     const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
     if (fig) fig.style.translate = `${offsetAt(time, geo.current.edge, geo.current.k).toFixed(2)}px 0`;
     if (arrivedAt(time)) setClear(true);
+    // su computer il testo entra da sinistra, dove lei si affaccia: compare appena la figura ha superato la colonna
+    else if (fig && col.current && !window.matchMedia?.(ROOTS_PHONE).matches) {
+      const f = fig.getBoundingClientRect();
+      if (f.left + f.width * BODY_LEFT > col.current.getBoundingClientRect().right) setClear(true);
+    }
   });
+  // su computer, mentre lei si affaccia dal bordo, titolo e accesso non sono ancora comparsi (coprirebbero lei):
+  // chi vuole agire subito non aspetta. Un clic o Tab fanno arrivare Claudia al suo posto e compare l'accesso.
+  useEffect(() => {
+    if (!walkingNow || clear || window.matchMedia?.(ROOTS_PHONE).matches) return;
+    const act = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Tab') return;
+      if ((e.target as Element | null)?.closest?.('.th-skip')) return; // «Salta» fa già lo stesso
+      skip();
+    };
+    window.addEventListener('pointerdown', act, true);
+    window.addEventListener('keydown', act, true);
+    return () => {
+      window.removeEventListener('pointerdown', act, true);
+      window.removeEventListener('keydown', act, true);
+    };
+  }, [walkingNow, clear, skip]);
   useEffect(() => {
     if (stage === 'ready' && !walkingNow) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
@@ -330,6 +380,7 @@ export function Entrance({
       clearTimeout(quiet.current);
       if (leaving.current) return;
       setTyping(true);
+      if (walking.current) return; // sta ancora entrando: l'ascolto non interrompe la camminata
       // con la regia: l'animazione di ascolto, una volta per frase (non a ogni tasto); senza, il riposo d'ascolto
       if (typing && regia) regia.scrittura();
       else if (typing && avatar.state === 'IDLE') void avatar.setState('LISTENING');
@@ -345,6 +396,7 @@ export function Entrance({
   const enter = useCallback(
     async (session: Session) => {
       if (leaving.current) return;
+      if (walking.current) skip(); // si entra mentre lei cammina ancora: raggiunge subito il suo posto
       leaving.current = true;
       clearTimeout(quiet.current);
       setCrossing(true);
@@ -353,7 +405,7 @@ export function Entrance({
       await sleep(prefersReduced() ? 0 : 460);
       onEnter(session);
     },
-    [onEnter],
+    [onEnter, skip],
   );
 
   const submit = (c: Credentials) => void enter(demoSession(c.email, c.context, c.name));

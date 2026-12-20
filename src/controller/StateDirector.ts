@@ -42,9 +42,25 @@ export class StateDirector {
     return this.state;
   }
 
+  /**
+   * Movimento ridotto, anche a sessione già aperta: attivandolo si annullano le routine in corso e la clip si
+   * ferma (chi la attende riceve 'stopped' e prosegue senza animazioni; la posa statica la mostra la vista).
+   * Disattivandolo, se il personaggio è in scena riprende il riposo vivo.
+   */
   setReducedMotion(r: boolean) {
+    const was = this.reduced;
     this.reduced = r;
-    if (r) this.clearLife();
+    if (r === was) {
+      if (r) this.clearLife();
+      return;
+    }
+    if (r) {
+      this.token++;
+      this.clearLife();
+      this.host.stopClip();
+    } else if (this.state !== 'OFFSTAGE' && this.state !== 'INTRO') {
+      void this.arriveStill();
+    }
   }
 
   /** attiva/disattiva il parlato: in SPEAKING (e dopo il saluto) le clip di parlato si alternano solo se attivo */

@@ -87,7 +87,9 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
 
   // 2b — smartphone: menu lingua in testata
   p = await page({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await p.goto(URL); await p.waitForTimeout(900); await p.click('.th-skip'); await p.waitForTimeout(500);
+  await p.goto(URL); await p.waitForTimeout(900);
+  // su telefono l'accesso compare già durante l'entrata e «Salta» sparisce con lei ancora in cammino: si salta se c'è ancora
+  await p.locator('.th-skip').click({ timeout: 1500 }).catch(() => undefined); await p.waitForTimeout(500);
   await p.tap('.rs-chip'); await p.waitForTimeout(500);
   await p.tap('.rs-sprig button[lang=fr]'); await p.waitForTimeout(400);
   ok((await p.locator('.th-say h1').innerText()).includes('je suis'), 'smartphone: cambio lingua dal rametto (francese)');

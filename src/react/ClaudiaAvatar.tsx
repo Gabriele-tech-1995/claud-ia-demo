@@ -61,6 +61,10 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
   const [fallback, setFallback] = useState(false);
   // il poster copre il canvas finché non è disegnato il primo fotogramma (niente riquadro vuoto in caricamento)
   const [drawn, setDrawn] = useState(false);
+  // movimento ridotto attivato a sessione aperta: il canvas (fermo su un fotogramma qualsiasi, magari a metà
+  // gesto) lascia il posto alla posa statica, finché il personaggio è in scena
+  const [rest, setRest] = useState(false);
+  const [onStage, setOnStage] = useState(() => ctl.state !== 'OFFSTAGE');
   const cb = useRef(props);
   cb.current = props;
 
@@ -73,6 +77,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       ctl.on('error', (e) => cb.current.onError?.(e)),
       ctl.on('statechange', (e) => cb.current.onStateChange?.(e)),
       ctl.on('firstframe', () => setDrawn(true)),
+      ctl.on('visibility', (e) => setOnStage(e.visible)),
       ctl.on('fallback', (e) => {
         setFallback(true);
         cb.current.onFallback?.(e);
@@ -89,10 +94,13 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
     }
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!mq) return;
-    const apply = () => ctl.setReducedMotion(mq.matches);
-    apply();
-    mq.addEventListener?.('change', apply);
-    return () => mq.removeEventListener?.('change', apply);
+    ctl.setReducedMotion(mq.matches);
+    const change = () => {
+      setRest(mq.matches);
+      ctl.setReducedMotion(mq.matches);
+    };
+    mq.addEventListener?.('change', change);
+    return () => mq.removeEventListener?.('change', change);
   }, [ctl, reducedMotion]);
 
   // canvas dedicato, creato e distrutto con il componente: al rilascio il contesto WebGL viene liberato
@@ -115,7 +123,12 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
   }, [ctl, forceFallback]);
 
   const showFallback = forceFallback || fallback;
-  const showPoster = showFallback || (!drawn && props.posterWhileLoading !== false);
+  const resting = rest && onStage && !showFallback;
+  const showPoster = showFallback || resting || (!drawn && props.posterWhileLoading !== false);
+  useEffect(() => {
+    const c = hostRef.current?.querySelector('canvas');
+    if (c) c.style.visibility = resting ? 'hidden' : '';
+  }, [resting]);
   return (
     <div
       ref={hostRef}
@@ -124,6 +137,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       className={className}
       data-claudia-avatar=""
       data-fallback={showFallback ? '' : undefined}
+      data-rest={resting ? '' : undefined}
       style={{ position: 'relative', aspectRatio: `${ctl.frameWidth} / ${ctl.frameHeight}`, ...style }}
     >
       {showPoster && fallbackSrc && (

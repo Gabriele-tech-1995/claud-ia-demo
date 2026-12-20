@@ -45,6 +45,8 @@ export function App() {
   useEffect(() => {
     (window as unknown as { __clips?: () => Record<string, number> }).__clips = () =>
       Object.fromEntries(avatar.clipNames.map((n) => [n, Math.round(avatar.bufferedFraction(n) * 100) / 100]));
+    // e cosa sta facendo Claudia (stato e clip in riproduzione)
+    (window as unknown as { __claudia?: () => { state: string; clip: string | null } }).__claudia = () => ({ state: avatar.state, clip: avatar.currentClip });
   }, [avatar]);
   const [session, setSession] = useState<Session | null>(null);
   const [attrs, setAttrs] = useState<SceneAttrs>({});
@@ -74,10 +76,12 @@ export function App() {
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // il movimento ridotto si legge a ogni evento: se viene chiesto a sessione aperta, la scena torna ferma al centro
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0;
     const set = (x: number, y: number) => {
       cancelAnimationFrame(raf);
+      if (mq.matches) x = y = 0;
       raf = requestAnimationFrame(() => {
         world.current?.style.setProperty('--mx', Math.max(-1, Math.min(1, x)).toFixed(3));
         world.current?.style.setProperty('--my', Math.max(-1, Math.min(1, y)).toFixed(3));
@@ -85,11 +89,14 @@ export function App() {
     };
     const move = (e: PointerEvent) => e.pointerType !== 'touch' && set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     const tilt = (e: DeviceOrientationEvent) => e.gamma != null && e.beta != null && set(e.gamma / 24, (e.beta - 50) / 30);
+    const calm = () => mq.matches && set(0, 0);
     window.addEventListener('pointermove', move);
     window.addEventListener('deviceorientation', tilt);
+    mq.addEventListener?.('change', calm);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('deviceorientation', tilt);
+      mq.removeEventListener?.('change', calm);
       cancelAnimationFrame(raf);
     };
   }, []);
