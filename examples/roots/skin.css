@@ -677,8 +677,9 @@
   .th--roots .rs-lockup { margin-top: 10px; }
   .th--roots .rs-lockup::before { inset: -8px -13px -8px -10px; }
   /* la colonna: da sotto i marchi a sopra la dichiarazione IA; se non basta, scorre (mai tagliata) */
-  .th--roots .th-col { left: var(--sl); top: calc(var(--st) + 52px); bottom: calc(var(--sb) + var(--foot)); max-height: none; width: min(46vw, 400px);
-    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px 4px 12px 0; }
+  .th--roots .th-col { left: var(--sl); top: calc(var(--st) + 46px); bottom: calc(var(--sb) + var(--foot)); max-height: none; width: min(46vw, 400px);
+    overflow: visible; padding: 2px 4px 4px 0; }
+  .th--roots .th-col[data-scroll='1'] { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .th--roots .th-col::-webkit-scrollbar { display: none; }
   .th--roots .th-say h1 { font-size: clamp(21px, 7dvh, 30px); }
   /* il saluto su una riga sola: lascia ai campi e al pulsante l'altezza che c'è */
@@ -687,12 +688,16 @@
   .th--roots .th-ctx legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .th--roots .th-ctx small { display: none; }
   /* quando c'è altro sotto, il bordo basso sfuma: si capisce che la colonna scorre */
-  .th--roots .th-col { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); }
-  .th--roots .th-act { margin-top: 10px; }
-  .th--roots .th-field { margin-bottom: 8px; }
-  .th--roots .th-field input { height: 46px; padding-top: 18px; font-size: 16px; }
-  .th--roots .th-ctx { margin-top: 8px; }
-  .th--roots .th-go { height: 48px; margin-top: 12px; }
+  .th--roots .th-col[data-scroll='1'] { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent); }
+  /* misure compatte ma con bersagli da 44 px: il pulsante d'accesso resta dentro lo schermo senza scorrere */
+  .th--roots .th-act { margin-top: 8px; }
+  .th--roots .th-field { margin-bottom: 6px; }
+  .th--roots .th-field input { height: 44px; padding-top: 17px; font-size: 16px; }
+  .th--roots .th-ctx { margin-top: 6px; }
+  .th--roots .th-error { min-height: 0; margin: 6px 0 0; }
+  .th--roots .th-error:empty { display: none; }
+  .th--roots .th-go { height: 44px; margin-top: 8px; }
+  .th--roots .th-go-label { font-size: 12px; letter-spacing: 0.08em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .th--roots .th-go-core { width: 38px; }
   .th--roots .th-switch { margin-top: 10px; }
   /* la dichiarazione IA: una riga (due al massimo) in basso, sotto la colonna, sempre leggibile */
