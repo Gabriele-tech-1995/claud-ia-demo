@@ -50,6 +50,8 @@ export const CLAUDIA_CHOREOGRAPHY: Choreography = {
   idle: 'riposo',
   // attesa viva, senza pause: quasi sempre il riposo 1, ogni tanto il 2 (mai due volte di fila)
   life: ['riposo', 'riposo', 'riposo2'],
+  // lo sguardo di lato è un gesto riconoscibile: mai più di uno ogni 18 s (e la regia lo usa anche per il cambio lingua)
+  lifeSpacingMs: { riposo2: 18000 },
   lifeMinMs: 0,
   lifeMaxMs: 0,
   listen: 'riposo',
@@ -70,11 +72,13 @@ export function createClaudiaConfig(clips: ClipConfig[], extra: Partial<AvatarCo
 }
 
 /** Eventi dell'interfaccia che il personaggio sa interpretare (per la chat). */
-export const CLAUDIA_CUES = ['saluto', 'ascolto', 'spiegazione', 'sorriso', 'errore'] as const;
+export const CLAUDIA_CUES = ['saluto', 'ascolto', 'spiegazione', 'sorriso', 'errore', 'sguardo'] as const;
 export type ClaudiaCue = (typeof CLAUDIA_CUES)[number];
 
 /**
- * Regole degli eventi: quale clip e con quale precedenza (errore > ascolto > saluto > sorriso > spiegazione).
+ * Regole degli eventi: quale clip e con quale precedenza (errore > ascolto > sguardo > saluto > sorriso > spiegazione).
+ * «sguardo» è il riposo 2 (si volta verso destra, rispetto a chi guarda, e torna): la regia lo usa quando nel
+ * paesaggio succede qualcosa da quella parte (cambio lingua, uno stormo).
  * Un evento interrompe quello in corso solo se ha priorità maggiore; a fine clip si torna al riposo.
  *   const cues = useAvatarCues(avatar, CLAUDIA_CUE_RULES);
  *   cues.trigger('sorriso');
@@ -82,10 +86,17 @@ export type ClaudiaCue = (typeof CLAUDIA_CUES)[number];
 export const CLAUDIA_CUE_RULES: CueRules<ClaudiaCue> = {
   errore: { clip: 'errore', priority: 90, ttlMs: 1500 },
   ascolto: { clip: 'ascolto', priority: 70, ttlMs: 800 },
+  sguardo: { clip: 'riposo2', priority: 60, ttlMs: 600 },
   saluto: { clip: 'saluto', priority: 50, ttlMs: 4000, oncePerEntry: true },
   sorriso: { clip: 'sorriso', priority: 40, ttlMs: 1200 },
   spiegazione: { clip: 'spiegazione', priority: 30, ttlMs: 800 },
 };
+
+/**
+ * Riposo 2, misurato sulla clip: la testa comincia a voltarsi verso destra (rispetto a chi guarda) a 0,9 s,
+ * è girata del tutto a 1,9 s, è di nuovo frontale a 2,9 s. La regia aggancia a questi istanti gli eventi della pagina.
+ */
+export const CLAUDIA_SGUARDO = { clip: 'riposo2', side: 'r', start: 0.9, peak: 1.9, back: 2.9 } as const;
 
 /**
  * Entrata: nel primo tratto il corpo è nascosto dietro un bordo verticale del fotogramma (lei si affaccia).

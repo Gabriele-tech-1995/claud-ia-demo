@@ -15,6 +15,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { LANGS, type Lang, type Strings } from './entrance/locales';
+import type { Regia } from './direction/Regia';
 import ramoBase from './assets/ramo/ramo-base.webp';
 import f0 from './assets/ramo/foglia-0.webp';
 import f1 from './assets/ramo/foglia-1.webp';
@@ -147,7 +148,7 @@ const obstacles = () => {
   return rects.filter((r) => r.width > 0 && r.height > 0);
 };
 
-export function LivingBranch({ lang, setLang, t }: { lang: Lang; setLang: (l: Lang) => void; t: Strings }) {
+export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang: (l: Lang) => void; t: Strings; regia?: Regia | null }) {
   const [gone, setGone] = useState<Record<number, boolean>>({});
   const [note, setNote] = useState<{ text: string; lang: Lang; n: number } | null>(null);
   const [open, setOpen] = useState(false);
@@ -173,27 +174,49 @@ export function LivingBranch({ lang, setLang, t }: { lang: Lang; setLang: (l: La
     return () => clearTimeout(id);
   }, [note]);
 
+  /**
+   * Il cambio lingua è una piccola scena (direction/Regia.ts, `lingua`): la foglia si stacca, Claudia la guarda
+   * (riposo 2), la lingua cambia quando lo sguardo è al culmine, poi lei torna frontale e accoglie.
+   * Senza regia, con meno movimento o se Claudia è occupata: tutto subito.
+   */
+  const scene = (commit: () => void, drop: () => void) => {
+    if (regia) regia.lingua(commit, drop);
+    else commit(), drop();
+  };
+
   /** computer: clic su una foglia del ramo */
   const pickLeaf = (k: number) => {
     const l = LANGS[k].code;
-    setLang(l); // la lingua cambia subito, senza aspettare la caduta
-    confirm(l);
     const img = leafRefs.current[k];
-    if (reduced() || gone[k] || !img) return;
-    fall(img, SRC[k], 1, obstacles());
-    setGone((g) => ({ ...g, [k]: true }));
-    later(() => setGone((g) => ({ ...g, [k]: false })), REGROW_MS);
+    const busy = gone[k];
+    scene(
+      () => {
+        setLang(l);
+        confirm(l);
+      },
+      () => {
+        if (reduced() || busy || !img) return;
+        // portata dal vento verso destra, oltre Claudia, che la segue con lo sguardo
+        fall(img, SRC[k], 1, obstacles());
+        setGone((g) => ({ ...g, [k]: true }));
+        later(() => setGone((g) => ({ ...g, [k]: false })), REGROW_MS);
+      },
+    );
   };
 
   /** telefono: scelta dal rametto aperto */
   const pickSprig = (k: number) => {
     const l = LANGS[k].code;
-    setLang(l);
-    confirm(l);
     setOpen(false);
     chip.current?.focus({ preventScroll: true });
-    // la foglia si stacca dal ramo in alto a destra e scende lungo il bordo, dietro Claudia
-    if (!reduced() && branchImg.current) fall(branchImg.current, SRC[k], -1, []);
+    scene(
+      () => {
+        setLang(l);
+        confirm(l);
+      },
+      // la foglia si stacca dal ramo in alto a destra (dove Claudia si volta) e scende lungo il bordo, dietro di lei
+      () => !reduced() && branchImg.current && fall(branchImg.current, SRC[k], -1, []),
+    );
   };
 
   // rametto aperto: Esc chiude, il fuoco va sulla lingua attuale

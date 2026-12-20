@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { namedHours, type Clock } from './clock';
 import { PHASES, type Atmosphere } from './phases';
 import { SEASONS, SEASON_DAY, seasonOf } from './season';
+import { emitMomento } from './moments';
 
 const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
 /** una giornata intera in 48 secondi */
@@ -56,7 +57,7 @@ export function AtmosphereDebug({ clock, atm }: { clock: Clock; atm: Atmosphere 
             {s}
           </button>
         ))}
-        <button type="button" onClick={() => window.dispatchEvent(new Event('roots:stormo'))}>
+        <button type="button" onClick={() => emitMomento({ kind: 'stormo', reason: 'presentazione' })}>
           stormo
         </button>
       </div>

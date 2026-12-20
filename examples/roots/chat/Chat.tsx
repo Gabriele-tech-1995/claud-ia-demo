@@ -8,13 +8,14 @@
  * Claudia in base alla conversazione: CLAUDIA_CUE_RULES / useAvatarCues, vedi docs/CONSEGNE.md §2b) passa da
  * `onSend`.
  */
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session as S } from './data';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
 import { LANGUAGES, PROFILE_LABEL, type Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
 import type { Hello } from '../greeting';
+import type { Regia } from '../direction/Regia';
 // versione in negativo del marchio fornito dal committente (stessi tracciati, solo i colori: avorio e verde chiaro)
 import logo from '../assets/marchio/logo-negativo.svg';
 
@@ -56,6 +57,7 @@ export function Chat({
   setScene,
   onExit,
   onSend,
+  regia,
 }: {
   avatar: AvatarController;
   session: Session;
@@ -66,6 +68,8 @@ export function Chat({
   onExit: () => void;
   /** qui si collegherà la chat reale: riceve il testo inviato */
   onSend?: (text: string) => void;
+  /** la regia di Claudia: accesso, ascolto, risposta, avviso (direction/Regia.ts) */
+  regia?: Regia | null;
 }) {
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -84,13 +88,21 @@ export function Chat({
     return () => clearInterval(t);
   }, [avatar, ready]);
 
-  // Claudia resta nel suo riposo (con i piccoli movimenti di vita): se si entra mentre sta ancora salutando,
-  // finisce il gesto e torna a riposo
+  // all'accesso: Claudia saluta (o sorride, se ha appena salutato all'arrivo) appena il gesto in corso finisce.
+  // Senza regia resta nel suo riposo: se si entra mentre sta ancora salutando, finisce il gesto e torna a riposo.
+  const welcomed = useRef(false);
   useEffect(() => {
-    if (!ready || avatar.state === 'IDLE') return;
+    if (!ready) return;
+    if (regia) {
+      if (!welcomed.current) (welcomed.current = true), void regia.accesso();
+      return;
+    }
+    if (avatar.state === 'IDLE') return;
     const id = setTimeout(() => avatar.state !== 'IDLE' && void avatar.setState('IDLE'), 2500);
     return () => clearTimeout(id);
-  }, [avatar, ready]);
+  }, [avatar, ready, regia]);
+  // l'avviso «chat non ancora attiva» è accompagnato dall'animazione di scuse una sola volta per accesso
+  const excused = useRef(false);
 
   useEffect(() => {
     setScene({ crossing: 0, kb: 0, inside: 1, leaving: leaving ? 1 : 0 });
@@ -103,9 +115,13 @@ export function Chat({
     if (!text) return;
     setMenu(null);
     setViewId(null);
-    setTurns((all) => [...all, { id: all.length + 1, q: text, a: isHello(text) ? helloReply(session) : null }]);
+    const hello = isHello(text);
+    setTurns((all) => [...all, { id: all.length + 1, q: text, a: hello ? helloReply(session) : null }]);
     setInput('');
     onSend?.(text);
+    // la risposta di CLAUD-IA (si presenta): gesto di spiegazione. L'avviso: le scuse, una volta sola
+    if (hello) void regia?.risposta();
+    else if (!excused.current) (excused.current = true), void regia?.errore();
     // su schermi tattili la tastiera si chiude dopo l'invio
     if (window.matchMedia?.('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur?.();
   };
@@ -234,7 +250,10 @@ export function Chat({
             <ClaudiaMark size={22} className="cmd-leaf" />
             <input
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                setInput(e.target.value);
+                if (e.target.value) regia?.scrittura();
+              }}
               onFocus={() => setWriting(true)}
               onBlur={() => setWriting(false)}
               placeholder="Scrivi a CLAUD-IA…"

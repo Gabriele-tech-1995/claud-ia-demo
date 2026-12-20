@@ -20,6 +20,7 @@ export {
   CLAUDIA_CUES,
   CLAUDIA_CUE_RULES,
   CLAUDIA_ENTRATA,
+  CLAUDIA_SGUARDO,
   claudiaClipsFromBase,
   claudiaClipsFromUrls,
   createClaudiaConfig,

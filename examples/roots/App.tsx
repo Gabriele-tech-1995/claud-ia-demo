@@ -20,6 +20,7 @@ import { useAtmosphere } from './atmosphere/useAtmosphere';
 import { AtmosphereDebug } from './atmosphere/AtmosphereDebug';
 import { useAmbientPause } from './atmosphere/Ambient';
 import { seasonMood } from './atmosphere/season';
+import { useRegia } from './direction/useRegia';
 import logo from './assets/marchio/logo.svg';
 import logoNegativo from './assets/marchio/logo-negativo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
@@ -38,6 +39,8 @@ export function App() {
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
   const birds = Math.round(atm.tokens.birds * seasonMood(clock.date).birds * 10) / 10;
+  // la regia di Claudia (animazioni coordinate con la pagina) e i momenti rari del paesaggio
+  const regia = useRegia(avatar, { birds, breeze: atm.tokens.breeze, stars: atm.tokens.stars });
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione
@@ -98,7 +101,7 @@ export function App() {
       <div className="th-scrim" aria-hidden />
 
       {session ? (
-        <Chat key={session.email || 'guest'} avatar={avatar} session={session} hello={helloAt(clock.hour, period)} setScene={setScene} onExit={exit} />
+        <Chat key={session.email || 'guest'} avatar={avatar} session={session} hello={helloAt(clock.hour, period)} setScene={setScene} onExit={exit} regia={regia} />
       ) : (
         <Entrance
           avatar={avatar}
@@ -107,7 +110,8 @@ export function App() {
           onEnter={go}
           greet={(lang) => GREETINGS[lang][period]}
           nameMark={<Lettering />}
-          languages={(p) => <LivingBranch {...p} />}
+          languages={(p) => <LivingBranch {...p} regia={regia} />}
+          regia={regia}
         />
       )}
       {clock.debug && <AtmosphereDebug clock={clock} atm={atm} />}

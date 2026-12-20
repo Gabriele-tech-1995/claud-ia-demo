@@ -32,6 +32,11 @@ export interface Choreography {
   idle: string;
   /** clip della "micro-vita" in riposo, scelte a caso senza ripetere la precedente (default: [idle]) */
   life?: string[];
+  /**
+   * distanza minima (ms) tra due esecuzioni della stessa clip di micro-vita o di parlato: un gesto riconoscibile
+   * (es. lo sguardo di lato) non deve tornare troppo presto anche se il sorteggio lo ripescherebbe
+   */
+  lifeSpacingMs?: Readonly<Record<string, number>>;
   /** ascolto: una clip o più clip alternate a caso (es. ascolto e cenno di conferma) */
   listen: string | string[];
   think: string;

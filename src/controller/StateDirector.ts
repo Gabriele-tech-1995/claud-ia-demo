@@ -27,6 +27,8 @@ export class StateDirector {
   private token = 0;
   private lifeTimer: ReturnType<typeof setTimeout> | null = null;
   private lastPick: Record<string, string> = {};
+  /** quando è partita l'ultima volta ogni clip (per `lifeSpacingMs`) */
+  private lastAt: Record<string, number> = {};
   private signatureDone = false;
   private speaking = false;
 
@@ -79,9 +81,15 @@ export class StateDirector {
     const all = typeof pool === 'string' ? [pool] : pool;
     if (all.length <= 1) return all[0] ?? '';
     const last = this.lastPick[key];
-    const options = all.filter((n) => n !== last || all.indexOf(n) !== all.lastIndexOf(n));
+    const now = Date.now();
+    const spacing = this.ch.lifeSpacingMs ?? {};
+    const rested = (n: string) => !(n in spacing) || now - (this.lastAt[n] ?? -Infinity) >= spacing[n];
+    let options = all.filter((n) => (n !== last || all.indexOf(n) !== all.lastIndexOf(n)) && rested(n));
+    if (!options.length) options = all.filter((n) => !(n in spacing)); // tutte a riposo forzato: la clip neutra
+    if (!options.length) options = [...all];
     const name = options[Math.floor(Math.random() * options.length)];
     this.lastPick[key] = name;
+    this.lastAt[name] = now;
     return name;
   }
 

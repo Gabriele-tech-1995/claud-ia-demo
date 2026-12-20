@@ -4,6 +4,7 @@
  * compaiono titolo, lingue e accesso e lei saluta con la mano → riposo. Moduli: accesso (AuthPanel), lingue
  * (locales, LanguageHorizon; in Roots il ramo vivente), sessione dimostrativa (session), passaggio alla chat.
  */
+import type { Regia } from '../direction/Regia';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import type { Session } from '../chat/data';
@@ -45,6 +46,7 @@ export function Entrance({
   greet,
   nameMark,
   languages,
+  regia,
 }: {
   avatar: AvatarController;
   /** l'elemento radice del mondo (per le variabili CSS misurate) */
@@ -57,6 +59,8 @@ export function Entrance({
   greet?: (lang: Lang) => string;
   nameMark?: ReactNode;
   languages?: (p: { lang: Lang; setLang: (l: Lang) => void; t: Strings }) => ReactNode;
+  /** la regia di Claudia (Roots): ascolto mentre si scrive */
+  regia?: Regia | null;
 }) {
   const { lang, setLang, t } = useLocale();
   const [first] = useState(() => !introSeen() && !prefersReduced());
@@ -249,13 +253,15 @@ export function Entrance({
       clearTimeout(quiet.current);
       if (leaving.current) return;
       setTyping(true);
-      if (typing && avatar.state === 'IDLE') void avatar.setState('LISTENING');
+      // con la regia: l'animazione di ascolto, una volta per frase (non a ogni tasto); senza, il riposo d'ascolto
+      if (typing && regia) regia.scrittura();
+      else if (typing && avatar.state === 'IDLE') void avatar.setState('LISTENING');
       quiet.current = window.setTimeout(() => {
         setTyping(false);
         if (!leaving.current && avatar.state === 'LISTENING') void avatar.setState('IDLE');
       }, 1800);
     },
-    [avatar],
+    [avatar, regia],
   );
   useEffect(() => () => clearTimeout(quiet.current), []);
 

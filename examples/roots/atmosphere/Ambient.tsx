@@ -1,11 +1,13 @@
 /**
  * L'ambiente vivo: nuvole lente, stelle che tremolano, foschia dell'alba, rare lucciole e, di giorno, ogni tanto
- * un piccolo stormo lontano. Tutto sta DIETRO Claudia, il banco, i testi e i comandi, e non riceve mai il puntatore.
+ * un piccolo stormo lontano, una folata, col buio una rara stella cadente (i momenti: moments.ts). Tutto sta DIETRO Claudia, il banco, i testi e i comandi, e non riceve mai il puntatore.
  * Quanto si vede di ogni cosa lo decidono i token dell'ora (`phases.ts`) e la stagione (`season.ts`), come variabili
  * CSS: qui non c'è nessun colore. I movimenti sono solo trasformazioni e opacità (li fa la scheda grafica),
  * si fermano quando la pagina è nascosta e non partono se la persona ha chiesto meno movimento.
  */
 import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { onMomento } from './moments';
+import type { MomentoEvent } from '../direction/Regia';
 
 /** Parametri dell'ambiente vivo: un solo posto dove regolarli. */
 export const AMBIENT = {
@@ -13,8 +15,6 @@ export const AMBIENT = {
   stars: 26,
   /** lucciole al massimo in scena */
   flies: 6,
-  /** secondi tra uno stormo e il successivo: minimo e massimo, scelti a caso */
-  flockEvery: [50, 130] as const,
   /** uccelli per stormo: minimo e massimo */
   flockSize: [3, 7] as const,
   /** secondi per attraversare il cielo */
@@ -40,13 +40,14 @@ interface Flock {
   birds: Array<{ x: number; y: number; size: number; beat: number; delay: number }>;
 }
 
-function newFlock(id: number): Flock {
+function newFlock(id: number, side?: 'l' | 'r'): Flock {
   const r = Math.random;
   const n = Math.round(AMBIENT.flockSize[0] + r() * (AMBIENT.flockSize[1] - AMBIENT.flockSize[0]));
   return {
     id,
     top: 16 + r() * 40,
-    toLeft: r() < 0.5,
+    // «side» è la parte del cielo dove deve farsi vedere: lo stormo arriva da lì e la attraversa verso il centro
+    toLeft: side ? side === 'r' : r() < 0.5,
     cross: AMBIENT.flockCross[0] + r() * (AMBIENT.flockCross[1] - AMBIENT.flockCross[0]),
     // una formazione larga e disordinata, non una freccia perfetta
     birds: Array.from({ length: n }, (_, k) => ({ x: k * 1.5 + r() * 1.1, y: Math.abs(k - n / 2) * 1.1 + r() * 2.2, size: 0.75 + r() * 0.45, beat: 0.62 + r() * 0.3, delay: -r() })),
@@ -60,28 +61,20 @@ export const AmbientSky = memo(function AmbientSky({ birds }: { birds: number })
     return Array.from({ length: AMBIENT.stars }, () => ({ x: 20 + r() * 78, y: 2 + r() ** 1.4 * 66, size: 1.1 + r() ** 3 * 1.5, period: 2.8 + r() * 5.2, delay: -r() * 8, low: 0.25 + r() * 0.35 }));
   }, []);
   const [flock, setFlock] = useState<Flock | null>(null);
+  const [meteor, setMeteor] = useState<{ id: number; x: number; y: number; side: 'l' | 'r' } | null>(null);
   const day = birds > 0.2;
+  // i momenti arrivano dal calendario del paesaggio o dalla regia di Claudia (atmosphere/moments.ts)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timer = 0;
     let n = 0;
-    const launch = () => day && setFlock(newFlock(++n));
-    const plan = (first: boolean) => {
-      const [a, b] = AMBIENT.flockEvery;
-      // più uccelli nella bella stagione e nelle ore piene: l'attesa si accorcia
-      const wait = ((first ? 0.3 : 1) * (a + Math.random() * (b - a))) / Math.max(0.3, birds);
-      timer = window.setTimeout(() => {
-        if (!document.hidden) launch();
-        plan(false);
-      }, wait * 1000);
-    };
-    if (day) plan(true);
-    window.addEventListener('roots:stormo', launch); // dalla diagnostica
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('roots:stormo', launch);
-    };
-  }, [day, birds]);
+    return onMomento((m: MomentoEvent) => {
+      if (m.kind === 'stormo' && (day || m.reason === 'presentazione')) setFlock(newFlock(++n, m.side));
+      if (m.kind === 'stella') {
+        // bassa, sopra i monti dalla parte indicata: una scia breve che si spegne prima dell'orizzonte
+        const x = m.side === 'l' ? 28 + Math.random() * 18 : 62 + Math.random() * 22;
+        setMeteor({ id: ++n, x, y: 14 + Math.random() * 22, side: m.side ?? 'r' });
+      }
+    });
+  }, [day]);
   return (
     <div className="amb-sky" aria-hidden>
       <i className="amb-cloud amb-cloud--a" />
@@ -91,6 +84,9 @@ export const AmbientSky = memo(function AmbientSky({ birds }: { birds: number })
           <i key={k} style={vars({ left: `${s.x}%`, top: `${s.y}%`, '--z': s.size, '--t': `${s.period}s`, '--d': `${s.delay}s`, '--low': s.low })} />
         ))}
       </div>
+      {meteor && (
+        <i key={meteor.id} className={`amb-meteor amb-meteor--${meteor.side}`} style={vars({ left: `${meteor.x}%`, top: `${meteor.y}%` })} onAnimationEnd={() => setMeteor(null)} />
+      )}
       {flock && (
         <div key={flock.id} className={`amb-flock${flock.toLeft ? ' amb-flock--left' : ''}`} style={vars({ top: `${flock.top}%`, '--cross': `${flock.cross}s` })} onAnimationEnd={(e) => e.target === e.currentTarget && setFlock(null)}>
           {flock.birds.map((b, k) => (
@@ -110,8 +106,32 @@ export const AmbientLand = memo(function AmbientLand() {
     const r = seeded(97);
     return Array.from({ length: AMBIENT.flies }, (_, k) => ({ x: 6 + r() * 88, y: 50 + r() * 17, path: k % 3, roam: 17 + r() * 16, blink: 5.3 + r() * 6.1, delay: -r() * 30, size: 0.8 + r() * 0.5 }));
   }, []);
+  const [gust, setGust] = useState<{ id: number; side: 'l' | 'r'; y: number } | null>(null);
+  useEffect(() => {
+    let n = 0;
+    let t = 0;
+    const off = onMomento((m) => {
+      if (m.kind !== 'folata') return;
+      setGust({ id: ++n, side: m.side ?? 'l', y: 22 + Math.random() * 26 });
+      // la raffica passa anche sui rami in primo piano (atmosphere.css, data-folata)
+      const root = document.querySelector<HTMLElement>('.th--roots');
+      root?.setAttribute('data-folata', '1');
+      clearTimeout(t);
+      t = window.setTimeout(() => root?.removeAttribute('data-folata'), 3200);
+    });
+    return () => {
+      off();
+      clearTimeout(t);
+    };
+  }, []);
   return (
     <div className="amb-land" aria-hidden>
+      {gust && (
+        // una foglia sola, portata dalla raffica attraverso l'uliveto: dietro Claudia e dietro il banco
+        <i key={gust.id} className={`amb-gust amb-gust--${gust.side}`} style={vars({ top: `${gust.y}%` })} onAnimationEnd={(e) => e.target === e.currentTarget && setGust(null)}>
+          <b />
+        </i>
+      )}
       <i className="amb-fog amb-fog--a" />
       <i className="amb-fog amb-fog--b" />
       <div className="amb-flies">
