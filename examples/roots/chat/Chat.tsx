@@ -79,6 +79,32 @@ export function Chat({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [viewId, setViewId] = useState<number | null>(null);
   const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
+  // Esc chiude cronologia e menu e riporta il fuoco sul pulsante che li aveva aperti; la cronologia, aperta,
+  // porta il fuoco sul suo pulsante di chiusura (chi usa la tastiera ci entra subito)
+  const openers = useRef<Partial<Record<'account' | 'lang' | 'history', HTMLButtonElement | null>>>({});
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  const lastMenu = useRef<typeof menu>(null);
+  useEffect(() => {
+    if (menu === 'history') drawerClose.current?.focus();
+    if (!menu) {
+      const was = lastMenu.current;
+      lastMenu.current = null;
+      const active = document.activeElement;
+      // il fuoco torna al pulsante solo se era dentro il pannello appena chiuso (o perso), non se l'utente è altrove
+      if (was && (!active || active === document.body || !active.isConnected)) openers.current[was]?.focus();
+      return;
+    }
+    lastMenu.current = menu;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      const was = menu;
+      setMenu(null);
+      requestAnimationFrame(() => openers.current[was]?.focus());
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
   const [leaving, setLeaving] = useState(false);
   const [writing, setWriting] = useState(false);
   const [ready, setReady] = useState(avatar.isLoaded('riposo'));
@@ -165,11 +191,11 @@ export function Chat({
           <span className="dot" /> <span className="ai-long">{tx.badge} </span>{lang === 'en' ? 'AI' : lang === 'ru' || lang === 'bg' ? 'ИИ' : lang === 'lv' ? 'MI' : lang === 'de' ? 'KI' : 'IA'}
         </span>
         <div className="cc-dock">
-        <button className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title={tx.history} aria-label={tx.history}>
+        <button ref={(el) => { openers.current.history = el; }} className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title={tx.history} aria-label={tx.history}>
           <Icon name="history" size={17} />
         </button>
         <div className="pop-wrap pop-wrap--lang">
-          <button className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label={tx.language}>
+          <button ref={(el) => { openers.current.lang = el; }} className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label={tx.language}>
             <Icon name="globe" size={16} /> {lang.toUpperCase()}
           </button>
           {menu === 'lang' && (
@@ -194,7 +220,7 @@ export function Chat({
           )}
         </div>
         <div className="pop-wrap">
-          <button className="tool tool--profile" onClick={() => setMenu(menu === 'account' ? null : 'account')} aria-expanded={menu === 'account'} aria-label={tx.account}>
+          <button ref={(el) => { openers.current.account = el; }} className="tool tool--profile" onClick={() => setMenu(menu === 'account' ? null : 'account')} aria-expanded={menu === 'account'} aria-label={tx.account}>
             <span className="who">{(session.name || 'O').charAt(0)}</span>
             <span className="who-text">
               <strong>{session.name || tx.guest}</strong>
@@ -325,7 +351,7 @@ export function Chat({
         <aside className="drawer" aria-label={tx.history}>
           <div className="drawer-head">
             <strong>{tx.history}</strong>
-            <button className="tool tool--icon" onClick={() => setMenu(null)} aria-label={tx.closeHistory}>
+            <button ref={drawerClose} className="tool tool--icon" onClick={() => setMenu(null)} aria-label={tx.closeHistory}>
               <Icon name="close" size={16} />
             </button>
           </div>

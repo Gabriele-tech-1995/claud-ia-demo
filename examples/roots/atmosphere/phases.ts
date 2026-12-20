@@ -195,6 +195,11 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const mixRGBA = (a: RGBA, b: RGBA, t: number): RGBA => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
 
+/** Quanto prima del tramonto astronomico comincia la fase «tramonto» della scena (ore). */
+export const SUNSET_PHASE_LEAD = 0.25;
+/** L'ora in cui comincia la fase del tramonto: da qui la scena è nella luce della sera e Claudia dice «buonasera». */
+export const sunsetPhaseStart = (sun: SunTimes) => sun.sunset - SUNSET_PHASE_LEAD;
+
 /** I momenti chiave della giornata (ore di orologio), agganciati ad alba e tramonto. */
 export function keyframes(sun: SunTimes): Array<readonly [number, Phase]> {
   const raw: Array<[number, Phase]> = [
@@ -203,7 +208,7 @@ export function keyframes(sun: SunTimes): Array<readonly [number, Phase]> {
     [sun.sunrise + 1.3, 'mattina'],
     [sun.noon + 1.2, 'pomeriggio'],
     [sun.sunset - 1.7, 'pomeriggio'],
-    [sun.sunset - 0.25, 'tramonto'],
+    [sunsetPhaseStart(sun), 'tramonto'],
     [sun.sunset + 0.55, 'crepuscolo'],
     [sun.sunset + 1.45, 'notte'],
   ];

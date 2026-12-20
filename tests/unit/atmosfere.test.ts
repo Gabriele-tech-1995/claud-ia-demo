@@ -1,7 +1,7 @@
 /* Test delle atmosfere: alba e tramonto, continuità della luce nelle 24 ore, variabili CSS dichiarate. Avvio: npm run test:unit */
 import { readFileSync } from 'node:fs';
 import { sunTimes, PLACE } from '../../examples/roots/atmosphere/sun';
-import { atmosphereAt, cssVars, keyframes, PHASES, TOKENS } from '../../examples/roots/atmosphere/phases';
+import { atmosphereAt, cssVars, keyframes, PHASES, sunsetPhaseStart, TOKENS } from '../../examples/roots/atmosphere/phases';
 import { periodOf } from '../../examples/roots/greeting';
 import { seasonMood, seasonOf } from '../../examples/roots/atmosphere/season';
 
@@ -40,7 +40,10 @@ ok(mezzo.ink[0] === TOKENS.tramonto.ink[0] || mezzo.ink[0] === TOKENS.crepuscolo
 
 // il saluto: «buonasera» dalle 18, o prima se il sole tramonta prima
 ok(periodOf(9) === 'morning' && periodOf(14) === 'afternoon' && periodOf(19) === 'evening' && periodOf(2) === 'evening', 'saluto nelle fasce abituali');
-ok(periodOf(16.6, inverno.sunset - 0.4) === 'evening' && periodOf(17, estate.sunset - 0.4) === 'afternoon', "d'inverno alle 16:35 è già sera, d'estate alle 17 è pomeriggio");
+ok(periodOf(16.6, sunsetPhaseStart(inverno)) === 'evening' && periodOf(17, sunsetPhaseStart(estate)) === 'afternoon', "d'inverno alle 16:35 è già sera, d'estate alle 17 è pomeriggio");
+// la sera comincia con la fase del tramonto, non alle 18: il 21 giugno alle 19 e alle 20:30 è ancora pomeriggio
+ok(periodOf(19, sunsetPhaseStart(estate)) === 'afternoon' && periodOf(20.5, sunsetPhaseStart(estate)) === 'afternoon' && periodOf(sunsetPhaseStart(estate) + 0.01, sunsetPhaseStart(estate)) === 'evening', "d'estate «buonasera» solo dall'inizio del tramonto");
+ok(atmosphereAt(sunsetPhaseStart(estate) + 0.01, estate).from === 'tramonto' && atmosphereAt(sunsetPhaseStart(inverno) + 0.01, inverno).from === 'tramonto', 'il saluto cambia quando la scena entra nel tramonto');
 
 // ogni variabile prodotta dai token è dichiarata (con @property) nel foglio di stile
 const css = readFileSync('examples/roots/atmosphere/atmosphere.css', 'utf8'); // i test partono dalla radice del progetto

@@ -20,6 +20,9 @@ const Arrow = () => (
   </svg>
 );
 
+/** controllo minimo del formato dell'indirizzo, solo nel browser */
+const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
+
 export function AuthPanel({
   t,
   mode,
@@ -45,7 +48,7 @@ export function AuthPanel({
   const [context, setContext] = useState<DemoContext>('cliente');
   const [picked, setPicked] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | 'missing' | 'email'>(false);
   const first = useRef<HTMLInputElement>(null);
   const pw = useRef<HTMLInputElement>(null);
 
@@ -70,7 +73,9 @@ export function AuthPanel({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!email.trim() || !password || (mode === 'signup' && !name.trim())) return setError(true);
+    if (!email.trim() || !password || (mode === 'signup' && !name.trim())) return setError('missing');
+    // solo il formato (nome@dominio.estensione): non si verifica né si invia nulla, è una demo
+    if (!EMAIL.test(email.trim())) return setError('email');
     setPassword(''); // la password non lascia mai questo componente
     onSubmit({ email, context, name: mode === 'signup' ? name : undefined });
   };
@@ -90,6 +95,7 @@ export function AuthPanel({
           ref={signup ? undefined : first}
           type="email"
           value={email}
+          aria-invalid={error === 'email' || undefined}
           onChange={(e) => {
             type(setEmail)(e.target.value);
             if (!picked) setContext(suggestedContext(e.target.value));
@@ -139,7 +145,7 @@ export function AuthPanel({
       </fieldset>
 
       <p className="th-error" role="alert">
-        {error ? t.missing : ''}
+        {error === 'email' ? t.badEmail : error ? t.missing : ''}
       </p>
 
       <button type="submit" className="th-go" disabled={busy}>

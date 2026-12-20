@@ -756,3 +756,12 @@
   .th--roots .cc-dock { gap: 10px; padding-left: 8px; }
   .th--roots .pop button, .th--roots .pop .acc-langs-grid button { min-height: 44px; }
 }
+
+/* ═════════ 13 · ramo delle lingue (computer): il nome della lingua non si sovrappone alle sigle vicine ═════════
+   passando su una foglia le altre sigle si attenuano e quella foglia sta sopra le vicine */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) and (min-height: 501px) {
+  .rs-leaf:hover, .rs-leaf:focus-visible { z-index: 3; }
+  .rs-leaf-code { transition: color 0.3s, opacity 0.25s ease; }
+  .rs-tree:has(.rs-leaf:hover, .rs-leaf:focus-visible) .rs-leaf:not(:hover):not(:focus-visible) .rs-leaf-code { opacity: 0.18; }
+  .rs-leaf:hover .rs-leaf-name, .rs-leaf:focus-visible .rs-leaf-name { padding: 1px 6px; border-radius: 6px; background: rgba(253, 246, 230, 0.82); }
+}

@@ -1,6 +1,6 @@
 /**
  * Il saluto di CLAUD-IA in base all'ora locale del dispositivo. Tutta la logica è qui.
- *   05:00–11:59 → mattino · 12:00–17:59 → pomeriggio · 18:00–04:59 → sera
+ *   05:00–11:59 → mattino · 12:00–inizio del tramonto → pomeriggio · dal tramonto alle 04:59 → sera
  * Per ogni lingua la formula che si usa davvero in quella fascia (in francese, per esempio, di pomeriggio si dice
  * ancora «Bonjour»; in tedesco, russo, lettone, bulgaro e rumeno «buona giornata» vale per il pomeriggio).
  * La seconda riga («sono CLAUD-IA.») resta quella del dizionario dell'ingresso.
@@ -12,12 +12,13 @@ import { CHAT } from './chat/testi';
 export type Period = 'morning' | 'afternoon' | 'evening';
 
 /**
- * La fascia dell'ora (anche con decimali). `evening` è l'ora da cui si dice «buonasera»: le 18, oppure prima
- * se il sole tramonta prima (d'inverno alle 16:30 è già sera).
+ * La fascia dell'ora (anche con decimali). `evening` è l'ora da cui si dice «buonasera»: segue il sole, non
+ * l'orologio. È l'inizio della fase del tramonto della scena (atmosphere/phases.ts, `sunsetPhaseStart`): d'inverno
+ * a Roma verso le 16:25, d'estate verso le 20:35. Solo un limite di sicurezza per latitudini estreme (12:30–22:00).
  */
 export function periodOf(hour: number, evening = 18): Period {
   if (hour >= 5 && hour < 12) return 'morning';
-  if (hour >= 12 && hour < Math.min(18, Math.max(15, evening))) return 'afternoon';
+  if (hour >= 12 && hour < Math.min(22, Math.max(12.5, evening))) return 'afternoon';
   return 'evening';
 }
 

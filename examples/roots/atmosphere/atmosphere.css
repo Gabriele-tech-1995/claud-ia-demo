@@ -32,6 +32,7 @@
 @property --a-av-bright { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --a-av-sat { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --a-av-warm { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a-av-gain { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 1); }
 @property --a-prop-bright { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --a-prop-sat { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --a-glow { syntax: '<number>'; inherits: true; initial-value: 0.8; }
