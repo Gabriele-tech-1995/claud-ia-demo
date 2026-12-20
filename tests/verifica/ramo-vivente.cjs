@@ -12,9 +12,11 @@ const G = {
   de: ['Guten Morgen,', 'Guten Tag,', 'Guten Abend,'], es: ['Buenos días,', 'Buenas tardes,', 'Buenas noches,'], pt: ['Bom dia,', 'Boa tarde,', 'Boa noite,'],
   ro: ['Bună dimineața,', 'Bună ziua,', 'Bună seara,'], ru: ['Доброе утро,', 'Добрый день,', 'Добрый вечер,'], lv: ['Labrīt,', 'Labdien,', 'Labvakar,'], bg: ['Добро утро,', 'Добър ден,', 'Добър вечер,'],
 };
-// ora locale del dispositivo; giugno: il tramonto è dopo le 18, quindi valgono i confini fissi 05 / 12 / 18
-// (d’inverno «Buonasera» comincia poco prima del tramonto, vedi periodOf in greeting.ts)
+// ora locale del dispositivo. «Buonasera» non ha un orario fisso: comincia con la fase del tramonto della scena
+// (periodOf in greeting.ts, sunsetPhaseStart in phases.ts). A giugno il tramonto è verso le 20:45, quindi alle 18
+// è ancora pomeriggio; a dicembre il tramonto è verso le 16:40 e alle 17:30 è già sera.
 const at = (hh, mm) => new Date(2026, 5, 21, hh, mm, 0);
+const inverno = (hh, mm) => new Date(2026, 11, 20, hh, mm, 0);
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 (async () => {
@@ -30,17 +32,17 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
   const line1 = (p) => p.locator('.th-say h1 .th-line').first().innerText();
 
   // 1 — saluto: fasce, orari di confine, dieci lingue
-  const cases = [[4, 59, 2], [5, 0, 0], [11, 59, 0], [12, 0, 1], [17, 59, 1], [18, 0, 2], [23, 30, 2], [0, 0, 2]];
+  const cases = [[at, 4, 59, 2], [at, 5, 0, 0], [at, 11, 59, 0], [at, 12, 0, 1], [at, 18, 0, 1], [at, 22, 0, 2], [at, 0, 0, 2], [inverno, 15, 0, 1], [inverno, 17, 30, 2]];
   for (const lang of LANGS) {
     const p = await page({}, lang);
     let good = 0;
-    for (const [hh, mm, k] of cases) {
-      await p.clock.setFixedTime(at(hh, mm));
+    for (const [day, hh, mm, k] of cases) {
+      await p.clock.setFixedTime(day(hh, mm));
       await ready(p);
       if ((await line1(p)).trim() === G[lang][k]) good++;
       else res.push(`      ${lang} ${hh}:${mm} → «${(await line1(p)).trim()}»`);
     }
-    ok(good === cases.length, `saluto ${lang}: ${good}/${cases.length} orari corretti (04:59 05:00 11:59 12:00 17:59 18:00 23:30 00:00)`);
+    ok(good === cases.length, `saluto ${lang}: ${good}/${cases.length} orari corretti (giugno 04:59 05:00 11:59 12:00 18:00 22:00 00:00; dicembre 15:00 17:30)`);
     await p.close();
   }
   // il nome è il lettering del marchio, accessibile come testo

@@ -19,7 +19,9 @@ const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
   await p.waitForFunction(() => !document.querySelector('.th-skip'), null, { timeout: 15000 }); // Claudia è arrivata al banco
   ok(await p.locator('.th-skip').count() === 0, '«Salta» sparisce a introduzione finita');
   await p.keyboard.press('Tab');
-  ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'email'), 'modulo subito in scena: il primo Tab va sull’email');
+  ok(await p.evaluate(() => document.activeElement?.classList.contains('rs-leaf') && document.activeElement.getAttribute('aria-pressed') === 'true'), 'il primo Tab va sulla lingua attiva (un solo arresto per le dieci lingue)');
+  await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'email'), 'modulo subito dopo: il secondo Tab va sull’email');
   await p.keyboard.press('Enter'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.activeElement?.getAttribute('type') === 'password'), 'Invio sull’email porta alla password');
   await p.keyboard.press('Enter'); await p.waitForTimeout(200);
