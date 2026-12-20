@@ -8,13 +8,18 @@
  *    video le riceve si salvano per intero; un download interrotto non lascia copie a metà;
  *  - tutto il resto (altri siti, futuri servizi reali di accesso e intelligenza artificiale): mai toccato, mai salvato.
  * Si salva solo ciò che si usa davvero, tranne quando chi presenta chiede «Prepara presentazione offline».
+ *
+ * Ogni copia salvata porta l'impronta del contenuto (SHA-256) che il manifesto si aspetta: una copia vale solo se
+ * l'impronta coincide, non basta che nome e dimensione siano uguali. Così un file cambiato che tiene lo stesso
+ * nome e la stessa dimensione non viene mai servito vecchio dopo un aggiornamento.
  */
-import { cacheDaEliminare, daCapo, intervallo, nomeCache, voceDi, type Manifesto, type Voce } from './regole';
+import { cacheDaEliminare, daCapo, fileDiBuild, intervallo, nomeCache, PREFISSO, voceDi, type Manifesto, type Voce } from './regole';
 
 declare const __MANIFESTO__: Manifesto;
 const M = __MANIFESTO__;
 const CACHE = nomeCache(M.versione);
 const META = 'roots-meta'; // (fuori dal prefisso delle versioni: non va mai eliminata con loro)
+const IMPRONTA = 'X-Roots-Impronta';
 const NET_PAGE_MS = 3500;
 
 interface ExtendableEvent extends Event {
@@ -41,13 +46,21 @@ const base = () => sw.registration.scope;
 const abs = (v: Voce) => new URL(v.u, base()).href;
 const chiave = (v: Voce) => new Request(abs(v));
 
+/** impronta SHA-256 di un contenuto, come nel manifesto (16 caratteri esadecimali) */
+async function impronta(blob: Blob) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+  return Array.from(d.slice(0, 8), (x) => x.toString(16).padStart(2, '0')).join('');
+}
+const intestazioni = (v: Voce, tipo: string | null, size: number) =>
+  new Headers({ 'Content-Type': tipo || 'application/octet-stream', 'Content-Length': String(size), [IMPRONTA]: v.h });
+
 // ── installazione: solo l'ossatura (pagine, codice, stili). Clip, paesaggi e caratteri arrivano quando servono. ──
 sw.addEventListener('install', (e) => {
   e.waitUntil(
     (async () => {
       try {
         const c = await caches.open(CACHE);
-        await Promise.all(M.voci.filter((v) => v.t === 'pagina' || v.t === 'codice').map((v) => salva(c, v, false).catch(() => undefined)));
+        await Promise.all(M.voci.filter((v) => v.t === 'pagina' || v.t === 'codice').map((v) => salva(c, v).catch(() => undefined)));
       } catch {
         /* archiviazione non disponibile (es. navigazione privata): la pagina funziona lo stesso, solo online */
       }
@@ -56,8 +69,9 @@ sw.addEventListener('install', (e) => {
   );
 });
 
-// ── attivazione: i file già scaricati che la nuova versione usa ancora passano nella nuova cache (niente nuovi
-// download); restano la versione attuale e la precedente (per una pagina ancora aperta), le altre si eliminano ──
+// ── attivazione: i file già scaricati con la STESSA impronta passano nella nuova cache (niente nuovi download);
+// un file cambiato, anche con lo stesso nome e la stessa dimensione, no. Restano la versione attuale e la
+// precedente (che serve a una scheda ancora aperta sulla versione vecchia); le altre si eliminano. ──
 sw.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
@@ -70,7 +84,7 @@ sw.addEventListener('activate', (e) => {
           for (const v of M.voci) {
             if (await nuova.match(chiave(v))) continue;
             const r = await vecchia.match(chiave(v));
-            if (r && (await integra(r.clone(), v))) await nuova.put(chiave(v), r);
+            if (r && integra(r, v)) await nuova.put(chiave(v), r);
           }
         }
         if (prima !== M.versione) await meta.put('attuale', new Response(M.versione));
@@ -85,31 +99,63 @@ sw.addEventListener('activate', (e) => {
   );
 });
 
-/** la copia salvata è completa? (dimensione esatta del manifesto: niente file a metà) */
-async function integra(r: Response, v: Voce) {
-  if (!r.ok) return false;
-  const len = Number(r.headers.get('content-length'));
-  if (len && len === v.b) return true;
-  return (await r.blob()).size === v.b;
+/** controllo veloce: la copia porta l'impronta attesa ed è intera (senza rileggere il contenuto) */
+function integra(r: Response, v: Voce) {
+  return r.ok && r.headers.get(IMPRONTA) === v.h && Number(r.headers.get('content-length')) === v.b;
+}
+/** controllo completo: si ricalcola l'impronta del contenuto salvato */
+async function integraProfonda(r: Response, v: Voce) {
+  if (!integra(r, v)) return false;
+  const blob = await r.blob();
+  return blob.size === v.b && (await impronta(blob)) === v.h;
 }
 
-/** scarica e salva una voce (verificata); `ricarica` evita la cache HTTP del browser */
-async function salva(c: Cache, v: Voce, ricarica: boolean, segnale?: AbortSignal) {
-  const r = await fetch(abs(v), { cache: ricarica ? 'reload' : 'default', credentials: 'same-origin', signal: segnale });
-  if (r.status !== 200) throw new Error(`${v.u}: risposta ${r.status}`);
-  const blob = await r.blob();
-  if (v.t !== 'pagina' && blob.size !== v.b) throw new Error(`${v.u}: incompleto (${blob.size}/${v.b} byte)`);
-  const h = new Headers({ 'Content-Type': r.headers.get('content-type') || blob.type || 'application/octet-stream', 'Content-Length': String(blob.size) });
-  await c.put(chiave(v), new Response(blob, { status: 200, headers: h }));
-  return blob.size;
+/**
+ * Scarica una voce e ne verifica l'impronta. Se la copia nella cache HTTP del browser è di un'altra versione
+ * (stesso indirizzo, contenuto diverso) si riscarica dal server. Restituisce anche se il contenuto è quello atteso.
+ */
+async function scarica(v: Voce, segnale?: AbortSignal): Promise<{ blob: Blob; tipo: string | null; giusto: boolean }> {
+  let ultimo: { blob: Blob; tipo: string | null; giusto: boolean } | null = null;
+  for (const modo of ['default', 'reload'] as const) {
+    const r = await fetch(abs(v), { cache: modo, credentials: 'same-origin', signal: segnale });
+    if (r.status !== 200) throw new Error(`${v.u}: risposta ${r.status}`);
+    const blob = await r.blob();
+    ultimo = { blob, tipo: r.headers.get('content-type'), giusto: blob.size === v.b && (await impronta(blob)) === v.h };
+    if (ultimo.giusto) return ultimo;
+  }
+  return ultimo!;
+}
+
+/** scarica, verifica e salva una voce */
+async function salva(c: Cache, v: Voce) {
+  const s = await scarica(v);
+  if (!s.giusto) throw new Error(`${v.u}: contenuto diverso da quello di questa versione`);
+  await c.put(chiave(v), new Response(s.blob, { status: 200, headers: intestazioni(v, s.tipo, s.blob.size) }));
+  return s.blob.size;
 }
 
 async function inCache(v: Voce) {
   try {
-    return (await caches.match(chiave(v), { ignoreSearch: true })) ?? null;
+    const c = await caches.open(CACHE);
+    const r = await c.match(chiave(v));
+    return r && integra(r, v) ? r : null;
   } catch {
     return null;
   }
+}
+
+/** un file di una versione precedente (scheda ancora aperta sulla versione vecchia), se è stato salvato */
+async function versionePrecedente(url: string): Promise<Response | null> {
+  try {
+    for (const n of await caches.keys()) {
+      if (!n.startsWith(PREFISSO) || n === CACHE) continue;
+      const r = await (await caches.open(n)).match(url, { ignoreSearch: true });
+      if (r) return r;
+    }
+  } catch {
+    /* niente archiviazione */
+  }
+  return null;
 }
 
 // ── richieste ──
@@ -117,11 +163,23 @@ sw.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const v = voceDi(req.url, base(), M);
-  if (!v) return; // non è un file della demo: rete, senza salvare nulla
+  if (!v) {
+    // non è un file di questa versione: se è un file di build di una versione precedente già salvato (scheda
+    // ancora aperta sulla versione vecchia) lo si serve da lì; tutto il resto va alla rete senza essere toccato
+    if (fileDiBuild(req.url, base())) e.respondWith(precedente(req));
+    return;
+  }
   if (v.t === 'pagina') return e.respondWith(pagina(req, v));
   if (v.t === 'video') return e.respondWith(video(req, v));
   e.respondWith(file(req, v));
 });
+
+async function precedente(req: Request): Promise<Response> {
+  const s = await versionePrecedente(req.url);
+  if (!s) return fetch(req);
+  const range = req.headers.get('range');
+  return range ? ritaglia(s, range) : s;
+}
 
 async function pagina(req: Request, v: Voce): Promise<Response> {
   const salvata = inCache(v);
@@ -132,7 +190,12 @@ async function pagina(req: Request, v: Voce): Promise<Response> {
     clearTimeout(timer);
     if (r.status === 200) {
       const copia = r.clone();
-      void caches.open(CACHE).then((c) => c.put(chiave(v), copia)).catch(() => undefined);
+      // si salva solo se è la pagina di QUESTA versione (impronta uguale): una pagina più nuova arriverà col suo SW
+      void (async () => {
+        const blob = await copia.blob();
+        if ((await impronta(blob)) !== v.h) return;
+        await (await caches.open(CACHE)).put(chiave(v), new Response(blob, { headers: intestazioni(v, copia.headers.get('content-type'), blob.size) }));
+      })().catch(() => undefined);
     }
     return r;
   } catch {
@@ -143,24 +206,12 @@ async function pagina(req: Request, v: Voce): Promise<Response> {
   }
 }
 
-async function file(req: Request, v: Voce): Promise<Response> {
+async function file(_req: Request, v: Voce): Promise<Response> {
   const s = await inCache(v);
   if (s) return s;
-  const r = await fetch(req);
-  if (r.status === 200 && r.type === 'basic') {
-    const copia = r.clone();
-    void (async () => {
-      try {
-        const blob = await copia.blob();
-        if (blob.size !== v.b) return; // arrivato a metà: non si salva
-        const c = await caches.open(CACHE);
-        await c.put(chiave(v), new Response(blob, { headers: { 'Content-Type': copia.headers.get('content-type') || blob.type, 'Content-Length': String(blob.size) } }));
-      } catch {
-        /* spazio esaurito o archiviazione assente: si continua dalla rete */
-      }
-    })();
-  }
-  return r;
+  const d = await scarica(v);
+  if (d.giusto) void caches.open(CACHE).then((c) => c.put(chiave(v), new Response(d.blob, { headers: intestazioni(v, d.tipo, d.blob.size) }))).catch(() => undefined);
+  return new Response(d.blob, { status: 200, headers: { 'Content-Type': d.tipo || 'application/octet-stream', 'Content-Length': String(d.blob.size) } });
 }
 
 /** download di clip in corso: chi chiede un pezzo della stessa clip aspetta quello, senza scaricarla due volte */
@@ -169,21 +220,20 @@ const inCorso = new Map<string, Promise<boolean>>();
 async function video(req: Request, v: Voce): Promise<Response> {
   const range = req.headers.get('range');
   const s = await inCache(v);
-  if (s) return ritaglia(s, range, v);
+  if (s) return ritaglia(s, range);
   const attesa = inCorso.get(v.u);
   if (attesa) {
     if (await attesa) {
       const s2 = await inCache(v);
-      if (s2) return ritaglia(s2, range, v);
+      if (s2) return ritaglia(s2, range);
     }
     return fetch(req);
   }
   if (!daCapo(range)) {
     // un pezzo in mezzo (o la sonda «bytes=0-1» di Safari): si scarica la clip intera una volta, poi si ritaglia
-    const fatto = scaricaIntera(v);
-    if (await fatto) {
+    if (await scaricaIntera(v)) {
       const s3 = await inCache(v);
-      if (s3) return ritaglia(s3, range, v);
+      if (s3) return ritaglia(s3, range);
     }
     return fetch(req);
   }
@@ -192,20 +242,21 @@ async function video(req: Request, v: Voce): Promise<Response> {
   req.signal?.addEventListener?.('abort', () => ctl.abort()); // il video rinuncia (es. rete lenta): si ferma anche il salvataggio
   let r: Response;
   try {
-    r = await fetch(abs(v), { signal: ctl.signal, credentials: 'same-origin' });
+    // 'no-cache': mai una copia HTTP di un'altra versione con lo stesso indirizzo
+    r = await fetch(abs(v), { signal: ctl.signal, credentials: 'same-origin', cache: 'no-cache' });
   } catch {
     return Response.error();
   }
   if (r.status !== 200 || !r.body) return r;
   const [alVideo, allaCache] = r.body.tee();
-  const h = new Headers({ 'Content-Type': r.headers.get('content-type') || 'video/mp4' });
-  const len = r.headers.get('content-length');
-  if (len) h.set('Content-Length', len);
+  const tipo = r.headers.get('content-type') || 'video/mp4';
+  const len = Number(r.headers.get('content-length')) || v.b;
   const fatto = (async () => {
     try {
       const c = await caches.open(CACHE);
-      await c.put(chiave(v), new Response(allaCache, { status: 200, headers: h }));
-      const ok = await integra((await c.match(chiave(v)))!, v);
+      await c.put(chiave(v), new Response(allaCache, { status: 200, headers: intestazioni(v, tipo, len) }));
+      // l'intestazione l'abbiamo messa noi: ora si controlla davvero il contenuto arrivato
+      const ok = await integraProfonda((await c.match(chiave(v)))!, v);
       if (!ok) await c.delete(chiave(v));
       return ok;
     } catch {
@@ -215,13 +266,15 @@ async function video(req: Request, v: Voce): Promise<Response> {
     }
   })();
   inCorso.set(v.u, fatto);
+  const h = new Headers({ 'Content-Type': tipo });
+  if (r.headers.get('content-length')) h.set('Content-Length', String(len));
   return new Response(alVideo, { status: 200, headers: h });
 }
 
 function scaricaIntera(v: Voce) {
   const p = (async () => {
     try {
-      await salva(await caches.open(CACHE), v, false);
+      await salva(await caches.open(CACHE), v);
       return true;
     } catch {
       return false;
@@ -234,13 +287,12 @@ function scaricaIntera(v: Voce) {
 }
 
 /** risposta a una richiesta (anche parziale) da una clip salvata per intero */
-async function ritaglia(s: Response, range: string | null, v: Voce): Promise<Response> {
+async function ritaglia(s: Response, range: string | null): Promise<Response> {
   const blob = await s.blob();
   const type = s.headers.get('content-type') || 'video/mp4';
   const r = intervallo(range, blob.size);
   if (r === 'tutto') return new Response(blob, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(blob.size), 'Accept-Ranges': 'bytes' } });
   if (r === 'fuori') return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${blob.size}` } });
-  void v;
   return new Response(blob.slice(r.start, r.end + 1), {
     status: 206,
     headers: { 'Content-Type': type, 'Content-Length': String(r.end - r.start + 1), 'Content-Range': `bytes ${r.start}-${r.end}/${blob.size}`, 'Accept-Ranges': 'bytes' },
@@ -252,7 +304,7 @@ sw.addEventListener('message', (e) => {
   const port = e.ports[0];
   const tipo = e.data?.type;
   const rispondi = (x: unknown) => port?.postMessage(x);
-  if (tipo === 'stato') e.waitUntil(stato().then(rispondi));
+  if (tipo === 'stato') e.waitUntil(stato((e.data as { profonda?: boolean }).profonda === true).then(rispondi));
   else if (tipo === 'usate') e.waitUntil(usate((e.data as { urls?: string[] }).urls ?? []).then(() => rispondi({ ok: true })));
   else if (tipo === 'prepara') e.waitUntil(prepara(rispondi));
 });
@@ -265,10 +317,12 @@ interface Stato {
   byteSalvati: number;
   mancanti: string[];
   archiviazione: boolean;
+  profonda: boolean;
 }
 
-async function stato(): Promise<Stato> {
-  const out: Stato = { versione: M.versione, totale: M.voci.length, presenti: 0, byteTotali: 0, byteSalvati: 0, mancanti: [], archiviazione: true };
+/** `profonda`: ricalcola l'impronta di ogni file salvato (dopo «Prepara»); altrimenti controllo veloce */
+async function stato(profonda = false): Promise<Stato> {
+  const out: Stato = { versione: M.versione, totale: M.voci.length, presenti: 0, byteTotali: 0, byteSalvati: 0, mancanti: [], archiviazione: true, profonda };
   let c: Cache;
   try {
     c = await caches.open(CACHE);
@@ -278,10 +332,14 @@ async function stato(): Promise<Stato> {
   for (const v of M.voci) {
     out.byteTotali += v.b;
     const r = await c.match(chiave(v));
-    if (r && (await integra(r, v))) {
+    const ok = !!r && (profonda ? await integraProfonda(r, v) : integra(r, v));
+    if (ok) {
       out.presenti++;
       out.byteSalvati += v.b;
-    } else out.mancanti.push(v.u);
+    } else {
+      out.mancanti.push(v.u);
+      if (r && profonda) await c.delete(chiave(v)); // copia rovinata: via, «Prepara» la riscarica
+    }
   }
   return out;
 }
@@ -298,7 +356,7 @@ async function usate(urls: string[]) {
     const v = voceDi(u, base(), M);
     if (!v || (await c.match(chiave(v)))) continue;
     if (v.t !== 'video') {
-      await salva(c, v, false).catch(() => undefined);
+      await salva(c, v).catch(() => undefined);
       continue;
     }
     // una clip si prende SOLO se il browser l'ha già per intero nella sua cache HTTP (nessun byte dalla rete);
@@ -307,14 +365,14 @@ async function usate(urls: string[]) {
       const r = await fetch(abs(v), { cache: 'only-if-cached', mode: 'same-origin' });
       if (r.status !== 200) continue;
       const blob = await r.blob();
-      if (blob.size === v.b) await c.put(chiave(v), new Response(blob, { headers: { 'Content-Type': r.headers.get('content-type') || 'video/mp4', 'Content-Length': String(blob.size) } }));
+      if (blob.size === v.b && (await impronta(blob)) === v.h) await c.put(chiave(v), new Response(blob, { headers: intestazioni(v, r.headers.get('content-type') || 'video/mp4', blob.size) }));
     } catch {
       /* non c'era: pazienza */
     }
   }
 }
 
-/** «Prepara presentazione offline»: tutto, con avanzamento, poi la verifica di ogni file salvato */
+/** «Prepara presentazione offline»: tutto, con avanzamento, poi la verifica dell'impronta di ogni file salvato */
 async function prepara(rispondi: (x: unknown) => void) {
   let c: Cache;
   try {
@@ -333,9 +391,9 @@ async function prepara(rispondi: (x: unknown) => void) {
       const gia = inCorso.get(v.u);
       if (gia) await gia;
       const r = await c.match(chiave(v));
-      if (!(r && (await integra(r, v)))) {
+      if (!(r && (await integraProfonda(r, v)))) {
         try {
-          await salva(c, v, false);
+          await salva(c, v);
         } catch (err) {
           const m = (err as Error).name === 'QuotaExceededError' ? 'spazio di archiviazione esaurito' : (err as Error).message;
           errori.push(`${v.u}: ${m}`);
@@ -348,7 +406,7 @@ async function prepara(rispondi: (x: unknown) => void) {
   };
   await Promise.all([lavora(), lavora(), lavora()]);
   rispondi({ fase: 'verifica' });
-  const s = await stato();
+  const s = await stato(true);
   rispondi({ fase: 'fine', stato: s, errori });
 }
 

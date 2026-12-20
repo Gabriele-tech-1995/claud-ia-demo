@@ -16,6 +16,9 @@ export interface Voce {
   /** byte attesi */
   b: number;
   t: Tipo;
+  /** impronta del contenuto (SHA-256, primi 16 caratteri esadecimali): due file con lo stesso nome e la stessa
+   *  dimensione ma contenuto diverso hanno impronte diverse */
+  h: string;
 }
 export interface Manifesto {
   versione: string;
@@ -91,6 +94,13 @@ export const PREFISSO = 'roots-offline-';
 export const nomeCache = (versione: string) => PREFISSO + versione;
 export function cacheDaEliminare(esistenti: string[], attuale: string, precedente: string | null): string[] {
   return esistenti.filter((n) => n.startsWith(PREFISSO) && n !== nomeCache(attuale) && (precedente === null || n !== nomeCache(precedente)));
+}
+
+/** Un indirizzo che può essere un file di una versione PRECEDENTE della build (una scheda ancora aperta sulla
+ *  versione vecchia): solo nella cartella assets/ del sito, mai altrove. */
+export function fileDiBuild(url: string, base: string): boolean {
+  const p = percorso(url, base);
+  return p !== null && p.startsWith('assets/') && !p.includes('..');
 }
 
 /** Somma leggibile: «25,3 MB» */

@@ -19,13 +19,16 @@ export function rootsOffline(): Plugin {
       const voci = Object.values(bundle)
         .map((f) => {
           const size = f.type === 'chunk' ? Buffer.byteLength(f.code) : typeof f.source === 'string' ? Buffer.byteLength(f.source) : f.source.byteLength;
-          return { u: f.fileName.replace(/\\/g, '/'), b: size, t: tipoDi(f.fileName) };
+          const data = f.type === 'chunk' ? f.code : f.source;
+          // impronta del CONTENUTO: un file cambiato con lo stesso nome e la stessa dimensione ha un'impronta diversa
+          const h = createHash('sha256').update(data).digest('hex').slice(0, 16);
+          return { u: f.fileName.replace(/\\/g, '/'), b: size, t: tipoDi(f.fileName), h };
         })
         .filter((v) => !v.u.endsWith('.map') && v.t !== 'altro')
         .sort((a, b) => a.u.localeCompare(b.u));
+      // la versione è l'impronta di tutte le impronte: cambia se cambia anche un solo byte di un solo file
       const h = createHash('sha256');
-      for (const v of voci) h.update(`${v.u}:${v.b}\n`);
-      for (const f of Object.values(bundle)) if (f.fileName.endsWith('.html') && f.type === 'asset') h.update(f.source);
+      for (const v of voci) h.update(`${v.u}:${v.b}:${v.h}\n`);
       const manifesto: Manifesto = { versione: h.digest('hex').slice(0, 12), voci };
       const out = await build({
         entryPoints: [resolve(__dirname, '../examples/roots/offline/sw.ts')],

@@ -1,6 +1,6 @@
 /* Roots offline: le regole del Service Worker (cosa si salva, richieste parziali dei video, versioni).
    Avvio: npm run test:unit */
-import { cacheDaEliminare, daCapo, intervallo, nomeCache, percorso, tipoDi, voceDi, type Manifesto } from '../../examples/roots/offline/regole';
+import { cacheDaEliminare, daCapo, fileDiBuild, intervallo, nomeCache, percorso, tipoDi, voceDi, type Manifesto } from '../../examples/roots/offline/regole';
 
 let failures = 0;
 const ok = (cond: boolean, msg: string) => {
@@ -13,10 +13,10 @@ const BASE = 'https://esempio.github.io/claud-ia-demo/';
 const M: Manifesto = {
   versione: 'v1',
   voci: [
-    { u: 'index.html', b: 785, t: 'pagina' },
-    { u: 'roots/index.html', b: 1091, t: 'pagina' },
-    { u: 'assets/roots-ABC.js', b: 1000, t: 'codice' },
-    { u: 'assets/riposo-XYZ.mp4', b: 1843777, t: 'video' },
+    { u: 'index.html', b: 785, t: 'pagina', h: 'a1' },
+    { u: 'roots/index.html', b: 1091, t: 'pagina', h: 'a2' },
+    { u: 'assets/roots-ABC.js', b: 1000, t: 'codice', h: 'a3' },
+    { u: 'assets/riposo-XYZ.mp4', b: 1843777, t: 'video', h: 'a4' },
   ],
 };
 
@@ -32,6 +32,10 @@ ok(voceDi('https://esempio.github.io/altro-sito/assets/roots-ABC.js', BASE, M) =
 ok(voceDi(BASE + 'assets/sconosciuto.js', BASE, M) === null, 'un file che non è nella build non si salva');
 ok(percorso('non un indirizzo', BASE) === null, 'indirizzo non valido: ignorato');
 ok(tipoDi('a.mp4') === 'video' && tipoDi('a.woff2') === 'font' && tipoDi('a.webp') === 'immagine' && tipoDi('a.css') === 'codice' && tipoDi('a.map') === 'altro', 'tipi dei file');
+
+// file di una versione precedente (scheda ancora aperta): solo assets/ del sito
+ok(fileDiBuild(BASE + 'assets/errore-VECCHIO.mp4', BASE), 'un file di build di una versione precedente è riconosciuto');
+ok(!fileDiBuild(BASE + 'api/chat', BASE) && !fileDiBuild('https://altro.it/assets/x.js', BASE) && !fileDiBuild(BASE + 'roots/', BASE), 'servizi, altri siti e pagine non passano mai dalle copie vecchie');
 
 // richieste parziali (Range)
 const N = 1000;
