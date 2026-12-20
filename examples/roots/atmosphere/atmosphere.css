@@ -114,7 +114,8 @@
   .th--roots .cc-main { top: calc(var(--hy) + var(--S) * 0.172); }
   .th--roots .cc-hello::before { display: none; }
   .th--roots[data-view='inside'] .th-shade { opacity: 0; }
-  .th--roots .rs-bottle { transition: translate 0.6s ease-out, scale 0.8s var(--ease), top 1.2s var(--ease), left 1.2s var(--ease); }
+  /* comparsa morbida: si posa sul banco (scala dal fondo) e affiora piano, senza scatto */
+  .th--roots .rs-bottle { transition: translate 0.6s ease-out, scale 1.4s var(--ease) 0.2s, opacity 1.4s ease 0.2s, top 1.2s var(--ease), left 1.2s var(--ease); }
   .th--roots[data-view='inside'] .rs-bottle { left: calc(var(--px) + 24vw); top: calc(var(--hy) + var(--S) * 0.052 - 17 * var(--k)); }
   .th--roots .rs-bottle .rs-bottle-mirror { opacity: 0.55; -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%); }
   .rs-ground { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
