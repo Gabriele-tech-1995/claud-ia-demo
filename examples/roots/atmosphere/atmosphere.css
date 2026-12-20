@@ -272,17 +272,17 @@
 @keyframes ambBlink { 0%, 54% { opacity: 0; } 62% { opacity: calc(var(--a-flies) * var(--s-flies, 1)); } 70% { opacity: calc(var(--a-flies) * var(--s-flies, 1) * 0.2); } 79% { opacity: calc(var(--a-flies) * var(--s-flies, 1) * 0.9); } 90%, 100% { opacity: 0; } }
 
 /* momenti rari (moments.ts). Stella cadente: una scia corta e sottile, bassa, che si spegne prima dell'orizzonte */
-.amb-meteor { position: absolute; width: calc(var(--S) * 0.075); height: 1.4px; border-radius: 2px; transform-origin: 100% 50%; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(220, 230, 255, 0), rgba(236, 242, 255, 0.85) 85%, #fff); filter: drop-shadow(0 0 2px rgba(200, 216, 255, 0.8));
-  animation: ambMeteorR 1.05s cubic-bezier(0.3, 0.1, 0.6, 1) both; }
+.amb-meteor { position: absolute; width: calc(var(--S) * 0.12); height: 2px; border-radius: 2px; transform-origin: 100% 50%; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(220, 230, 255, 0), rgba(236, 242, 255, 0.85) 85%, #fff); filter: drop-shadow(0 0 3px rgba(210, 224, 255, 0.95));
+  animation: ambMeteorR 1.3s cubic-bezier(0.3, 0.1, 0.6, 1) both; }
 .amb-meteor--l { transform-origin: 0 50%; background: linear-gradient(270deg, rgba(220, 230, 255, 0), rgba(236, 242, 255, 0.85) 85%, #fff); animation-name: ambMeteorL; }
 @keyframes ambMeteorR { 0% { opacity: 0; transform: translate(0, 0) rotate(24deg) scaleX(0.2); } 18% { opacity: 1; } 70% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(var(--S) * 0.09), calc(var(--S) * 0.04)) rotate(24deg) scaleX(1); } }
 @keyframes ambMeteorL { 0% { opacity: 0; transform: translate(0, 0) rotate(-24deg) scaleX(0.2); } 18% { opacity: 1; } 70% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(var(--S) * -0.09), calc(var(--S) * 0.04)) rotate(-24deg) scaleX(1); } }
 /* folata: una foglia d'olivo portata dalla raffica attraverso l'uliveto, che sale, scende e gira su se stessa */
 .amb-gust { position: absolute; left: 0; width: 100%; height: 0; pointer-events: none; animation: ambGustR 3.4s cubic-bezier(0.35, 0.05, 0.55, 1) both; }
 .amb-gust--l { animation-name: ambGustL; }
-.amb-gust b { position: absolute; left: 0; top: 0; width: calc(var(--S) * 0.012); height: calc(var(--S) * 0.0036); border-radius: 50% 50% 50% 50% / 100% 100% 0 0;
-  background: linear-gradient(180deg, #8c9a5a, #5f6c38); opacity: calc(0.55 + var(--a-dark, 0) * -0.3); animation: ambGustSpin 0.9s linear infinite, ambGustBob 1.7s ease-in-out infinite alternate; }
+.amb-gust b { position: absolute; left: 0; top: 0; width: calc(var(--S) * 0.019); height: calc(var(--S) * 0.0055); border-radius: 50% 50% 50% 50% / 100% 100% 0 0;
+  background: linear-gradient(180deg, #8c9a5a, #5f6c38); opacity: calc(0.85 - var(--a-dark, 0) * 0.35); animation: ambGustSpin 0.9s linear infinite, ambGustBob 1.7s ease-in-out infinite alternate; }
 @keyframes ambGustR { 0% { transform: translateX(28%); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(78%); opacity: 0; } }
 @keyframes ambGustL { 0% { transform: translateX(72%); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(22%); opacity: 0; } }
 @keyframes ambGustSpin { 0% { rotate: 0deg; scale: 1 1; } 50% { rotate: 180deg; scale: 1 0.35; } 100% { rotate: 360deg; scale: 1 1; } }
