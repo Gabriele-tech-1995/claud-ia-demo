@@ -27,6 +27,8 @@ import logo from './assets/marchio/logo.svg';
 import evergreen from './assets/marchio/evergreen-life.webp';
 
 type SceneAttrs = Record<string, string | number>;
+/** i marchi arrivano prima delle decorazioni (attributo HTML passato così perché React 18 non lo conosce) */
+const HIGH = { fetchpriority: 'high' } as Record<string, string>;
 // la posa neutra (60 KB) si chiede subito: se l'entrata tarda, Claudia compare ferma al suo posto senza attese
 if (typeof Image !== 'undefined') {
   const pose = new Image();
@@ -108,10 +110,10 @@ export function App() {
       <header className="th-top">
         {/* marchio di Evergreen Life (dal sito ufficiale) e, accanto, quello di CLAUD-IA (fornito dal committente) */}
         <div className="th-brand rs-lockup">
-          <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} />
+          <img className="rs-lockup-co" src={evergreen} alt="Evergreen Life" width={1000} height={187} {...HIGH} />
           <i className="rs-lockup-sep" aria-hidden />
           {/* i file originali, sempre: il contrasto lo dà il vetro satinato del contenitore (atmosphere.css) */}
-          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} />
+          <img className="rs-lockup-ia" src={logo} alt="CLAUD-IA" width={1797} height={456} {...HIGH} />
         </div>
       </header>
       <div className="th-scrim" aria-hidden />
