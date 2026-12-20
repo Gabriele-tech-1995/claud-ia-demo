@@ -202,6 +202,17 @@ export const sunsetPhaseStart = (sun: SunTimes) => sun.sunset - SUNSET_PHASE_LEA
 
 /** I momenti chiave della giornata (ore di orologio), agganciati ad alba e tramonto. */
 export function keyframes(sun: SunTimes): Array<readonly [number, Phase]> {
+  // oltre i circoli polari: niente alba né tramonto veri, ma una giornata che resta leggibile
+  if (sun.polar === 'notte') {
+    // notte polare: notte tutto il giorno; se a mezzogiorno c'è il chiarore del crepuscolo civile, lo si vede
+    return sun.twilight
+      ? [[0, 'notte'], [sun.noon - 2, 'notte'], [sun.noon - 0.4, 'crepuscolo'], [sun.noon + 0.4, 'crepuscolo'], [sun.noon + 2, 'notte'], [24, 'notte']]
+      : [[0, 'notte'], [24, 'notte']];
+  }
+  if (sun.polar === 'giorno') {
+    // sole di mezzanotte: luce bassa e calda intorno alla mezzanotte, pieno giorno intorno a mezzogiorno
+    return [[0, 'tramonto'], [Math.max(0.5, sun.noon - 9), 'alba'], [Math.max(1, sun.noon - 6), 'mattina'], [sun.noon + 2, 'pomeriggio'], [Math.min(23, sun.noon + 8), 'pomeriggio'], [24, 'tramonto']];
+  }
   const raw: Array<[number, Phase]> = [
     [sun.sunrise - 1.5, 'notte'],
     [sun.sunrise - 0.1, 'alba'],

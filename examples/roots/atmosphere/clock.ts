@@ -1,13 +1,15 @@
 /**
- * L'ora che governa atmosfera e saluto: quella del dispositivo, oppure una simulata per le prove.
+ * L'ora che governa atmosfera e saluto: quella locale del fuso del dispositivo, oppure una simulata per le prove.
+ *   ?fuso=Australia/Sydney un altro fuso orario IANA (ora, data, sole e stagione di quel fuso)
  *   ?ora=21:30          un orario qualsiasi (anche solo «21»)
  *   ?ora=alba | mattina | pomeriggio | tramonto | crepuscolo | notte   (anche «sera» = tramonto)
- *   ?data=2026-06-21    un altro giorno dell'anno (cambia alba e tramonto)
- *   ?atmosfera=prova    pannello di diagnostica: ore, momenti, stagioni, giornata intera in pochi secondi
- * Niente di tutto questo tocca l'orologio del dispositivo.
+ *   ?data=2026-06-21    un altro giorno dell'anno (cambia alba, tramonto e stagione)
+ *   ?atmosfera=prova    pannello di diagnostica: fusi, ore, momenti, stagioni, giornata intera in pochi secondi
+ * Niente di tutto questo tocca l'orologio del dispositivo. Il contesto geografico è in `where.ts`.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { sunTimes, type SunTimes } from './sun';
+import { deviceZone, localNow, resolveWhere, validZone, type Where } from './where';
 
 const param = (name: string): string | null => {
   try {
@@ -24,29 +26,35 @@ function simulatedDate(): Date | null {
 
 /** L'ora tipica di ogni momento, per un certo giorno. */
 export function namedHours(sun: SunTimes): Record<string, number> {
+  const wrap = (h: number) => ((h % 24) + 24) % 24;
   return {
-    alba: sun.sunrise - 0.1,
-    mattina: sun.sunrise + 2,
-    pomeriggio: sun.noon + 1.6,
-    tramonto: sun.sunset - 0.25,
-    sera: sun.sunset - 0.25,
-    crepuscolo: sun.sunset + 0.55,
+    alba: wrap(sun.sunrise - 0.1),
+    mattina: wrap(sun.sunrise + 2),
+    pomeriggio: wrap(sun.noon + 1.6),
+    tramonto: wrap(sun.sunset - 0.25),
+    sera: wrap(sun.sunset - 0.25),
+    crepuscolo: wrap(sun.sunset + 0.55),
     notte: 23,
   };
 }
 
-function simulatedHour(sun: SunTimes): number | null {
-  const raw = (param('ora') ?? '').trim().toLowerCase();
-  if (!raw) return null;
+function parseHour(raw: string, sun: SunTimes): number | null {
+  const v = raw.trim().toLowerCase();
+  if (!v) return null;
   const named = namedHours(sun);
-  if (raw in named) return named[raw];
-  const m = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(raw);
+  if (v in named) return named[v];
+  const m = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(v);
   if (!m) return null;
   return Math.min(23.99, +m[1] + +(m[2] ?? 0) / 60);
 }
 
+/** Il fuso richiesto da ?fuso= (se valido), altrimenti null. */
+export function simulatedZone(): string | null {
+  return validZone(param('fuso'));
+}
+
 export interface Clock {
-  /** ora di orologio con decimali (21.5 = 21:30) */
+  /** ora di orologio locale con decimali (21.5 = 21:30) */
   hour: number;
   sun: SunTimes;
   /** vero se l'ora è simulata */
@@ -55,26 +63,30 @@ export interface Clock {
   debug: boolean;
   /** imposta un'ora simulata (null = torna all'orologio vero) */
   simulate: (hour: number | null) => void;
-  /** il giorno che decide alba, tramonto e stagione */
+  /** il giorno locale che decide alba, tramonto e stagione */
   date: Date;
-  /** imposta un altro giorno (null = oggi) */
+  /** imposta un altro giorno (null = oggi nel fuso) */
   setDate: (date: Date | null) => void;
+  /** fuso, riferimento geografico, emisfero */
+  where: Where;
+  /** simula un altro fuso (null = quello del dispositivo) */
+  setZone: (zone: string | null) => void;
+  /** scarto dal tempo universale in ore, adesso */
+  offset: number;
 }
 
-const now = () => {
-  const d = new Date();
-  return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
-};
-
 export function useClock(): Clock {
+  const [zone, setZone] = useState<string | null>(simulatedZone);
+  const where = useMemo(() => (zone ? resolveWhere(zone, 'simulato') : resolveWhere(deviceZone(), 'dispositivo')), [zone]);
   const [chosen, setDate] = useState<Date | null>(simulatedDate);
-  const date = useMemo(() => chosen ?? new Date(), [chosen]);
-  const sun = useMemo(() => sunTimes(date), [date]);
-  const [forced, setForced] = useState<number | null>(() => simulatedHour(sun));
-  const [real, setReal] = useState(now);
+  const [local, setLocal] = useState(() => localNow(new Date(), where.place));
+  // il giorno cambia a mezzanotte locale: la chiave del giorno tiene fermi i calcoli finché non cambia davvero
+  const day = chosen ? chosen.toDateString() : local.day;
+  const date = useMemo(() => chosen ?? local.date, [day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sun = useMemo(() => sunTimes(date, where.place), [date, where]);
+  const [forced, setForced] = useState<number | null>(() => parseHour(param('ora') ?? '', sun));
   useEffect(() => {
-    if (forced !== null) return;
-    const tick = () => setReal(now());
+    const tick = () => setLocal(localNow(new Date(), where.place));
     tick();
     const id = window.setInterval(tick, 30_000);
     document.addEventListener('visibilitychange', tick);
@@ -82,6 +94,17 @@ export function useClock(): Clock {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [forced]);
-  return { hour: forced ?? real, sun, simulated: forced !== null, debug: param('atmosfera') === 'prova', simulate: setForced, date, setDate };
+  }, [where]);
+  return {
+    hour: forced ?? local.hour,
+    sun,
+    simulated: forced !== null || chosen !== null || zone !== null,
+    debug: param('atmosfera') === 'prova',
+    simulate: setForced,
+    date,
+    setDate,
+    where,
+    setZone,
+    offset: local.offset,
+  };
 }

@@ -27,9 +27,11 @@ export function useAtmosphere(root: RefObject<HTMLElement>, clock: Clock): Atmos
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const mood = seasonMood(clock.date);
-    el.dataset.season = seasonOf(clock.date);
+    const lat = clock.where.place.lat;
+    const mood = seasonMood(clock.date, lat);
+    el.dataset.season = seasonOf(clock.date, lat);
+    el.dataset.emisfero = clock.where.hemisphere;
     for (const [name, value] of Object.entries(mood)) el.style.setProperty(`--s-${name}`, String(value));
-  }, [root, clock.date]);
+  }, [root, clock.date, clock.where]);
   return atm;
 }

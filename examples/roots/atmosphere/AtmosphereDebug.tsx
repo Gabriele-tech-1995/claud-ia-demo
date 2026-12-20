@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react';
 import { namedHours, type Clock } from './clock';
 import { PHASES, type Atmosphere } from './phases';
-import { SEASONS, SEASON_DAY, seasonOf } from './season';
+import { SEASONS, seasonDay, seasonOf } from './season';
+import { TEST_ZONES } from './where';
 import { emitMomento } from './moments';
 
 const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
@@ -20,7 +21,12 @@ export function AtmosphereDebug({ clock, atm, inline = false }: { clock: Clock; 
     const id = window.setInterval(() => simulate((hour + (24 * 120) / DAY_MS) % 24), 120);
     return () => window.clearInterval(id);
   }, [playing, hour, simulate]);
-  const season = seasonOf(clock.date);
+  const { where } = clock;
+  const lat = where.place.lat;
+  const season = seasonOf(clock.date, lat);
+  const gmt = `UTC${clock.offset >= 0 ? '+' : '−'}${hhmm(Math.abs(clock.offset)).replace(/:00$/, '')}`;
+  const sole =
+    clock.sun.polar === 'notte' ? 'notte polare: il sole non sorge' : clock.sun.polar === 'giorno' ? 'sole di mezzanotte: non tramonta' : `alba ${hhmm(clock.sun.sunrise)} · tramonto ${hhmm(clock.sun.sunset)}`;
   const named = namedHours(clock.sun);
   const now = atm.mix < 0.5 ? atm.from : atm.to;
   return (
@@ -37,6 +43,7 @@ export function AtmosphereDebug({ clock, atm, inline = false }: { clock: Clock; 
             setPlaying(false);
             simulate(null);
             clock.setDate(null);
+            clock.setZone(null);
           }}
           disabled={!clock.simulated && !playing}
         >
@@ -53,7 +60,7 @@ export function AtmosphereDebug({ clock, atm, inline = false }: { clock: Clock; 
       </div>
       <div className="atm-debug-set">
         {SEASONS.map((s) => (
-          <button key={s} type="button" aria-pressed={season === s} onClick={() => clock.setDate(new Date(clock.date.getFullYear(), SEASON_DAY[s][0] - 1, SEASON_DAY[s][1], 12))}>
+          <button key={s} type="button" aria-pressed={season === s} onClick={() => clock.setDate(seasonDay(s, clock.date.getFullYear(), lat))}>
             {s}
           </button>
         ))}
@@ -61,8 +68,30 @@ export function AtmosphereDebug({ clock, atm, inline = false }: { clock: Clock; 
           stormo
         </button>
       </div>
+      <div className="atm-debug-set">
+        <select
+          aria-label="Fuso orario simulato"
+          value={where.source === 'simulato' ? (where.timeZone ?? '') : ''}
+          onChange={(e) => {
+            simulate(null);
+            clock.setDate(null);
+            clock.setZone(e.target.value || null);
+          }}
+        >
+          <option value="">fuso del dispositivo</option>
+          {TEST_ZONES.map(([name, tz]) => (
+            <option key={tz} value={tz}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
       <small>
-        {clock.date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} · alba {hhmm(clock.sun.sunrise)} · tramonto {hhmm(clock.sun.sunset)}
+        fuso {where.timeZone ?? 'non riconosciuto'} ({where.source}, {gmt}) · {clock.date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}
+        <br />
+        riferimento approssimativo {where.reference === 'fuso' ? 'del fuso' : where.reference} {lat.toFixed(1)}°, {where.place.lon.toFixed(1)}° · emisfero {where.hemisphere} · {season}
+        <br />
+        {sole}
       </small>
     </div>
   );

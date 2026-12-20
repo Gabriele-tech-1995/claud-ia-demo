@@ -66,7 +66,7 @@ export function App() {
     avatar.setGrade(gr / 255, gg / 255, gb / 255);
   }, [avatar, gr, gg, gb]);
   useLightMode(world); // sui dispositivi lenti la luce su Claudia si alleggerisce (perf.ts)
-  const mood = seasonMood(clock.date);
+  const mood = seasonMood(clock.date, clock.where.place.lat);
   const birds = Math.round(atm.tokens.birds * mood.birds * 10) / 10;
   // la regia di Claudia (animazioni coordinate con la pagina) e i momenti rari del paesaggio
   const regia = useRegia(avatar, { birds, breeze: atm.tokens.breeze * mood.breeze, stars: atm.tokens.stars });
