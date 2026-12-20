@@ -265,6 +265,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
                 className="rs-leaf"
                 aria-pressed={l.code === shown}
                 aria-label={l.name}
+                tabIndex={l.code === shown ? 0 : -1}
                 data-chosen={l.code === chosen ? '1' : undefined}
                 data-gone={gone[k] ? '1' : '0'}
                 data-side={tx < ox ? 'l' : 'r'}

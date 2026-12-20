@@ -126,9 +126,12 @@ export class CueDirector<C extends string = string> {
     return () => this.listeners.delete(fn);
   }
 
-  /** Richiama un evento. Si risolve con l'esito quando il cue è finito, scartato o sostituito. */
-  trigger(cue: C): Promise<CueOutcome> {
-    const rule = this.rules[cue];
+  /** Richiama un evento. Si risolve con l'esito quando il cue è finito, scartato o sostituito.
+   *  Se è in corso un cue uguale o più importante, resta in attesa (`waiting`) e parte quando quello finisce. */
+  trigger(cue: C, opts?: { ttlMs?: number }): Promise<CueOutcome> {
+    const base = this.rules[cue];
+    // `ttlMs` sostituisce l'attesa massima della regola (es. un comando esplicito che deve partire appena possibile)
+    const rule = base && opts?.ttlMs !== undefined ? { ...base, ttlMs: opts.ttlMs } : base;
     if (this.closed || !rule) {
       this.record(cue, null, 'error');
       return Promise.resolve('error');

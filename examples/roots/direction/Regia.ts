@@ -196,7 +196,8 @@ export class Regia {
   /** modalità presentazione: un'animazione qualsiasi, con le stesse regole di precedenza */
   dimostra(cue: ClaudiaCue): Promise<CueOutcome> {
     if (cue === 'saluto') this.cues.enterExperience();
-    return this.fire(cue, 0, true);
+    // un comando del presentatore non scade: se Claudia sta facendo un altro gesto, parte appena lo finisce
+    return this.fire(cue, 0, true, Infinity);
   }
 
   dispose() {
@@ -230,7 +231,7 @@ export class Regia {
     return !this.closed && !this.opts.reduced() && !this.opts.hidden();
   }
 
-  private fire(cue: ClaudiaCue, cooldownMs: number, force = false): Promise<CueOutcome> {
+  private fire(cue: ClaudiaCue, cooldownMs: number, force = false, ttlMs?: number): Promise<CueOutcome> {
     if (!force && !this.canAct()) {
       this.note(`${cue}: no (movimento ridotto o pagina nascosta)`);
       return Promise.resolve('dropped');
@@ -242,7 +243,7 @@ export class Regia {
     }
     this.last[cue] = t;
     this.note(`${cue}`);
-    return this.cues.trigger(cue);
+    return this.cues.trigger(cue, ttlMs === undefined ? undefined : { ttlMs });
   }
 
   private note(s: string) {

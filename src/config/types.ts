@@ -56,7 +56,7 @@ export interface Choreography {
   lifeMaxMs: number;
   /** se una clip di parlato ha meno di questi secondi residui, la si lascia finire invece di dissolvere */
   talkTailSeconds: number;
-  /** con prefers-reduced-motion l'intro è sostituita dalla clip di riposo a questa velocità */
+  /** @deprecated non più usato: con prefers-reduced-motion non parte nessuna clip, resta la posa statica */
   reducedIntroRate: number;
 }
 

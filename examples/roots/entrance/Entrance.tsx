@@ -336,6 +336,8 @@ export function Entrance({
 
   return (
     <>
+      {/* le lingue prima del modulo nell'ordine di tastiera: un solo arresto (la lingua attiva; frecce per le altre) */}
+      {languages?.({ lang, setLang, t })}
       <main
         className="th-col"
         ref={col}
@@ -385,7 +387,6 @@ export function Entrance({
         {/* dopo il modulo nell'ordine di tastiera; su smartphone il CSS la riporta in cima alla colonna */}
         {!languages && <LanguageHorizon lang={lang} onPick={setLang} t={t} />}
       </main>
-      {languages?.({ lang, setLang, t })}
 
       <p className="th-ai" ref={aiNote}>{t.ai}</p>
 

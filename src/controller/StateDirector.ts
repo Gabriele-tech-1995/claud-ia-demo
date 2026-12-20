@@ -150,6 +150,9 @@ export class StateDirector {
     this.state = state;
     this.clearLife();
     if (state !== 'OFFSTAGE') this.host.setVisible(true);
+    // movimento ridotto: nessuna clip (né entrata, né saluto, né gesti). Resta la posa statica; lo stato cambia
+    // comunque, così la pagina e la regia sanno dove si trova il personaggio
+    if (this.reduced && state !== 'OFFSTAGE') return Promise.resolve();
 
     switch (state) {
       case 'OFFSTAGE':
@@ -158,7 +161,6 @@ export class StateDirector {
         return Promise.resolve();
 
       case 'INTRO':
-        if (this.reduced) return this.play(ch.idle, { rate: ch.reducedIntroRate }).then(noop);
         // canvas vuoto finché non c'è il primo fotogramma dell'entrata: nessuna posa di riposo fuori posto
         return this.play(ch.intro, { crossfade: 0, blank: true }).then(noop);
 
@@ -189,7 +191,7 @@ export class StateDirector {
             await this.play(ch.idle, { crossfade: ch.crossfade.idle });
           } else if (prev === 'OFFSTAGE' || prev === 'GOODBYE') {
             // rientro in scena: si riaffaccia
-            await this.play(this.reduced ? ch.idle : ch.intro);
+            await this.play(ch.intro);
           }
           if (tok === this.token) this.scheduleLife(tok);
         })();

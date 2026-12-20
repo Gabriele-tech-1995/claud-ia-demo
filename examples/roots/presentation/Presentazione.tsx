@@ -13,7 +13,7 @@ import type { Clock } from '../atmosphere/clock';
 import type { Atmosphere } from '../atmosphere/phases';
 import { AtmosphereDebug } from '../atmosphere/AtmosphereDebug';
 import { emitMomento } from '../atmosphere/moments';
-import { LANGS } from '../entrance/locales';
+import { LANGS, type Lang } from '../entrance/locales';
 import type { Regia } from '../direction/Regia';
 import { ROOTS_PHONE } from '../direction/useRegia';
 import type { ClaudiaCue } from '../../../src/config/claudia';
@@ -59,6 +59,28 @@ async function waitFor(sel: string, alive: () => boolean, ms = 12000) {
   return null;
 }
 
+/**
+ * Le frasi che il percorso scrive nella lingua scelta: un saluto che Claudia riconosce (chat/testi.ts, isHello)
+ * e una domanda vera che riceve l'avviso «chat non ancora attiva». L'indirizzo è di prova (dominio riservato
+ * example.com) e la password resta nel browser.
+ */
+const FRASI: Record<Lang, { ciao: string; domanda: string; email: string }> = {
+  it: { ciao: 'Ciao CLAUD-IA', domanda: 'Dov’è il mio ordine?', email: 'laura@example.com' },
+  en: { ciao: 'Hello CLAUD-IA', domanda: 'Where is my order?', email: 'laura@example.com' },
+  fr: { ciao: 'Bonjour CLAUD-IA', domanda: 'Où est ma commande\u00a0?', email: 'laura@example.com' },
+  de: { ciao: 'Hallo CLAUD-IA', domanda: 'Wo ist meine Bestellung?', email: 'laura@example.com' },
+  es: { ciao: 'Hola CLAUD-IA', domanda: '¿Dónde está mi pedido?', email: 'laura@example.com' },
+  pt: { ciao: 'Olá CLAUD-IA', domanda: 'Onde está a minha encomenda?', email: 'laura@example.com' },
+  ro: { ciao: 'Bună CLAUD-IA', domanda: 'Unde este comanda mea?', email: 'laura@example.com' },
+  ru: { ciao: 'Привет, CLAUD-IA', domanda: 'Где мой заказ?', email: 'laura@example.com' },
+  lv: { ciao: 'Sveiki, CLAUD-IA', domanda: 'Kur ir mans pasūtījums?', email: 'laura@example.com' },
+  bg: { ciao: 'Здравей, CLAUD-IA', domanda: 'Къде е поръчката ми?', email: 'laura@example.com' },
+};
+const linguaAttuale = (): Lang => {
+  const l = document.documentElement.lang as Lang;
+  return l in FRASI ? l : 'it';
+};
+
 export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: AvatarController; regia: Regia | null; clock: Clock; atm: Atmosphere; inside: boolean }) {
   const [shown, setShown] = useState(true);
   // su telefono parte chiuso: la scena resta visibile, si apre con +
@@ -95,10 +117,35 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
   }, []);
   useEffect(() => () => void (run.current += 1), []);
 
+  // lo stato mostra solo ciò che accade davvero: «in corso» quando la clip parte, «in attesa» se Claudia sta
+  // finendo un altro gesto, poi l'esito. Conta solo l'ultimo comando dato.
+  const comando = useRef(0);
   const anima = (cue: ClaudiaCue | 'riposo') => {
-    if (cue === 'riposo') void avatar.setState('IDLE');
-    else void regia?.dimostra(cue);
-    setStatus(`Animazione: ${cue}`);
+    const n = ++comando.current;
+    if (cue === 'riposo') {
+      void avatar.setState('IDLE');
+      return setStatus('Animazione: riposo');
+    }
+    if (!regia) return setStatus('Regia non ancora pronta: riprova tra un attimo');
+    const nome = (c: ClaudiaCue | null) => ANIMAZIONI.find((a) => a.cue === c)?.label ?? c ?? '';
+    const done = regia.dimostra(cue);
+    const show = () => {
+      if (n !== comando.current) return;
+      if (regia.cues.current === cue) setStatus(`Animazione in corso: ${nome(cue)}`);
+      else if (regia.cues.waiting === cue) setStatus(`In attesa: ${nome(cue)}, parte appena finisce «${nome(regia.cues.current)}»`);
+    };
+    show();
+    const off = regia.cues.subscribe(show);
+    void done.then((out) => {
+      off();
+      if (n !== comando.current) return;
+      const esito: Record<string, string> = {
+        played: `Animazione completata: ${nome(cue)}`,
+        interrupted: `${nome(cue)}: interrotta da un'animazione più importante`,
+        superseded: `${nome(cue)}: sostituita dal comando successivo`,
+      };
+      setStatus(esito[out] ?? `${nome(cue)}: non eseguita (${out})`);
+    });
   };
   const animaRef = useRef(anima);
   animaRef.current = anima;
@@ -133,7 +180,8 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       if (visible($('.th-start'))) $('.th-start')!.click();
       const email = (await waitFor('.th-field input[type=email]', alive)) as HTMLInputElement | null;
       if (!email || !alive()) return;
-      await type(email, 'laura@example.com', alive);
+      const frasi = FRASI[linguaAttuale()];
+      await type(email, frasi.email, alive);
       const pw = $<HTMLInputElement>('.th-field input[type=password]');
       if (pw) await type(pw, 'demo', alive);
       await sleep(500);
@@ -144,13 +192,13 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       setStatus('Percorso: Claudia accoglie');
       await sleep(6500);
       setStatus('Percorso: si scrive (ascolto)');
-      await type(input, 'Ciao CLAUD-IA', alive, 150);
+      await type(input, FRASI[linguaAttuale()].ciao, alive, 150);
       await sleep(700);
       if (!alive()) return;
       $('.cmd-send')?.click();
       setStatus('Percorso: risposta (spiegazione)');
       await sleep(7000);
-      await type(input, 'Dov’è il mio ordine?', alive, 120);
+      await type(input, FRASI[linguaAttuale()].domanda, alive, 120);
       await sleep(600);
       if (!alive()) return;
       $('.cmd-send')?.click();
