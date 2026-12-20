@@ -154,14 +154,17 @@
 .th--roots .cc .pop, .th--roots .cc .drawer { background: var(--a-panel); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-edge), 0 30px 60px -28px var(--a-shadow); }
 .th--roots .cc .turn-q, .th--roots .cc .back { background: var(--a-surface); color: var(--a-ink); }
 
-/* ── i marchi: sempre gli originali, senza filtri. Di sera cambia solo ciò che sta dietro: l'ambiente si sfoca
-   in quel punto e una superficie neutra leggerissima, senza bordi, li tiene leggibili ── */
+/* ── i marchi: mai filtri. Stanno in una capsula uguale a quella della lingua (chiara di giorno, scura di sera);
+   di sera CLAUD-IA usa il file in negativo del committente, Evergreen Life resta nel suo verde (scelta di Gabriele, 20/12) ── */
 .th--roots .rs-lockup { position: relative; isolation: isolate; }
 .th--roots .rs-lockup::before { content: ''; position: absolute; z-index: -1; inset: -9px -18px -9px -14px; border-radius: 999px; pointer-events: none;
   background: var(--a-surface); box-shadow: inset 0 0 0 1px var(--a-edge), 0 10px 22px -14px var(--a-shadow);
   -webkit-backdrop-filter: blur(calc(var(--a-plate-blur) * 1px)); backdrop-filter: blur(calc(var(--a-plate-blur) * 1px)); }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) { .th--roots .rs-lockup::before { inset: -8px -13px -8px -10px; } }
-.th--roots .rs-lockup-sep { background: rgba(23, 61, 42, 0.28); }
+.rs-lockup-pair { position: relative; display: block; }
+.th--roots .rs-lockup-pair .rs-lockup-ia { opacity: calc(1 - var(--a-dark)); }
+.th--roots .rs-lockup-pair .rs-lockup-ia--neg { position: absolute; left: 0; top: 0; opacity: var(--a-dark); }
+.th--roots .rs-lockup-sep { background: color-mix(in srgb, var(--a-ink) 28%, transparent); }
 
 /* ── pannello di prova (?atmosfera=prova) ── */
 .atm-debug { position: absolute; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); padding: 10px 14px 8px; border-radius: 16px;

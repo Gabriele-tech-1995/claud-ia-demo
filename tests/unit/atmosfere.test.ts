@@ -52,8 +52,8 @@ ok(PHASES.every((p) => Object.keys(TOKENS[p]).length === Object.keys(TOKENS.matt
 ok(seasonOf(new Date(2026, 0, 15)) === 'inverno' && seasonOf(new Date(2026, 6, 10)) === 'estate' && seasonOf(new Date(2026, 6, 10), -35) === 'inverno', 'stagioni (anche a emisferi invertiti)');
 ok(seasonMood(new Date(2026, 11, 20)).flies === 0 && seasonMood(new Date(2026, 5, 20)).flies === 1, "lucciole: nessuna a dicembre, tutte a giugno");
 ok(TOKENS.notte.birds === 0 && TOKENS.crepuscolo.birds === 0 && TOKENS.mattina.stars === 0 && TOKENS.pomeriggio.flies === 0, 'uccelli solo di giorno, stelle e lucciole solo col buio');
-// i marchi non vengono mai toccati: nessun filtro e nessuna versione in negativo nell'intestazione
-ok(!/rs-lockup-(co|ia)[^{]*\{[^}]*filter/.test(css) && !readFileSync('examples/roots/App.tsx', 'utf8').includes('logo-negativo'), "marchi dell'intestazione senza filtri né negativo");
+// i marchi non ricevono mai filtri: di sera CLAUD-IA usa il file in negativo ufficiale, Evergreen Life resta com'è
+ok(!/rs-lockup-(co|ia)[^{]*\{[^}]*filter/.test(css), "marchi dell'intestazione senza filtri");
 
 console.log(failures ? `\n${failures} test falliti` : '\nTutti i test superati');
 process.exit(failures ? 1 : 0);
