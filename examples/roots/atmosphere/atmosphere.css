@@ -345,3 +345,12 @@
 .pres-status { margin: 8px 0 6px; min-height: 1.35em; opacity: 0.85; }
 .atm-debug--inline { position: static; transform: none; width: auto; margin: 4px -4px 0; padding: 8px 4px 2px; background: none; box-shadow: none; border-top: 1px solid rgba(243, 236, 221, 0.15); border-radius: 0; }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) { .pres { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); max-height: 52dvh; } }
+
+/* ── la stagione nella luce, senza rigenerare il paesaggio: una velatura leggera in luce morbida sopra le foto
+   dell'ora (dietro Claudia, il banco e i testi), più debole col buio. Inverno: luce fredda e pallida, sole basso.
+   Primavera: verde fresco. Estate: calda e piena. Autunno: ambra. Niente neve né pioggia finte. ── */
+.rs-season { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: calc(var(--s-light, 0.2) * (1 - var(--a-dark, 0) * 0.75)); transition: opacity 2s ease, background 2s ease; }
+.th--roots[data-season='inverno'] .rs-season { --s-light: 0.32; background: linear-gradient(180deg, #c9d6e4 0%, #9db1c6 45%, #8fa3b8 100%); }
+.th--roots[data-season='primavera'] .rs-season { --s-light: 0.2; background: linear-gradient(180deg, #f3f7dc 0%, #cfe3a2 60%, #b8d48a 100%); }
+.th--roots[data-season='estate'] .rs-season { --s-light: 0.24; background: linear-gradient(180deg, #fff1c8 0%, #ffd58c 55%, #f2bb6a 100%); }
+.th--roots[data-season='autunno'] .rs-season { --s-light: 0.28; background: linear-gradient(180deg, #f6dcb0 0%, #e2a865 55%, #c98a4d 100%); }

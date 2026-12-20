@@ -40,9 +40,10 @@ export function App() {
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
-  const birds = Math.round(atm.tokens.birds * seasonMood(clock.date).birds * 10) / 10;
+  const mood = seasonMood(clock.date);
+  const birds = Math.round(atm.tokens.birds * mood.birds * 10) / 10;
   // la regia di Claudia (animazioni coordinate con la pagina) e i momenti rari del paesaggio
-  const regia = useRegia(avatar, { birds, breeze: atm.tokens.breeze, stars: atm.tokens.stars });
+  const regia = useRegia(avatar, { birds, breeze: atm.tokens.breeze * mood.breeze, stars: atm.tokens.stars });
   const setScene = useCallback((next: SceneAttrs) => setAttrs((now) => ({ ...now, ...next })), []);
 
   // profondità: i piani della scena seguono il puntatore (o l'inclinazione del telefono), anche durante la conversazione

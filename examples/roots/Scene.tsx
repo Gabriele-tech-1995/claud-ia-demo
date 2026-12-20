@@ -44,6 +44,8 @@ export function Scene({ children, atm, birds }: { children: ReactNode; atm: Atmo
       {/* dopo l'accesso: una foschia leggera solo dietro le parole, nel colore dell'ora */}
       <div className="rs-mist" aria-hidden />
       <div className="rs-veil" aria-hidden />
+      {/* la luce della stagione sul paesaggio (atmosphere.css, data-season): mai su Claudia né sull'interfaccia */}
+      <div className="rs-season" aria-hidden />
       {/* le foglie che cadono dal ramo vivente: dietro Claudia e dietro il banco */}
       <div className="rs-fall" aria-hidden />
       <div className="th-person">{children}</div>
