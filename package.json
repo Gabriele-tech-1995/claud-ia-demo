@@ -35,7 +35,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 4174",
     "typecheck": "tsc --noEmit",
     "test:e2e": "tests/verifica/con-anteprima.sh node tests/verifica/roots.cjs",
-    "test:unit": "esbuild tests/unit/cue-director.test.ts tests/unit/atmosfere.test.ts tests/unit/regia.test.ts tests/unit/personalita.test.ts tests/unit/globale.test.ts --bundle --platform=node --format=esm --log-level=warning --loader:.jpg=empty --loader:.webp=empty --outdir=tests/out --out-extension:.js=.mjs && node tests/out/cue-director.test.mjs && node tests/out/atmosfere.test.mjs && node tests/out/regia.test.mjs && node tests/out/personalita.test.mjs && node tests/out/globale.test.mjs"
+    "test:unit": "esbuild tests/unit/cue-director.test.ts tests/unit/atmosfere.test.ts tests/unit/regia.test.ts tests/unit/personalita.test.ts tests/unit/globale.test.ts tests/unit/offline.test.ts --bundle --platform=node --format=esm --log-level=warning --loader:.jpg=empty --loader:.webp=empty --outdir=tests/out --out-extension:.js=.mjs && node tests/out/cue-director.test.mjs && node tests/out/atmosfere.test.mjs && node tests/out/regia.test.mjs && node tests/out/personalita.test.mjs && node tests/out/globale.test.mjs && node tests/out/offline.test.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

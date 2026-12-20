@@ -4,6 +4,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/hanken-grotesk';
 import { App } from './App';
+import { registraOffline } from './offline/offline';
 // stessa struttura e stessi stili della proposta approvata…
 import './chat/chat.css';
 import './entrance/entrance.css';
@@ -17,3 +18,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Roots offline: salva sul dispositivo ciò che si usa (solo i file della demo), per riaprirla anche senza rete
+registraOffline();

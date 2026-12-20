@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+import { rootsOffline } from './tools/offline-vite';
 
 // Pagina dimostrativa (demo/) → dist-demo/: Roots in /roots/, la radice rimanda lì
 export default defineConfig({
   root: 'demo',
   base: './',
-  plugins: [react()],
+  plugins: [react(), rootsOffline()],
   build: {
     outDir: '../dist-demo',
     emptyOutDir: true,
