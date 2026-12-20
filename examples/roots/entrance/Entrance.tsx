@@ -13,6 +13,7 @@ import { LanguageHorizon } from './LanguageHorizon';
 import { useLocale, type Lang, type Strings } from './locales';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 import { arrivedAt, measure, offsetAt } from './walk';
+import { useFootHeight } from '../footHeight';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
 /** il nome non va mai a capo sul trattino */
@@ -91,6 +92,8 @@ export function Entrance({
   const [arrival, setArrival] = useState<'wait' | 'walk' | 'still'>(() => (here ? 'walk' : prefersReduced() ? 'still' : 'wait'));
   const root = world;
   const col = useRef<HTMLElement>(null);
+  const aiNote = useRef<HTMLParagraphElement>(null);
+  useFootHeight(aiNote, '--ai-h');
   const insideRef = useRef(false);
   const leaving = useRef(false);
   const quiet = useRef(0);
@@ -384,7 +387,7 @@ export function Entrance({
       </main>
       {languages?.({ lang, setLang, t })}
 
-      <p className="th-ai">{t.ai}</p>
+      <p className="th-ai" ref={aiNote}>{t.ai}</p>
 
       {(stage !== 'ready' || (walkingNow && !clear)) && (
         <button className="th-skip" onClick={skip}>

@@ -19,6 +19,7 @@ import { LANGS, useLocale } from '../entrance/locales';
 import { CHAT, isHello } from './testi';
 import { fasciaOf, memoriaBrowser, scegli, visita } from '../personality/scegli';
 import type { Regia } from '../direction/Regia';
+import { useFootHeight } from '../footHeight';
 // il marchio originale del committente (mai versioni in negativo: regola di Gabriele, 20/12)
 import logo from '../assets/marchio/logo.svg';
 
@@ -73,6 +74,8 @@ export function Chat({
   regia?: Regia | null;
 }) {
   const [input, setInput] = useState('');
+  const foot = useRef<HTMLElement>(null);
+  useFootHeight(foot, '--foot-h');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [viewId, setViewId] = useState<number | null>(null);
   const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
@@ -350,7 +353,7 @@ export function Chat({
         </aside>
       )}
 
-      <footer className="cc-foot">
+      <footer className="cc-foot" ref={foot}>
         {tx.foot.map((line) => (
           <span key={line}>{line}</span>
         ))}

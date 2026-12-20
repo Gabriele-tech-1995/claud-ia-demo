@@ -711,3 +711,48 @@
 @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .rs-branch { translate: max(0px, calc(var(--mx, 0) * 44px)) calc(var(--my, 0) * 20px); }
 }
+
+/* ═════════ 11 · le dichiarazioni in fondo non coprono mai nulla ═════════
+   La loro altezza vera (--ai-h all'accesso, --foot-h dopo) è misurata in pagina (footHeight.ts): la colonna sopra
+   finisce lì e, se il contenuto è più alto (registrazione su iPhone SE, testi tedeschi), scorre. */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
+  .th--roots .th-col { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px + var(--ai-h, 30px)); padding-bottom: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .th--roots .th-col::-webkit-scrollbar { display: none; }
+  .th--roots .th-col > *, .th--roots .th-say > *, .th--roots .th-act > * { flex-shrink: 0; }
+  .th--roots .cc-main { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px + var(--foot-h, 46px)); }
+}
+@media (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .th--roots .th-col { bottom: calc(var(--sb) + 8px + var(--ai-h, 15px)); }
+  /* dopo l'accesso: comandi in alto a destra, conversazione nella colonna sotto i marchi, dichiarazione su una riga */
+  .th--roots .cc-tools { top: var(--st); right: var(--sr); }
+  .th--roots .cc-main { left: var(--sl); width: min(48vw, 440px); top: calc(var(--st) + 52px); bottom: calc(var(--sb) + 8px + var(--foot-h, 30px)); }
+  .th--roots .cc-hello { font-size: clamp(18px, 6dvh, 26px); margin-bottom: 6px; }
+  .th--roots .cc[data-turn='1'] .cc-hello { font-size: clamp(16px, 5.2dvh, 21px); margin-bottom: 4px; }
+  .th--roots .cc-invite { font-size: 0.7em; }
+  .th--roots .cmd-bar { height: 50px; padding: 0 5px 0 16px; }
+  .th--roots .cmd-send { width: 44px; height: 44px; }
+  .th--roots .turn-text { font-size: clamp(15px, 5dvh, 20px); }
+  .th--roots .cc-foot { left: var(--sl); right: var(--sr); bottom: var(--sb); font-size: 10.5px; line-height: 1.4; }
+  .th--roots .cc-foot span { display: inline; }
+  .th--roots .cc-foot span + span::before { content: ' · '; }
+  .th--roots .drawer { top: calc(var(--st) + 50px); bottom: calc(var(--sb) + 8px + var(--foot-h, 30px)); right: var(--sr); }
+}
+
+/* ═════════ 12 · bersagli per il pollice: almeno 44 × 44 px, senza cambiare l'aspetto ═════════
+   I controlli più piccoli (segmenti Cliente/Incaricato, «Indietro», «Mostra», strumenti della chat) ricevono
+   un'area di tocco invisibile che li estende fino a 44 px, solo nella dimensione che manca. */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .th--roots :is(.th-ctx-opts label, .th-backlink, .cc .tool) { position: relative; }
+  .th--roots :is(.th-ctx-opts label, .th-backlink, .th-eye, .th-link, .cc .tool, .rs-sprig-close)::after { content: ''; position: absolute;
+    top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
+  .th--roots .th-link { position: relative; }
+  .th--roots .th-backlink { padding: 8px 14px; }
+  /* la dichiarazione dopo l'accesso: più larga, quindi una riga in meno sui telefoni stretti */
+  .th--roots .cc-foot { text-wrap: balance; }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
+  .th--roots .cc-foot { left: 14px; right: 14px; }
+  /* cronologia e profilo: le due aree di tocco non si sovrappongono */
+  .th--roots .cc-dock { gap: 10px; padding-left: 8px; }
+  .th--roots .pop button, .th--roots .pop .acc-langs-grid button { min-height: 44px; }
+}

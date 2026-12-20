@@ -363,3 +363,5 @@
 .th--roots[data-season='primavera'] .rs-season { --s-light: 0.2; background: linear-gradient(180deg, #f3f7dc 0%, #cfe3a2 60%, #b8d48a 100%); }
 .th--roots[data-season='estate'] .rs-season { --s-light: 0.24; background: linear-gradient(180deg, #fff1c8 0%, #ffd58c 55%, #f2bb6a 100%); }
 .th--roots[data-season='autunno'] .rs-season { --s-light: 0.28; background: linear-gradient(180deg, #f6dcb0 0%, #e2a865 55%, #c98a4d 100%); }
+/* l'errore del modulo resta leggibile anche di sera e di notte: un arancio chiaro invece del rosso mattone */
+.th--roots[data-tone='scuro'] .th-error { color: #ffc49a; text-shadow: 0 0 10px var(--a-halo); }
