@@ -84,6 +84,8 @@
 /* ── Claudia nella luce: correzione leggera, luce di contorno e alone nel colore dell'ora ── */
 .th--roots .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm))
     drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) var(--a-rim)) drop-shadow(0 0 calc(3.4 * var(--k)) var(--a-aura)); }
+/* dispositivi lenti (perf.ts): resta la correzione di colore, si toglie l'alone ricalcolato a ogni fotogramma */
+.th--roots[data-perf='leggero'] .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm)); }
 
 /* ── ciò che sta in primo piano prende la stessa luce ── */
 .th--roots .rs-branch { filter: brightness(var(--a-prop-bright)) saturate(var(--a-prop-sat)) drop-shadow(0 calc(1.4 * var(--k)) calc(1.8 * var(--k)) rgba(40, 46, 20, 0.24)); }

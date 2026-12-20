@@ -37,12 +37,25 @@ export const CLAUDIA_FALLBACK_SRC: string = fallback;
 /** Media query oltre la quale si usano le clip HD. */
 export const CLAUDIA_HD_MEDIA_QUERY = '(min-width: 1024px)';
 
-/** true nel browser su schermi larghi (senza risparmio dati); false lato server o su schermi piccoli. */
+/**
+ * Pixel reali dello schermo oltre i quali la figura (alta quasi quanto la finestra) mostrerebbe la serie standard
+ * ingrandita: sotto questa soglia la serie da 1280 righe è già più fitta dello schermo e l'HD non aggiunge nulla.
+ */
+export const CLAUDIA_HD_MIN_DEVICE_PX = 1280;
+
+/**
+ * true nel browser su schermi larghi che hanno davvero i pixel per l'HD (senza risparmio dati);
+ * false lato server, su schermi piccoli e dove la figura, a schermo, è comunque più bassa di 1280 pixel reali.
+ * Misurato: caricare un fotogramma HD costa più del doppio di uno standard ed è il lavoro più pesante della pagina,
+ * quindi lo si fa solo quando si vede (per esempio sugli schermi Retina, non su un portatile 1080p).
+ */
 export function prefersHdClips(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return false;
-  return window.matchMedia(CLAUDIA_HD_MEDIA_QUERY).matches;
+  if (!window.matchMedia(CLAUDIA_HD_MEDIA_QUERY).matches) return false;
+  const figurePx = Math.max(window.innerHeight, window.screen?.availHeight ? Math.min(window.screen.availHeight, window.innerHeight * 1.25) : 0) * (window.devicePixelRatio || 1);
+  return figurePx > CLAUDIA_HD_MIN_DEVICE_PX;
 }
 
 /** Configurazione con le clip incluse: HD (1080×1920) o standard (720×1280). */

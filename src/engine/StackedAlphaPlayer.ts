@@ -26,6 +26,14 @@ interface Layer {
 const LOAD_TIMEOUT_MS = 4000;
 /** margine per considerare una clip "a metà" (e quindi da dissolvere) */
 const EDGE_S = 0.08;
+/**
+ * Caricare un fotogramma video nella texture (texImage2D) è l'operazione più costosa del motore: misurata, è circa
+ * il 70% del tempo del processore su un telefono lento. Si carica quindi solo quando il video ha davvero un
+ * fotogramma nuovo (requestVideoFrameCallback), non a ogni ridisegno dello schermo. Dove il browser non lo offre,
+ * il tempo del video viene contato a passi di 1/30 s; e se i fotogrammi annunciati si fermassero mentre il video
+ * avanza, dopo due passi si carica comunque (mai un'immagine ferma).
+ */
+const UPLOAD_STEP_S = 1 / 30;
 
 export class StackedAlphaPlayer {
   readonly canvas: HTMLCanvasElement;
@@ -49,7 +57,9 @@ export class StackedAlphaPlayer {
   private current: Layer | null = null;
   private previous: { tex: WebGLTexture; until: number; start: number; waiting: boolean } | null = null;
   /** ultimo fotogramma caricato in texA: evita upload ridondanti (24 fps contro 60 Hz) */
-  private uploaded: { v: HTMLVideoElement; t: number } | null = null;
+  private uploaded: { v: HTMLVideoElement; t: number; n: number | undefined } | null = null;
+  /** fotogrammi presentati per video (requestVideoFrameCallback, dove esiste) */
+  private frames = new WeakMap<HTMLVideoElement, number>();
   /** dopo un cambio clip, finché il seek a 0 non è completato texA non contiene un fotogramma valido */
   private seeking = false;
   private drewZero = false;
@@ -220,6 +230,7 @@ export class StackedAlphaPlayer {
         }
       }
       const v = document.createElement('video');
+      this.watchFrames(v);
       v.muted = true;
       v.defaultMuted = true;
       v.playsInline = true;
@@ -422,6 +433,18 @@ export class StackedAlphaPlayer {
 
   // ─────────────────────────── render loop ───────────────────────────
 
+  /** conta i fotogrammi che il video presenta davvero (vedi UPLOAD_STEP_S) */
+  private watchFrames(v: HTMLVideoElement) {
+    const rv = (v as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback;
+    if (typeof rv !== 'function') return;
+    const on = () => {
+      if (this.disposed) return;
+      this.frames.set(v, (this.frames.get(v) ?? 0) + 1);
+      rv.call(v, on);
+    };
+    rv.call(v, on);
+  }
+
   private tick() {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.tick);
@@ -431,12 +454,15 @@ export class StackedAlphaPlayer {
     let changed = false;
     if (cur) {
       const v = cur.video;
-      const fresh = !this.uploaded || this.uploaded.v !== v || this.uploaded.t !== v.currentTime;
+      const n = this.frames.get(v);
+      const u = this.uploaded;
+      const step = u ? Math.abs(v.currentTime - u.t) : 0;
+      const fresh = !u || u.v !== v || (step > 0 && v.paused) || (n !== undefined ? n !== u.n || step >= 2 * UPLOAD_STEP_S : step >= UPLOAD_STEP_S);
       if (v.readyState >= 2 && !this.seeking && fresh && this.fade > 0) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, this.texA);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
-        this.uploaded = { v, t: v.currentTime };
+        this.uploaded = { v, t: v.currentTime, n };
         changed = true;
         this.blank = false;
         if (!this.firstFrameSent) {

@@ -5,6 +5,7 @@
  * Claudia: entrata all'apertura, saluto appena arrivata, poi riposo (src/config/claudia.ts).
  * La sessione è dimostrativa e vive solo in memoria: nessuna credenziale viene salvata o inviata.
  */
+import { useLightMode } from './perf';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC, claudiaBundledConfig } from '../../src/config/bundled';
@@ -39,6 +40,7 @@ export function App() {
   const period = periodOf(clock.hour, clock.sun.sunset - 0.4); // Buongiorno / Buon pomeriggio / Buonasera
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
+  useLightMode(world); // sui dispositivi lenti la luce su Claudia si alleggerisce (perf.ts)
   const mood = seasonMood(clock.date);
   const birds = Math.round(atm.tokens.birds * mood.birds * 10) / 10;
   // la regia di Claudia (animazioni coordinate con la pagina) e i momenti rari del paesaggio
