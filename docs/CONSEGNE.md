@@ -1,6 +1,6 @@
 # CLAUD-IA · Consegne per chi riprende il lavoro
 
-Stato al 19 dicembre 2026: repository ripulito, Roots con il personaggio definitivo e le sue nuove animazioni. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
+Stato al 20 dicembre 2026 (notte): Roots con il personaggio definitivo, la regia delle sette animazioni, il repertorio di frasi in 10 lingue e la modalità presentazione per l'evento. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
 
 ## 1. Cosa c'è
 
@@ -18,7 +18,11 @@ Sito pubblicato: https://gabriele-tech-1995.github.io/claud-ia-demo/
 
 - `examples/roots/`: `App.tsx`, `Scene.tsx`, `skin.css`, `assets/`, il ramo delle lingue e il saluto per orario.
 - `examples/roots/entrance/`: ingresso (entrata di Claudia, accesso simulato, lingue). `walk.ts` sposta la figura durante l'entrata.
-- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`): saluto, casella per scrivere, lingua e account. **La chat non è ancora collegata**: CLAUD-IA risponde solo al saluto («ciao…» → «Ciao <nome>, sono l’assistente virtuale di Evergreen Life.», con il marchio al posto dell’etichetta); a ogni altro messaggio compare l'avviso «La chat non è ancora attiva». Nessuna scheda, nessuna reazione di Claudia. C'è la cronologia (solo in questa finestra). Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
+- `examples/roots/chat/`: la vista dopo l'accesso (`Chat.tsx`, testi in 10 lingue in `testi.ts`): saluto, frase d'invito, casella per scrivere, lingua e account. **La chat non è ancora collegata**: CLAUD-IA risponde solo al saluto («ciao», «hello», «bonjour»… → «Ciao <nome>, sono l’assistente virtuale di Evergreen Life.» nella lingua scelta); a ogni altro messaggio compare l'avviso «La chat non è ancora attiva». C'è la cronologia (solo in questa finestra). Il collegamento parte dalla proprietà `onSend(text)` di `Chat`.
+- `examples/roots/personality/`: le 52 frasi d'invito dopo il saluto (`frasi.ts`) e la scelta (`scegli.ts`): dall'ora e dalla visita (prima o ritorno), stabile nella sessione, senza ripetizioni tra le visite. In memoria del browser solo un contatore di visite e gli identificativi delle ultime frasi.
+- `examples/roots/direction/`: la regia di Claudia (`Regia.ts`, `useRegia.ts`), vedi 2c.
+- `examples/roots/atmosphere/moments.ts`: i momenti rari del paesaggio (stormo, folata, stella cadente).
+- `examples/roots/presentation/`: la modalità presentazione per l'evento (`?presentazione=1`).
 - `src/`: il componente avatar (motore, controller, configurazione di Claudia in `src/config/claudia.ts`).
 - Per cambiare l'aspetto si lavora in `skin.css` con selettori `.th--roots …`; `entrance/entrance.css` e `chat/chat.css` danno struttura e geometria.
 
@@ -30,10 +34,13 @@ Personaggio definitivo approvato il 18/12/2026 (riferimento: `docs/reference/mas
 | --- | --- |
 | `entrata` | all'apertura: si affaccia dal bordo sinistro e cammina fino al banco (si salta con «Salta» o Esc) |
 | `saluto` | appena arrivata, una sola volta |
-| `riposo`, `riposo2` | sempre, anche in chat: alternati senza pause, il 2 ogni tanto e mai due volte di fila |
-| `ascolto`, `spiegazione`, `sorriso`, `errore` | **non usate**: pronte per la chat vera |
+| `riposo`, `riposo2` | sempre, anche in chat: alternati senza pause, il 2 non più di una volta ogni 18 s e mai due volte di fila; il 2 è anche lo «sguardo» del cambio lingua |
+| `ascolto` | mentre si scrive (accesso e chat), una volta per frase |
+| `spiegazione` | quando CLAUD-IA risponde |
+| `sorriso` | all'accesso se ha appena salutato, dopo il cambio lingua, al congedo |
+| `errore` | con l'avviso «chat non ancora attiva», una volta per accesso |
 
-Decisione di Gabriele (19/12): in Roots si usano solo entrata, saluto e riposo. Tutti gli stati della conversazione restano sul riposo (`CLAUDIA_CHOREOGRAPHY` in `src/config/claudia.ts`). Il saluto non si ripete entrando in chat né all'uscita.
+Decisione di Gabriele (20/12, incarico notturno, supera quella del 19/12): le sette animazioni sono coordinate dalla regia (2c). Il saluto non si ripete entrando in chat né all'uscita.
 
 **Per chi sviluppa la chat.** Le altre quattro animazioni si richiamano con gli eventi, senza scegliere clip a mano:
 
@@ -55,6 +62,22 @@ Concetti da conoscere prima di toccare il CSS:
 - Telefono, vista dopo l'accesso: toccando la barra dopo un messaggio la colonna si accorcia sopra la tastiera (`.cc--writing` in chat.css) e la barra resta sotto ai messaggi. In chat c'è solo Claudia (per febbraio niente altri personaggi).
 - Avatar: non cambiare il **tipo** di filtro CSS sulla figura (in alcuni browser taglia la testa); si modifica solo l'intensità.
 - Tastiera su iPhone: nessun codice che insegue la tastiera; i campi stanno sopra la linea stimata (altezza visibile − 255 px).
+
+## 2c. La regia di Claudia
+
+```
+interfaccia ─┐                       ┌─ CueDirector (src/controller): precedenza, al massimo un evento in attesa,
+paesaggio ───┼─▶ Regia ─ evento ───▶ │  scadenza, ritorno al riposo
+lingua ──────┘    │                  └─ AvatarController ─▶ StateDirector: riposo vivo (riposo / riposo 2)
+                  └─ momenti ─▶ paesaggio (moments.ts)
+```
+
+- Precedenza: errore 90 > ascolto 70 > sguardo 60 > saluto 50 > sorriso 40 > spiegazione 30 (`CLAUDIA_CUE_RULES`). Un evento interrompe solo uno meno importante; al massimo uno in attesa, che scade.
+- Ritmo (`REGIA` in `Regia.ts`, un solo posto dove regolarlo): ascolto dopo 2,5 s di silenzio e non prima di 14 s dal precedente; sorriso non prima di 25 s; errore non prima di 8 s. Niente gesti a pagina nascosta o con meno movimento.
+- Cambio lingua: la foglia cade, Claudia la guarda (riposo 2: si volta a destra a 0,9 s, culmine a 1,9 s, frontale a 2,9 s, `CLAUDIA_SGUARDO`), la lingua cambia al culmine, poi sorride. Computer: la foglia è portata dal vento oltre Claudia, che la segue; telefono: lei guarda il ramo in alto a destra. Rete di sicurezza: la lingua cambia comunque entro 2,7 s; se la clip manca, lei è occupata o c'è meno movimento, tutto subito.
+- Momenti: un calendario per tipo (stormo ogni 70–160 s di giorno, folata 55–140 s con brezza, stella cadente 200–420 s col buio vero), pesato da ora e stagione; quando Claudia a riposo guarda di lato, a volte (35%, al massimo ogni 75 s) uno stormo o una stella compaiono da quella parte.
+- Diagnostica: `window.__regia.log` nella console.
+- Modalità presentazione: `?presentazione=1`. Sette animazioni (anche coi tasti 1–7), cambio lingua, stormo, folata, stella, sei atmosfere e stagioni, percorso completo, azzeramento. Tasto P nasconde il pannello.
 
 ## 3. Lavorare e verificare
 
@@ -101,6 +124,7 @@ Roots, nell'ordine in cui sono state fissate:
 - 19 dicembre 2026: tolte dalla chat risposte simulate, schede (prodotto, ordine, marketing), specialisti e voce sintetica; poi, su richiesta, rimessa la cronologia e una sola risposta al «ciao». La pagina mostra solo grafica; la chat la collega lo sviluppatore senior.
 - 19 dicembre 2026 (sera): vista interna rifinita per il lancio: luce dell'uliveto secondo l'ora locale (mattina 6–11, pomeriggio 12–17, tramonto 18–20, notte 21–5; il saluto resta «Buonasera» fino alle 5; forzabile con `?ora=mattina|pomeriggio|sera|notte`; su telefono solo velo sopra la foto, niente filtri per Safari), lento avanzamento della scena verso Claudia dopo l'accesso, riflesso satinato di Claudia e della bottiglia sul banco, nome del saluto scritto a mano con sottolineatura.
 - 20 dicembre 2026, approvate e online: atmosfere realistiche (`examples/roots/atmosphere/`). Sei momenti (alba, mattina, pomeriggio, tramonto, crepuscolo, notte) agganciati ad alba e tramonto veri per data e luogo di riferimento (`sun.ts`, `PLACE`, nessuna geolocalizzazione); la fotografia è riilluminata zona per zona da `tools/atmosfere.py` (cielo, monti, uliveto, banco: stessa inquadratura) e due versioni alla volta sfumano tra loro; colori di interfaccia, Claudia e oggetti in `phases.ts` → variabili CSS `--a-…` (`atmosphere.css`). Via la patina bianca su computer, marchi in negativo di sera, su telefono la pietra continua sotto il banco. Prove: `?ora=21:30` (o alba, mattina, pomeriggio, tramonto, crepuscolo, notte), `?data=2026-06-21`, `?atmosfera=prova` per il cursore delle 24 ore. Anche l'ingresso segue l'ora: di giorno resta com'era (velo chiaro), di sera passa ai colori scuri (`data-tone='scuro'`). Saluti dopo l'accesso a notte fonda, senza genere: 23–1 «Non si dorme stasera, Nome?», 1–5 «Anche tu fai le ore piccole, Nome?» (`helloAt` in `greeting.ts`). Su telefono il banco resta scoperto (piano, spigolo, fronte) e le parole stanno sotto. Di Evergreen Life manca il marchio in negativo ufficiale: di sera è reso in bianco via CSS.
+- 20 dicembre 2026, notte (solo commit locali, NON online, in attesa dell'ok di Gabriele): regia delle sette animazioni (2c), cambio lingua cinematografico, momenti del paesaggio (stormo nello sguardo di Claudia, folata, stella cadente), 52 frasi d'invito in 10 lingue e vista interna tradotta, la vista fa spazio al primo messaggio, luce delle stagioni (`.rs-season`), modalità presentazione `?presentazione=1`, congedo con sorriso. Checkpoint prima del lavoro: tag locale `checkpoint-20-12-prima-della-notte`. Non provato: Safari su iPhone vero.
 - 20 dicembre 2026, online: rifinitura delle atmosfere. (1) Marchi dell'intestazione senza filtri, dentro una capsula uguale a quella della lingua (chiara di giorno, scura di sera): di sera CLAUD-IA usa il negativo ufficiale del committente, Evergreen Life resta nel suo verde (scelta di Gabriele dopo aver scartato chiarore sfumato e capsula chiara); il nome dentro il saluto dell'ingresso segue ancora il colore della frase (unica eccezione, da confermare con Gabriele). (2) Fotografie rifatte da `tools/atmosfere.py`: foschia a banchi e bagliore all'alba, sole più basso al tramonto, più profondità al crepuscolo, luci di case lontane la notte (`HOUSES`); lo stesso script produce `cielo.webp` (sagoma del cielo) e `nuvole.webp`. (3) Ambiente vivo in `atmosphere/Ambient.tsx` (parametri in `AMBIENT`, quantità nei token `cloud`, `fog`, `stars`, `breeze`, `birds`, `flies`): nuvole, stelle, stormi rari, lucciole, foschia, folate sui rami (`rsGust`); tutto dietro Claudia e i testi, fermo a pagina nascosta (`data-ambient`) e con movimento ridotto. (4) Stagioni in `atmosphere/season.ts`: lucciole solo da maggio ad agosto, foschia più fitta nei mesi freddi, meno uccelli d'inverno. (5) Diagnostica `?atmosfera=prova`: momenti, stagioni, «Giornata» (24 ore in 48 secondi), «stormo». (6) Telefono: il marmo sfuma verso il basso, campo di scrittura con bordo e stati più leggibili di notte. Non provato: Safari su iPhone vero.
 - La dichiarazione IA è sempre visibile, senza riquadri. Su telefono, in copertina: titolo, frase di presentazione, pulsante, dichiarazione.
 - Testata: logo Evergreen Life (dal sito ufficiale) | marchio CLAUD-IA (SVG «piccole dimensioni» del committente), maiuscole allineate otticamente; favicon CLAUD-IA solo su Roots. Dentro, su telefono, resta solo Evergreen Life (a destra ci sono gli strumenti).
@@ -126,4 +150,6 @@ Soluzioni provate e scartate: pagine editoriali con Claudia piccola, disco di pi
 2. Idee grafiche proposte e non ancora richieste: bottiglia che viene avanti nelle risposte sui prodotti; transizione «movimento di camera» tra accesso e chat; foto di sfondo verticale dedicata al telefono; immagine della bottiglia ad alta risoluzione.
 3. Confine con il backend: la chat non è collegata (`onSend` in `examples/roots/chat/Chat.tsx`). Va concordato con chi sviluppa il backend il contratto tra le due parti (accesso, conversazione, lingua, stato dell'avatar).
 4. Safari su iPhone: entrata, saluto e riposo con le clip nuove vanno provati a mano su un telefono vero.
-5. Le animazioni ascolto, spiegazione, sorriso ed errore non sono ancora collegate: le collega chi sviluppa la chat.
+5. Quando la chat sarà collegata: `regia.risposta()` all'inizio di ogni risposta, `regia.errore()` con i messaggi d'errore veri, `regia.positivo()` per i momenti positivi (ringraziamenti). Oggi lo fa `Chat.tsx` per il saluto e per l'avviso.
+6. Traduzioni delle frasi e della vista interna (ro, ru, lv, bg soprattutto): dimostrative, da far validare da madrelingua.
+7. Telefono: dentro la conversazione il menu Lingua non è visibile (si cambia dall'ingresso). Proposta: metterlo nel menu dell'account.
