@@ -218,22 +218,32 @@ export function Entrance({
       const view = window.innerHeight; // l'altezza a tastiera chiusa: la tastiera non deve cambiare la scena
       // Altezza del contenuto, non della colonna: la colonna finisce sopra la dichiarazione IA e può essere più
       // bassa del suo contenuto (allora scorre). Misurare la colonna la farebbe rimpicciolire a ogni giro.
+      // Misure di layout (offsetTop/offsetHeight), non quelle a schermo: le animazioni d'ingresso del modulo
+      // (translate) non devono falsare il conto, altrimenti l'orizzonte si assesta in ritardo.
       let lo = Infinity;
       let hi = -Infinity;
-      el.querySelectorAll(':scope > *, :scope > * > *').forEach((k) => {
-        const r = k.getBoundingClientRect();
-        if (r.height <= 0) return;
-        lo = Math.min(lo, r.top);
-        hi = Math.max(hi, r.bottom);
+      el.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *').forEach((k) => {
+        if (k.offsetHeight <= 0) return;
+        let top = 0;
+        let n: HTMLElement | null = k;
+        while (n && n !== el) {
+          top += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        if (n !== el) return;
+        lo = Math.min(lo, top);
+        hi = Math.max(hi, top + k.offsetHeight);
       });
       const cs = getComputedStyle(el);
       const box = el.getBoundingClientRect();
       const content = (hi > lo ? hi - lo : 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      // in modalità scorrimento la colonna ha 14 px di bordo in più sopra (spazio per l'alone): non è contenuto
+      const extra = el.dataset.scroll === '1' ? 14 : 0;
       const below = Math.max(0, view - box.bottom); // dichiarazione IA e margine sotto la colonna
-      const need = content + below + 10; // 10: respiro sopra
+      const need = content - extra + below + 10; // 10: respiro sopra
       root.current?.style.setProperty('--need', `${need}px`);
       // scorre solo se serve davvero: così, quando c'è posto, nulla viene ritagliato (alone chiaro del titolo)
-      el.dataset.scroll = content > el.clientHeight + 1 ? '1' : '0';
+      el.dataset.scroll = content - extra > el.clientHeight - extra + 1 ? '1' : '0';
       const spare = view - need - view * 0.26; // sopra deve restare almeno un quarto di schermo per la scena
       setTight((now) => (spare < 0 ? Math.min(2, now + 1) : now));
     };
