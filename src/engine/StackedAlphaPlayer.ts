@@ -436,9 +436,8 @@ export class StackedAlphaPlayer {
 
     v.loop = false; // il loop è gestito a mano per poter contare le iterazioni
     v.playbackRate = opts.rate ?? 1;
-    const start = Math.max(0, opts.start ?? 0);
     try {
-      v.currentTime = start;
+      v.currentTime = 0;
     } catch {
       /* ignore */
     }
@@ -461,7 +460,7 @@ export class StackedAlphaPlayer {
         // riproduzione bloccata (risparmio energetico, autoplay): la clip "dura" comunque il suo tempo,
         // così chi attende la fine non resta appeso; al primo tocco si riprova
         this.ev.onBlocked?.(name);
-        const ms = (Math.max(0.5, (v.duration || 5) - start) / (v.playbackRate || 1)) * 1000;
+        const ms = ((v.duration || 5) / (v.playbackRate || 1)) * 1000;
         if (!layer.loop)
           setTimeout(() => {
             if (this.current === layer) this.finish('ended');

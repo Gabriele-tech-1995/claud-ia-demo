@@ -58,10 +58,9 @@ async function until(p, t0, fn, max = 12000) {
   // 2. computer: un clic mentre lei si affaccia → arriva subito al suo posto, l'accesso compare
   {
     const { ctx, p, errs, t0 } = await open(b, DESK);
-    // su computer l'entrata è corta (ultimi passi, senza spostare la figura): si agisce appena è partita
-    await until(p, t0, (s) => s.state === 'INTRO' && s.clip === 'entrata');
+    await until(p, t0, (s) => s.tr && s.tr !== 'none' && s.tr !== '0px');
+    await p.waitForTimeout(1500);
     const before = await look(p);
-    ok(before.tr === 'none' || before.tr.startsWith('0px'), `computer, entrata corta: la figura non viene spostata, i passi sono quelli della clip (translate ${before.tr})`);
     await p.mouse.click(300, 450);
     await p.waitForTimeout(250);
     const c = await look(p);
@@ -77,8 +76,8 @@ async function until(p, t0, fn, max = 12000) {
   // 3. computer: Tab durante l'entrata
   {
     const { ctx, p, t0 } = await open(b, DESK);
-    // su computer l'entrata è corta (ultimi passi, senza spostare la figura): si agisce appena è partita
-    await until(p, t0, (s) => s.state === 'INTRO' && s.clip === 'entrata');
+    await until(p, t0, (s) => s.tr && s.tr !== 'none' && s.tr !== '0px');
+    await p.waitForTimeout(1500);
     await p.keyboard.press('Tab');
     await p.waitForTimeout(500);
     const s = await look(p);

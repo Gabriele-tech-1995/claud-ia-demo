@@ -26,8 +26,6 @@ export interface PlayOptions {
   rate?: number;
   /** canvas vuoto finché la nuova clip non ha il suo primo fotogramma (default false) */
   blank?: boolean;
-  /** secondo della clip da cui partire (default 0) */
-  start?: number;
 }
 
 export type { PlayOutcome };

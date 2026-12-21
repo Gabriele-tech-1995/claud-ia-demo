@@ -13,7 +13,6 @@ import { LanguageHorizon } from './LanguageHorizon';
 import { useLocale, type Lang, type Strings } from './locales';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 import { arrivedAt, measure, offsetAt } from './walk';
-import { CLAUDIA_ENTRATA as E } from '../../../src/config/claudia';
 import { useFootHeight } from '../footHeight';
 import { ROOTS_PHONE } from '../direction/useRegia';
 
@@ -89,9 +88,6 @@ export function Entrance({
   const at = 'place'; // la figura sta sempre al suo posto: durante l'entrata la sposta walk.ts
   const geo = useRef({ edge: 0, k: 1 });
   const walking = useRef(false);
-  // su computer il banco è lontano dal bordo sinistro: entrata corta (ultimi passi, in dissolvenza, senza spostare la
-  // figura), perché i due passi della clip non bastano a coprire quella distanza senza scivolare
-  const shortWalk = useRef(false);
   const [walkingNow, setWalkingNow] = useState(false); // per «Salta» ed Esc anche durante la camminata
   const [clear, setClear] = useState(here); // ha finito di entrare: titolo e accesso possono comparire
   const [inside, setInside] = useState(here); // Claudia è salita oltre l'orizzonte
@@ -213,15 +209,10 @@ export function Entrance({
       {
         setInside(true);
         const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
-        shortWalk.current = !window.matchMedia?.(ROOTS_PHONE).matches;
-        avatar.setIntroStart(shortWalk.current ? E.shortFrom : 0);
         if (fig && root.current) {
           geo.current = measure(fig, root.current);
           fig.style.transition = 'none';
-          if (shortWalk.current) {
-            fig.style.opacity = '0'; // compare in dissolvenza al primo fotogramma (vedi l'evento frame)
-            fig.style.translate = '0 0';
-          } else fig.style.translate = `${offsetAt(0, geo.current.edge, geo.current.k)}px 0`;
+          fig.style.translate = `${offsetAt(0, geo.current.edge, geo.current.k)}px 0`;
           walking.current = true;
           setWalkingNow(true);
         }
@@ -229,10 +220,7 @@ export function Entrance({
         if (!alive) return; // (StrictMode rilancia l'effetto: la corsa annullata non tocca la figura)
         walking.current = false;
         setWalkingNow(false);
-        if (fig) {
-          fig.style.translate = '0 0';
-          fig.style.opacity = '';
-        }
+        if (fig) fig.style.translate = '0 0';
         setClear(true); // è al suo posto: adesso compaiono titolo e accesso
         if (avatar.state !== 'INTRO') return; // entrata saltata: il saluto è già partito
       }
@@ -335,9 +323,8 @@ export function Entrance({
       setWalkingNow(false);
       const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
       if (fig) {
-        fig.style.transition = 'translate 0.35s ease-out, opacity 0.35s ease-out';
+        fig.style.transition = 'translate 0.35s ease-out';
         fig.style.translate = '0 0';
-        fig.style.opacity = '';
       }
       insideRef.current = true;
       void avatar.setState('GREETING').then(() => {
@@ -356,15 +343,6 @@ export function Entrance({
   useAvatarEvent(avatar, 'frame', ({ name, time }) => {
     if (!walking.current || name !== 'entrata') return;
     const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
-    if (shortWalk.current) {
-      // entrata corta: la figura resta al suo posto (i passi sono nella clip); compare in dissolvenza
-      if (fig && fig.style.opacity === '0' && time >= E.shortFrom - 0.05) {
-        fig.style.transition = 'opacity 0.45s ease-out';
-        fig.style.opacity = '1';
-      }
-      if (time >= E.shortFrom + 0.8) setClear(true); // titolo e accesso quando è ben visibile e sta arrivando
-      return;
-    }
     if (fig) fig.style.translate = `${offsetAt(time, geo.current.edge, geo.current.k).toFixed(2)}px 0`;
     if (arrivedAt(time)) setClear(true);
     // su computer il testo entra da sinistra, dove lei si affaccia: compare appena la figura ha superato la colonna

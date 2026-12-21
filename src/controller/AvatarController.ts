@@ -398,7 +398,7 @@ export class AvatarController {
       this.emitter.emit('error', { name, error: new Error(`clip "${name}" non configurata`), fatal: false });
       return Promise.resolve('error');
     }
-    const merged = { loop: opts.loop ?? c.loop ?? false, crossfade: opts.crossfade ?? c.crossfade ?? 250, rate: opts.rate ?? c.rate ?? 1, blank: opts.blank ?? false, start: opts.start ?? 0 };
+    const merged = { loop: opts.loop ?? c.loop ?? false, crossfade: opts.crossfade ?? c.crossfade ?? 250, rate: opts.rate ?? c.rate ?? 1, blank: opts.blank ?? false };
     if (!this.player || this._fallback) {
       if (this._fallback) return Promise.resolve('error');
       // non ancora collegato: si conserva solo l'ultima richiesta
@@ -427,11 +427,6 @@ export class AvatarController {
     const p = this.director.setState(state);
     this.emitter.emit('statechange', { state, prev });
     return p;
-  }
-
-  /** Da quale secondo parte la clip di entrata alla prossima INTRO (default 0: per intero). */
-  setIntroStart(seconds: number) {
-    this.director.introStart = Math.max(0, seconds);
   }
 
   /** In SPEAKING le clip di parlato si alternano solo mentre il parlato è attivo (es. durante la sintesi vocale). */
