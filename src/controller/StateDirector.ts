@@ -31,6 +31,8 @@ export class StateDirector {
   private lastAt: Record<string, number> = {};
   private signatureDone = false;
   private speaking = false;
+  /** secondo da cui parte la clip di entrata (es. un'entrata più corta, solo gli ultimi passi) */
+  introStart = 0;
 
   constructor(
     private host: DirectorHost,
@@ -178,7 +180,7 @@ export class StateDirector {
 
       case 'INTRO':
         // canvas vuoto finché non c'è il primo fotogramma dell'entrata: nessuna posa di riposo fuori posto
-        return this.play(ch.intro, { crossfade: 0, blank: true }).then(noop);
+        return this.play(ch.intro, { crossfade: 0, blank: true, start: this.introStart }).then(noop);
 
       case 'GREETING':
         return (async () => {

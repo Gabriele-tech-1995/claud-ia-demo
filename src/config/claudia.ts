@@ -113,6 +113,9 @@ export const CLAUDIA_ENTRATA = {
   /** fotogramma della camminata in cui parte lo spostamento e quello di arrivo al banco */
   walkFrom: 60,
   walkTo: 100,
+  /** entrata corta (computer, dove il banco è lontano dal bordo): da qui (s) la clip mostra la figura intera che
+   *  fa gli ultimi passi; la si mostra in dissolvenza, senza spostarla, così i piedi non scivolano */
+  shortFrom: 96 / 24,
   /** spostamento (px del fotogramma) per averla tutta oltre il bordo sinistro prima della comparsa */
   hidden: 480,
   cut: [[0, 98], [46, 92], [48, 88], [50, 82], [52, 76], [54, 66], [56, 52], [58, 40], [60, 24], [62, 16], [68, 0]] as [number, number][],
