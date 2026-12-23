@@ -44,7 +44,7 @@ async function until(p, t0, fn, max = 12000) {
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-  // 1. senza toccare nulla: Claudia entra, saluta e presenta l'accesso con il gesto delle mani (dal 23/12/2026)
+  // 1. senza toccare nulla: Claudia entra, presenta l'accesso con il gesto delle mani e poi saluta (dal 23/12/2026)
   for (const [n, opts, max] of [['computer', DESK, 17.0], ['telefono', TEL, 17.0]]) {
     const { ctx, p, errs, t0 } = await open(b, opts);
     const { t, s } = await until(p, t0, (s) => s.clear === '1', 20000);
@@ -52,6 +52,10 @@ async function until(p, t0, fn, max = 12000) {
     ok(s.clip === 'gesto', `${n}: l'accesso compare mentre lei fa il gesto (clip ${s.clip})`);
     await p.waitForTimeout(1300);
     await p.screenshot({ path: `${OUT}accoglienza-${n}.jpg`, type: 'jpeg', quality: 70 });
+    const w = await until(p, t0, (s) => s.clip === 'saluto', 20000);
+    ok(w.t !== null && w.t > t, `${n}: dopo il gesto saluta (saluto a ${w.t?.toFixed(1)} s)`);
+    const r = await until(p, t0, (s) => s.state === 'IDLE', 30000);
+    ok(r.t !== null, `${n}: dopo il saluto torna a riposo (${r.t?.toFixed(1)} s)`);
     ok(errs.length === 0, `${n}: nessun errore nella pagina`);
     await ctx.close();
   }

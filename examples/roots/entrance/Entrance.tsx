@@ -40,7 +40,7 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
 /** quanto si aspetta che la clip dell'entrata sia arrivata per intero, prima di rinunciarvi per questa sessione */
 const ARRIVAL_MS = 4000;
-/** sicurezza: entro questo tempo titolo e accesso compaiono comunque (entrata 7,8 s + saluto 5 s + gesto) */
+/** sicurezza: entro questo tempo titolo e accesso compaiono comunque (entrata 7,8 s + gesto) */
 const SAFETY_MS = 16000;
 /** il modulo compare questo tempo dopo l'inizio del gesto che lo presenta (le mani si stanno aprendo) */
 const GESTO_MS = 700;
@@ -173,17 +173,16 @@ export function Entrance({
   // Se il modulo è già comparso (si è toccata la pagina, «Salta», rete lenta) il gesto non serve più.
   const clearRef = useRef(clear);
   clearRef.current = clear;
-  const present = useCallback(async () => {
+  const present = useCallback(async (): Promise<boolean> => {
     if (clearRef.current || prefersReduced()) {
       setClear(true);
-      if (avatar.state === 'GREETING') void avatar.setState('IDLE');
-      return;
+      return true;
     }
     const id = setTimeout(() => setClear(true), GESTO_MS);
     const out = await avatar.play('gesto');
     clearTimeout(id);
     setClear(true);
-    if (out === 'ended' && !leaving.current) void avatar.setState('IDLE');
+    return out === 'ended';
   }, [avatar]);
 
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
@@ -232,15 +231,17 @@ export function Entrance({
         if (fig) fig.style.translate = '0 0';
         if (avatar.state !== 'INTRO') return; // entrata saltata: il saluto è già partito
       }
-      // appena arrivata saluta con la mano, una volta; poi presenta il modulo con un gesto delle mani
-      // (titolo e accesso compaiono mentre apre le mani) e resta a riposo
+      // appena arrivata presenta il modulo con un gesto delle mani (titolo e accesso compaiono mentre le apre),
+      // poi saluta con la mano, una volta, e resta a riposo
       insideRef.current = true;
-      await avatar.setState('GREETING');
-      if (!alive || leaving.current || (avatar.state as string) !== 'GREETING') {
-        setClear(true);
+      const done = await present();
+      if (!alive) return;
+      if (!done || leaving.current || avatar.state !== 'INTRO') {
+        if (avatar.state === 'INTRO') void avatar.setState('IDLE');
         return;
       }
-      await present();
+      await avatar.setState('GREETING');
+      if (alive && !leaving.current && (avatar.state as string) === 'GREETING') void avatar.setState('IDLE');
     })();
     return () => {
       alive = false;
@@ -352,7 +353,7 @@ export function Entrance({
     if (walking.current && name === 'entrata') skip();
   });
 
-  // durante l'entrata la figura segue il video (titolo e accesso li presenta lei, dopo il saluto)
+  // durante l'entrata la figura segue il video (titolo e accesso li presenta lei, appena arrivata)
   useAvatarEvent(avatar, 'frame', ({ name, time }) => {
     if (!walking.current || name !== 'entrata') return;
     const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
