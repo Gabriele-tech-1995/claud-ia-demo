@@ -5,8 +5,9 @@
  * Tutte, tranne l'entrata, partono e finiscono sulla stessa posa di riposo: si possono concatenare in
  * qualunque ordine senza scatti. L'entrata finisce sulla posa di riposo.
  *
- * In Roots se ne usano tre: ENTRATA all'apertura, SALUTO appena arrivata, poi RIPOSO (due clip alternate)
- * per sempre, anche durante la chat. Le altre quattro (ascolto, spiegazione, sorriso, errore) sono pronte
+ * In Roots: ENTRATA all'apertura, GESTO che presenta il modulo, SALUTO, poi a riposo si alternano per sempre
+ * RIPOSO 2 (guarda di lato e sorride) e CENNO DEL CAPO, anche durante la chat (decisione di Gabriele, 23/12:
+ * il riposo col respiro profondo non si usa più). Le altre (spiegazione, sorriso, errore) sono pronte
  * per la chat vera: si richiamano con gli eventi di `CLAUDIA_CUE_RULES` (vedi docs/CONSEGNE.md).
  *
  * Nessun import di file: gli URL vengono costruiti da una cartella base, così il pacchetto funziona con
@@ -15,16 +16,16 @@
 import type { AvatarConfig, Choreography, ClipConfig, CueRules } from './types';
 
 /** clip incluse, nell'ordine in cui conviene scaricarle */
-export const CLAUDIA_CLIP_NAMES = ['entrata', 'riposo', 'saluto', 'gesto', 'riposo2', 'ascolto', 'spiegazione'] as const;
+export const CLAUDIA_CLIP_NAMES = ['entrata', 'gesto', 'saluto', 'riposo2', 'ascolto', 'spiegazione', 'riposo'] as const;
 export type ClaudiaClipName = (typeof CLAUDIA_CLIP_NAMES)[number];
 
 const META: Record<ClaudiaClipName, Omit<ClipConfig, 'name' | 'src'>> = {
   entrata: { preload: 'eager', label: 'Entrata (sbircia dal bordo destro e cammina fino al suo posto), 7,8 s' },
-  riposo: { preload: 'eager', label: 'Riposo (respiro, ciglia, sorriso accennato), 8 s' },
+  riposo: { preload: 'lazy', label: 'Riposo col respiro profondo, 8 s (dal 23/12 non più usato a riposo)' },
   saluto: { preload: 'eager', label: 'Saluto con la mano destra, 5 s' },
   gesto: { preload: 'eager', label: 'Gesto che presenta il modulo (apre le mani, palmi in su), 5 s' },
-  riposo2: { preload: 'lazy', label: 'Riposo 2 (guarda di lato, torna e sorride), 6 s' },
-  ascolto: { preload: 'lazy', label: 'Cenno del capo (ascolto, conferma), 5 s' },
+  riposo2: { preload: 'eager', label: 'Riposo 2 (guarda di lato, torna e sorride), 6 s' },
+  ascolto: { preload: 'eager', label: 'Cenno del capo (ascolto, conferma), 5 s' },
   spiegazione: { preload: 'lazy', label: 'Spiegazione (gesti delle mani), 8 s' },
 };
 
@@ -46,19 +47,18 @@ export function claudiaClipsFromBase(baseUrl: string): ClipConfig[] {
 export const CLAUDIA_CHOREOGRAPHY: Choreography = {
   intro: 'entrata',
   greet: 'saluto',
-  idle: 'riposo',
-  // attesa viva, senza pause: quasi sempre il riposo 1, ogni tanto il 2 (mai due volte di fila)
-  life: ['riposo', 'riposo2', 'riposo', 'ascolto'],
-  // lo sguardo di lato è un gesto riconoscibile: mai più di uno ogni 18 s (e la regia lo usa anche per il cambio lingua)
-  lifeSpacingMs: { riposo2: 18000, ascolto: 18000 },
+  idle: 'riposo2',
+  // attesa viva, senza pause: lo sguardo di lato col sorriso e il cenno del capo, alternati (mai due volte di fila)
+  life: ['riposo2', 'ascolto'],
+  lifeSpacingMs: {},
   lifeMinMs: 0,
   lifeMaxMs: 0,
-  listen: 'riposo',
-  think: 'riposo',
-  talk: ['riposo', 'riposo2', 'riposo', 'ascolto'],
-  uncertain: 'riposo',
-  error: 'riposo',
-  goodbye: 'riposo',
+  listen: 'ascolto',
+  think: 'riposo2',
+  talk: ['riposo2', 'ascolto'],
+  uncertain: 'ascolto',
+  error: 'ascolto',
+  goodbye: 'riposo2',
   signature: undefined,
   uncertainRate: 1,
   crossfade: { idle: 260, listen: 240, think: 240, talk: 220, uncertain: 240, goodbye: 240 },

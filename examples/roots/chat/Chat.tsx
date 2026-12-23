@@ -107,7 +107,7 @@ export function Chat({
   }, [menu]);
   const [leaving, setLeaving] = useState(false);
   const [writing, setWriting] = useState(false);
-  const [ready, setReady] = useState(avatar.isLoaded('riposo'));
+  const [ready, setReady] = useState(avatar.isLoaded('riposo2'));
   const [progress, setProgress] = useState(0);
   // la stessa lingua scelta all'ingresso (dal ramo); si può cambiare anche da qui
   const { lang, setLang, t } = useLocale();
@@ -128,7 +128,7 @@ export function Chat({
   useAvatarEvent(avatar, 'ready', () => setReady(true));
   useEffect(() => {
     if (ready) return;
-    const t = setInterval(() => avatar.isLoaded('riposo') && setReady(true), 400);
+    const t = setInterval(() => avatar.isLoaded('riposo2') && setReady(true), 400);
     return () => clearInterval(t);
   }, [avatar, ready]);
 
