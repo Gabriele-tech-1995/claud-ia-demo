@@ -16,6 +16,7 @@ import type { Session } from './data';
 import { ClaudiaMark } from '../entrance/Mark';
 import { helloAt, type Period } from '../greeting';
 import { LANGS, useLocale } from '../entrance/locales';
+import { LivingBranch } from '../LivingBranch';
 import { CHAT, isHello } from './testi';
 import { fasciaOf, memoriaBrowser, scegli, visita } from '../personality/scegli';
 import type { Regia } from '../direction/Regia';
@@ -184,6 +185,10 @@ export function Chat({
 
   return (
     <div className={`cc${leaving ? ' cc--leave' : ''}${writing ? ' cc--writing' : ''}`} data-turn={shown ? '1' : '0'}>
+      {/* telefono: le lingue come all'ingresso, la foglia con la sigla e il rametto con le dieci foglie (Gabriele, 23/12) */}
+      <div className="cc-branch">
+        <LivingBranch lang={lang} setLang={setLang} t={t} regia={regia} />
+      </div>
       <div className="cc-tools" role="toolbar" aria-label={tx.controls}>
         <span className="ai-badge" title={tx.badgeTitle}>
           <span className="dot" /> <span className="ai-long">{tx.badge} </span>{lang === 'en' ? 'AI' : lang === 'ru' || lang === 'bg' ? 'ИИ' : lang === 'lv' ? 'MI' : lang === 'de' ? 'KI' : 'IA'}

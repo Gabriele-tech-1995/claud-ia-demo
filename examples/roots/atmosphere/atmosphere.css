@@ -388,3 +388,21 @@
 .th--roots .rs-chip, .th--roots[data-tone='scuro'] .rs-chip { background: #f3ecdd; color: #1d2a18; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 20px -14px rgba(10, 14, 24, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .th--roots .rs-leaf[aria-pressed='true'] .rs-leaf-code, .th--roots[data-tone='scuro'] .rs-leaf[aria-pressed='true'] .rs-leaf-code { padding: 6px 9px 5px; border-radius: 999px; background: #f3ecdd; color: #1d2a18; text-shadow: none; box-shadow: 0 8px 20px -14px rgba(10, 14, 24, 0.5); }
 .th--roots .cc .pop-wrap--lang > .tool { background: #f3ecdd; color: #1d2a18; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 20px -14px rgba(10, 14, 24, 0.5); }
+
+/* ── OLife in proporzione (richiesta di Gabriele, 23/12): la bottiglia vera è alta 25 cm, Claudia 180 cm.
+   La figura intera di Claudia misura 1,25 volte l'altezza del suo riquadro (testa → cavallo = metà corpo), quindi
+   25 cm = 0,174 riquadri; la bottiglia sta sul banco, poco davanti a lei: +6% di prospettiva = 0,184 riquadri.
+   Telefono: `--bh` in skin.css. Computer: all'ingresso 17k su una figura di 92k (0,185); dentro la chat la figura
+   rimpicciolisce e la scena si ingrandisce di 1,045, quindi la bottiglia scende a 15,5k. ── */
+@media (min-aspect-ratio: 3/2) and (min-width: 761px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .th--roots[data-view='inside'] .rs-bottle { height: calc(15.5 * var(--k)); top: calc(var(--hy) + var(--S) * 0.056 - 15.5 * var(--k)); }
+}
+
+/* ── dentro la chat, su telefono: le lingue come all'ingresso (foglia con la sigla, rametto con le dieci foglie).
+   Sta sotto i comandi in alto a destra, sul ramo. Su computer resta il pulsante con il globo: qui il ramo non si mostra. ── */
+.cc-branch .rs-tree, .cc-branch .rs-lang-note { display: none !important; }
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .cc-branch .rs-chip { top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)); height: 40px; min-width: 40px; }
+  .cc--leave .cc-branch .rs-chip { opacity: 0; }
+}
+@media (min-aspect-ratio: 3/2) and (min-width: 761px) { .cc-branch { display: none; } }

@@ -13,6 +13,8 @@ Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12; il 23/12 
 - **Riposo vivo**: `riposo`, `riposo2`, `riposo`, `ascolto` (cenno), con almeno 18 s tra due sguardi e tra due cenni.
 - **Riposo** (decisione di Gabriele, 23/12): si alternano solo `riposo2` (guarda di lato, torna e sorride) e `ascolto` (cenno del capo). La clip `riposo` col respiro profondo non gli piace e non è più usata a riposo: resta nel pacchetto, scaricata per ultima.
 - **Marchi e lingua** (23/12): fondo avorio pieno (#f3ecdd) dietro i due marchi e dietro la sigla della lingua, a ogni ora, su computer e telefono (in fondo ad `atmosphere.css`).
+- **OLife in proporzione** (23/12): bottiglia alta 0,184 volte il riquadro di Claudia (25 cm contro 180 cm, +6% di prospettiva), su computer e telefono, all'ingresso e in chat.
+- **Lingue in chat su telefono** (23/12): stessa foglia con la sigla e stesso rametto dell'ingresso (`LivingBranch` dentro `Chat`, sotto i comandi in alto a destra).
 - **Eventi**: `sorriso` ed `errore` non hanno ancora una clip col volto nuovo e usano il cenno del capo; nuovo evento `gesto`. Il «Parlato» approvato è a mezzo busto (940×940) e non è montato: quando CLAUD-IA risponde si usa `spiegazione`.
 - **Denti**: quando il modello fa sorridere a bocca aperta inventa denti lunghi; si accorciano dopo la generazione con `tools/denti.py` (labbro superiore abbassato di poco, seguendo i punti del viso).
 - **Verifiche passate il 23/12**: `roots`, `accoglienza` (aggiornata alla nuova sequenza), `caricamento`, `uscita`, `tastiera-roots`. **Non rilanciate**: `ramo-vivente`, `globale`, `offline`, `offline-conclusivo`. Safari su iPhone: da provare a mano.
