@@ -145,8 +145,6 @@ export function Chat({
     const id = setTimeout(() => avatar.state !== 'IDLE' && void avatar.setState('IDLE'), 2500);
     return () => clearTimeout(id);
   }, [avatar, ready, regia]);
-  // l'avviso «chat non ancora attiva» è accompagnato dall'animazione di scuse una sola volta per accesso
-  const excused = useRef(false);
 
   useEffect(() => {
     setScene({ crossing: 0, kb: 0, inside: 1, leaving: leaving ? 1 : 0 });
@@ -163,9 +161,9 @@ export function Chat({
     setTurns((all) => [...all, { id: all.length + 1, q: text, a: hello ? session.name : null }]);
     setInput('');
     onSend?.(text);
-    // la risposta di CLAUD-IA (si presenta): gesto di spiegazione. L'avviso: le scuse, una volta sola
-    if (hello) void regia?.risposta();
-    else if (!excused.current) (excused.current = true), void regia?.errore();
+    // ogni volta che la chat risponde (la presentazione o l'avviso) Claudia fa il gesto di spiegazione
+    // (richiesta di Gabriele, 23/12; prima l'avviso era accompagnato dalle scuse, una volta sola)
+    void regia?.risposta();
     // su schermi tattili la tastiera si chiude dopo l'invio
     if (window.matchMedia?.('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur?.();
   };

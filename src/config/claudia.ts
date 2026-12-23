@@ -75,7 +75,7 @@ export const CLAUDIA_CUES = ['saluto', 'ascolto', 'spiegazione', 'sorriso', 'err
 export type ClaudiaCue = (typeof CLAUDIA_CUES)[number];
 
 /**
- * Regole degli eventi: quale clip e con quale precedenza (errore > ascolto > sguardo > saluto > sorriso > spiegazione).
+ * Regole degli eventi: quale clip e con quale precedenza (errore > spiegazione > ascolto > sguardo > gesto > saluto > sorriso).
  * «sguardo» è il riposo 2 (si volta verso destra, rispetto a chi guarda, e torna): la regia lo usa quando nel
  * paesaggio succede qualcosa da quella parte (cambio lingua, uno stormo).
  * Un evento interrompe quello in corso solo se ha priorità maggiore; a fine clip si torna al riposo.
@@ -90,7 +90,8 @@ export const CLAUDIA_CUE_RULES: CueRules<ClaudiaCue> = {
   saluto: { clip: 'saluto', priority: 50, ttlMs: 4000, oncePerEntry: true },
   gesto: { clip: 'gesto', priority: 55, ttlMs: 1200 },
   sorriso: { clip: 'ascolto', priority: 40, ttlMs: 1200 },
-  spiegazione: { clip: 'spiegazione', priority: 30, ttlMs: 800 },
+  // la risposta della chat viene prima del cenno d'ascolto e del saluto: parte subito, ogni volta (Gabriele, 23/12)
+  spiegazione: { clip: 'spiegazione', priority: 75, ttlMs: 800 },
 };
 
 /**

@@ -126,7 +126,8 @@ export class Regia {
 
   /** l'assistente risponde: spiegazione (quando la chat sarà collegata, qui si aggancia l'inizio della risposta) */
   risposta(): Promise<CueOutcome> {
-    return this.fire('spiegazione', REGIA.spiegazione.cooldownMs);
+    // attesa lunga: se sta finendo il cenno d'ascolto, la spiegazione parte appena finisce invece di perdersi
+    return this.fire('spiegazione', REGIA.spiegazione.cooldownMs, false, 6000);
   }
 
   /** un momento positivo e appropriato (un saluto ricambiato, un ringraziamento) */

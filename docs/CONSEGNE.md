@@ -12,6 +12,7 @@ Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12; il 23/12 
 - **Sequenza all'apertura**: entrata → **gesto** (apre le mani, palmi in su) e, 0,7 s dopo l'inizio del gesto, compaiono titolo e accesso → saluto → riposo (ordine invertito il 23/12 su richiesta di Gabriele: prima presenta l'accesso, poi saluta). Un tocco, un clic o Tab prima di allora fanno comparire subito l'accesso; «Salta» ed Esc come prima; rete di sicurezza a 16 s.
 - **Riposo vivo**: `riposo`, `riposo2`, `riposo`, `ascolto` (cenno), con almeno 18 s tra due sguardi e tra due cenni.
 - **Riposo** (decisione di Gabriele, 23/12): si alternano solo `riposo2` (guarda di lato, torna e sorride) e `ascolto` (cenno del capo). La clip `riposo` col respiro profondo non gli piace e non è più usata a riposo: resta nel pacchetto, scaricata per ultima.
+- **Marchi e lingua** (23/12): fondo avorio pieno (#f3ecdd) dietro i due marchi e dietro la sigla della lingua, a ogni ora, su computer e telefono (in fondo ad `atmosphere.css`).
 - **Eventi**: `sorriso` ed `errore` non hanno ancora una clip col volto nuovo e usano il cenno del capo; nuovo evento `gesto`. Il «Parlato» approvato è a mezzo busto (940×940) e non è montato: quando CLAUD-IA risponde si usa `spiegazione`.
 - **Denti**: quando il modello fa sorridere a bocca aperta inventa denti lunghi; si accorciano dopo la generazione con `tools/denti.py` (labbro superiore abbassato di poco, seguendo i punti del viso).
 - **Verifiche passate il 23/12**: `roots`, `accoglienza` (aggiornata alla nuova sequenza), `caricamento`, `uscita`, `tastiera-roots`. **Non rilanciate**: `ramo-vivente`, `globale`, `offline`, `offline-conclusivo`. Safari su iPhone: da provare a mano.
@@ -86,7 +87,7 @@ lingua ──────┘    │                  └─ AvatarController ─
                   └─ momenti ─▶ paesaggio (moments.ts)
 ```
 
-- Precedenza: errore 90 > ascolto 70 > sguardo 60 > saluto 50 > sorriso 40 > spiegazione 30 (`CLAUDIA_CUE_RULES`). Un evento interrompe solo uno meno importante; al massimo uno in attesa, che scade.
+- Precedenza: errore 90 > spiegazione 75 > ascolto 70 > sguardo 60 > saluto 50 > sorriso 40 (dal 23/12 la spiegazione parte a OGNI risposta della chat, anche per l'avviso «chat non ancora attiva», e interrompe il cenno d'ascolto) (`CLAUDIA_CUE_RULES`). Un evento interrompe solo uno meno importante; al massimo uno in attesa, che scade.
 - Ritmo (`REGIA` in `Regia.ts`, un solo posto dove regolarlo): ascolto dopo 2,5 s di silenzio e non prima di 14 s dal precedente; sorriso non prima di 25 s; errore non prima di 8 s. Niente gesti a pagina nascosta o con meno movimento.
 - Cambio lingua: la foglia cade, Claudia la guarda (riposo 2: si volta a destra a 0,9 s, culmine a 1,9 s, frontale a 2,9 s, `CLAUDIA_SGUARDO`), la lingua cambia al culmine, poi sorride. Computer: la foglia è portata dal vento oltre Claudia, che la segue; telefono: lei guarda il ramo in alto a destra. Rete di sicurezza: la lingua cambia comunque entro 2,7 s; se la clip manca, lei è occupata o c'è meno movimento, tutto subito.
 - Momenti: un calendario per tipo (stormo ogni 70–160 s di giorno, folata 55–140 s con brezza, stella cadente 200–420 s col buio vero), pesato da ora e stagione; quando Claudia a riposo guarda di lato, a volte (35%, al massimo ogni 75 s) uno stormo o una stella compaiono da quella parte.
