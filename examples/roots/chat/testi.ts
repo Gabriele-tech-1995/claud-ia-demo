@@ -21,6 +21,8 @@ export interface ChatText {
   back: string;
   you: string;
   history: string;
+  /** ricomincia da capo: la conversazione in corso resta nella cronologia */
+  newChat: string;
   closeHistory: string;
   historyEmpty: string;
   historyNote: string;
@@ -55,6 +57,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Torna all’ultimo messaggio',
     you: 'Tu',
     history: 'Cronologia',
+    newChat: 'Nuova chat',
     closeHistory: 'Chiudi la cronologia',
     historyEmpty: 'Ancora nessun messaggio in questa conversazione.',
     historyNote: 'La cronologia resta solo in questa finestra.',
@@ -87,6 +90,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Back to the latest message',
     you: 'You',
     history: 'History',
+    newChat: 'New chat',
     closeHistory: 'Close history',
     historyEmpty: 'No messages in this conversation yet.',
     historyNote: 'History stays in this window only.',
@@ -119,6 +123,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Revenir au dernier message',
     you: 'Vous',
     history: 'Historique',
+    newChat: 'Nouvelle conversation',
     closeHistory: 'Fermer l’historique',
     historyEmpty: 'Aucun message dans cette conversation pour l’instant.',
     historyNote: 'L’historique reste uniquement dans cette fenêtre.',
@@ -151,6 +156,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Zur letzten Nachricht',
     you: 'Sie',
     history: 'Verlauf',
+    newChat: 'Neuer Chat',
     closeHistory: 'Verlauf schließen',
     historyEmpty: 'Noch keine Nachrichten in diesem Gespräch.',
     historyNote: 'Der Verlauf bleibt nur in diesem Fenster.',
@@ -183,6 +189,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Volver al último mensaje',
     you: 'Tú',
     history: 'Historial',
+    newChat: 'Nueva conversación',
     closeHistory: 'Cerrar el historial',
     historyEmpty: 'Todavía no hay mensajes en esta conversación.',
     historyNote: 'El historial solo se queda en esta ventana.',
@@ -215,6 +222,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Voltar à última mensagem',
     you: 'Tu',
     history: 'Histórico',
+    newChat: 'Nova conversa',
     closeHistory: 'Fechar o histórico',
     historyEmpty: 'Ainda não há mensagens nesta conversa.',
     historyNote: 'O histórico fica apenas nesta janela.',
@@ -247,6 +255,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Înapoi la ultimul mesaj',
     you: 'Tu',
     history: 'Istoric',
+    newChat: 'Conversație nouă',
     closeHistory: 'Închide istoricul',
     historyEmpty: 'Încă niciun mesaj în această conversație.',
     historyNote: 'Istoricul rămâne doar în această fereastră.',
@@ -279,6 +288,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'К последнему сообщению',
     you: 'Вы',
     history: 'История',
+    newChat: 'Новый чат',
     closeHistory: 'Закрыть историю',
     historyEmpty: 'В этом разговоре пока нет сообщений.',
     historyNote: 'История хранится только в этом окне.',
@@ -311,6 +321,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Atpakaļ uz pēdējo ziņu',
     you: 'Jūs',
     history: 'Vēsture',
+    newChat: 'Jauna saruna',
     closeHistory: 'Aizvērt vēsturi',
     historyEmpty: 'Šajā sarunā vēl nav ziņu.',
     historyNote: 'Vēsture paliek tikai šajā logā.',
@@ -343,6 +354,7 @@ export const CHAT: Record<Lang, ChatText> = {
     back: 'Към последното съобщение',
     you: 'Вие',
     history: 'История',
+    newChat: 'Нов чат',
     closeHistory: 'Затвори историята',
     historyEmpty: 'Все още няма съобщения в този разговор.',
     historyNote: 'Историята остава само в този прозорец.',

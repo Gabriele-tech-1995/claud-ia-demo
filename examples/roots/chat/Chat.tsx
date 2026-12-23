@@ -79,6 +79,8 @@ export function Chat({
   useFootHeight(foot, '--foot-h');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [viewId, setViewId] = useState<number | null>(null);
+  // «nuova chat»: la schermata torna pulita (saluto e casella), i messaggi di prima restano nella cronologia
+  const [fresh, setFresh] = useState(false);
   const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
   // Esc chiude cronologia e menu e riporta il fuoco sul pulsante che li aveva aperti; la cronologia, aperta,
   // porta il fuoco sul suo pulsante di chiusura (chi usa la tastiera ci entra subito)
@@ -158,6 +160,7 @@ export function Chat({
     if (!text) return;
     setMenu(null);
     setViewId(null);
+    setFresh(false);
     const hello = isHello(text);
     setTurns((all) => [...all, { id: all.length + 1, q: text, a: hello ? session.name : null }]);
     setInput('');
@@ -168,6 +171,12 @@ export function Chat({
     // su schermi tattili la tastiera si chiude dopo l'invio
     if (window.matchMedia?.('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur?.();
   };
+  const newChat = () => {
+    setMenu(null);
+    setViewId(null);
+    setFresh(true);
+    setInput('');
+  };
   const exit = () => {
     setMenu(null);
     // congedo: mentre la conversazione si ritira, Claudia sorride (se non l'ha appena fatto)
@@ -177,7 +186,7 @@ export function Chat({
   };
 
   const last = turns.length ? turns[turns.length - 1] : null;
-  const shown = (viewId !== null && turns.find((t) => t.id === viewId)) || last;
+  const shown = (viewId !== null && turns.find((t) => t.id === viewId)) || (fresh ? null : last);
   const live = !!shown && shown === last;
   const hello = session.name ? `${h.before}, ${session.name}${h.after}` : `${h.before}${h.after}`;
   const profileLabel = session.profile === 'iv' ? t.iv : session.profile === 'cliente' ? t.client : tx.guest;
@@ -196,6 +205,9 @@ export function Chat({
         <div className="cc-dock">
         <button ref={(el) => { openers.current.history = el; }} className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title={tx.history} aria-label={tx.history}>
           <Icon name="history" size={17} />
+        </button>
+        <button className="tool tool--icon tool--new" onClick={newChat} title={tx.newChat} aria-label={tx.newChat}>
+          <Icon name="plus" size={17} />
         </button>
         <div className="pop-wrap pop-wrap--lang">
           <button ref={(el) => { openers.current.lang = el; }} className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label={tx.language}>
@@ -367,7 +379,7 @@ export function Chat({
                   <button
                     className={shown?.id === t.id ? 'on' : ''}
                     onClick={() => {
-                      setViewId(t === last ? null : t.id);
+                      setViewId(t === last && !fresh ? null : t.id);
                       setMenu(null);
                     }}
                   >
