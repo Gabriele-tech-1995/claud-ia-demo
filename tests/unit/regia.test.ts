@@ -16,7 +16,7 @@ type Fn = (p: unknown) => void;
 class FakeHost implements RegiaHost {
   state: AvatarState = 'IDLE';
   played: string[] = [];
-  loaded = new Set(['riposo', 'riposo2', 'saluto', 'ascolto', 'spiegazione', 'sorriso', 'errore']);
+  loaded = new Set(['riposo', 'riposo2', 'saluto', 'gesto', 'ascolto', 'spiegazione']);
   private fns = new Map<string, Set<Fn>>();
   private cur: ((o: PlayOutcome) => void) | null = null;
   play(name: string) {
@@ -98,7 +98,8 @@ async function main() {
     b.advance(5000);
     void b.regia.accesso();
     await tick();
-    ok(b.host.played[0] === 'sorriso', 'accesso: appena salutato all\u2019arrivo → sorride invece di risalutare');
+    // dal 23/12/2026 sorriso ed errore non hanno ancora una clip col volto nuovo: usano il cenno del capo («ascolto»)
+    ok(b.host.played[0] === 'ascolto', 'accesso: appena salutato all\u2019arrivo → sorride (cenno del capo) invece di risalutare');
     b.regia.dispose();
   }
   {
@@ -114,7 +115,7 @@ async function main() {
     await tick();
     const e = regia.errore();
     await tick();
-    ok(host.played.slice(-2).join() === 'spiegazione,errore', 'errore interrompe la spiegazione (priorità)');
+    ok(host.played.slice(-2).join() === 'spiegazione,ascolto', 'errore (cenno del capo) interrompe la spiegazione (priorità)');
     host.finish();
     ok((await e) === 'played', 'errore suonato');
     regia.dispose();
@@ -142,7 +143,7 @@ async function main() {
     host.finish();
     await tick();
     await tick();
-    ok(host.played.at(-1) === 'sorriso', 'lingua: tornata frontale, accoglie con un sorriso');
+    ok(host.played.at(-1) === 'ascolto', 'lingua: tornata frontale, accoglie con un sorriso (cenno del capo)');
     regia.dispose();
   }
   {
