@@ -11,6 +11,7 @@ v5: bordi della pelle rifatti (mani in movimento): sfondo blu stimato localmente
     e pelle piena vicina su una fascia più larga, bordo di 2 px sempre col colore pieno della pelle (niente orlo scuro,
     lilla o puntinato), fessure tra le dita semitrasparenti col colore della pelle invece che righe blu scure, niente stretta
     (choke) sulla pelle. Capelli, abito e accessori come v4. Decodifica con crominanza a piena risoluzione.
+v7: niente ritocco della pelle accanto ai capelli (bordo pulito sopra l'orecchio).
 v4: sui bordi della pelle (dita mosse) l'alpha si stima proiettando il pixel sul segmento tra il blu dello sfondo
     e il colore pieno della pelle vicina (matting a colori noti): i pixel misti pelle+blu diventano semitrasparenti
     con il colore vero della pelle, invece che opachi e lilla. Niente sfocatura, erosione o desaturazione;
@@ -87,6 +88,15 @@ def skin_edges(raw, rgbc, a, bg):
     skin = (F[..., 0] > 110) & (F[..., 0] > F[..., 1] + 20) & (F[..., 1] > F[..., 2] - 15) & (np.maximum(den, den2) > 0.01)
     near = cv2.dilate((a < 0.6).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
     zone = skin & (near | (b > g + 20))   # anche le fessure scure e bluastre dentro la mano
+    # (v7) vicino ai capelli la pelle non si ritocca: lì il colore pieno stimato è sporcato dal castano scuro e il
+    #      bordo sopra l'orecchio usciva con una punta e una tacca. Capelli = scuri e non verdi (l'abito è verde).
+    hair = ((a > 0.9) & (np.maximum(np.maximum(r, g), b) < 85) & (r >= g - 2)).astype(np.uint8)
+    # solo la massa dei capelli: le parti scure piccole (ombra degli orecchini, bottoni) restano trattate come prima
+    nh, lh, sh, _ = cv2.connectedComponentsWithStats(hair, 8)
+    big = [k for k in range(1, nh) if sh[k, cv2.CC_STAT_AREA] > 4000 * (f.shape[1] / 720) ** 2]
+    hair = np.isin(lh, big).astype(np.uint8)
+    kh = 2 * max(3, round(7 * f.shape[1] / 720)) + 1
+    zone = zone & ~(cv2.dilate(hair, np.ones((kh, kh), np.uint8)) > 0)
     a2 = np.where(zone, ap, a)
     a2 = np.where(zone & (a2 > 0.96), 1.0, a2)
     ae = np.clip(a2, 0.05, 1)[..., None]
