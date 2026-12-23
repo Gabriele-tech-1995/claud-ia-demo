@@ -407,31 +407,25 @@
 @media (min-aspect-ratio: 3/2) and (min-width: 761px) { .cc-branch { display: none; } }
 
 /* ── i comandi della chat su telefono: una barra in fondo alla pagina (scelta di Gabriele, 24/12), con il nome
-   scritto sotto ogni tasto: Nuova chat, Cronologia, Lingua (la foglia con la sigla), e l'iniziale di chi è entrato
-   con il suo nome (profilo ed Esci). Stesso fondo della casella di scrittura: chiaro di giorno, scuro di notte.
+   scritto sotto ogni tasto: Nuova chat, Cronologia e l'iniziale di chi è entrato con il suo nome (profilo ed Esci).
+   La lingua sta in alto a destra sul ramo, come nella pagina di accesso. Stesso fondo della casella di scrittura: chiaro di giorno, scuro di notte.
    In alto restano solo i due marchi. Su computer i comandi restano in alto a destra. ── */
 .tool-label, .rs-chip-label { display: none; }
 @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
   .th--roots .cc { --bar-h: 62px; --bar-b: calc(env(safe-area-inset-bottom, 0px) + 10px); }
   .th--roots .cc-tools { position: absolute; z-index: 20; top: auto; left: 12px; right: 12px; bottom: var(--bar-b); height: var(--bar-h); display: block; border-radius: 22px;
     background: var(--a-surface); box-shadow: inset 0 0 0 1px var(--a-field-edge), inset 0 1px 0 var(--a-surface-top), 0 18px 34px -20px var(--a-shadow), 0 2px 6px -1px var(--a-shadow); }
-  .th--roots .cc-dock { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: 0; height: 100%; padding: 0 4px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .th--roots .cc-dock { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 0; height: 100%; padding: 0 4px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .th--roots .cc-dock .pop-wrap::before { display: none; }
   .th--roots .cc-dock > .tool--new { grid-column: 1; grid-row: 1; }
   .th--roots .cc-dock > .tool--icon:not(.tool--new) { grid-column: 2; grid-row: 1; }
-  .th--roots .cc-dock > .pop-wrap:not(.pop-wrap--lang) { grid-column: 4; grid-row: 1; position: static; display: flex; }
+  .th--roots .cc-dock > .pop-wrap:not(.pop-wrap--lang) { grid-column: 3; grid-row: 1; position: static; display: flex; }
   .th--roots .cc-dock .tool--icon, .th--roots .cc-dock .tool--profile { width: 100%; height: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     border-radius: 16px; background: none; box-shadow: none; color: var(--a-ink); }
   .th--roots .cc-dock .tool--icon svg { width: 20px; height: 20px; flex: none; }
   .th--roots .cc-dock .who { width: 24px; height: 24px; margin: -2px 0; font-size: 12px; }
-  .th--roots .cc .tool-label, .th--roots .cc .rs-chip-label { display: block; max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 11px/1.1 var(--sans); letter-spacing: 0.01em; text-transform: none; color: var(--a-ink); }
-  /* la lingua: la stessa foglia con la sigla dell'ingresso, nel terzo posto della barra */
-  .th--roots .cc .cc-branch .rs-chip { z-index: 21; top: auto; right: auto; left: calc(12px + 4px + (100% - 32px) * 0.5); bottom: var(--bar-b); width: calc((100% - 32px) / 4); min-width: 0; height: var(--bar-h); padding: 0;
-    display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 5px; row-gap: 5px; border-radius: 16px; background: none; box-shadow: none; color: var(--a-ink);
-    -webkit-backdrop-filter: none; backdrop-filter: none; animation: rsFade 0.8s ease both 0.6s; }
-  .th--roots .cc .cc-branch .rs-chip-leaf { width: 10px; height: 20px; align-self: center; }
-  .th--roots .cc .cc-branch .rs-chip-code { align-self: center; }
-  .th--roots .cc .cc-branch .rs-chip-label { grid-column: 1 / -1; text-align: center; }
+  .th--roots .cc .tool-label { display: block; max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 11px/1.1 var(--sans); letter-spacing: 0.01em; text-transform: none; color: var(--a-ink); }
+  /* la lingua resta in alto a destra sul ramo, identica alla pagina di accesso (Gabriele, 24/12): niente regole qui */
   /* profilo ed Esci si aprono verso l'alto, sopra la barra */
   .th--roots .cc-dock .pop--account { top: auto; bottom: calc(100% + 8px); right: 0; left: 0; width: auto; max-height: calc(100dvh - 170px); }
   .th--roots .drawer { top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(var(--bar-b) + var(--bar-h) + 8px); }
@@ -439,6 +433,6 @@
   .th--roots .cc-foot { bottom: calc(var(--bar-b) + var(--bar-h) + 8px); }
   .th--roots .cc-main { bottom: calc(var(--bar-b) + var(--bar-h) + 14px + var(--foot-h, 46px)); }
   /* mentre si scrive (tastiera aperta) la barra si ritira: tutto lo spazio alla conversazione */
-  .th--roots .cc--writing .cc-tools, .th--roots .cc.cc--writing .cc-branch .rs-chip { display: none; }
+  .th--roots .cc--writing .cc-tools { display: none; }
   .th--roots .cc--leave .cc-branch .rs-chip { opacity: 0; animation: none; }
 }
