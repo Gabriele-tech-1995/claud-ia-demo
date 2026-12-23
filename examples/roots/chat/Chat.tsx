@@ -196,7 +196,7 @@ export function Chat({
     <div className={`cc${leaving ? ' cc--leave' : ''}${writing ? ' cc--writing' : ''}`} data-turn={shown ? '1' : '0'}>
       {/* telefono: le lingue come all'ingresso, la foglia con la sigla e il rametto con le dieci foglie (Gabriele, 23/12) */}
       <div className="cc-branch">
-        <LivingBranch lang={lang} setLang={setLang} t={t} regia={regia} />
+        <LivingBranch lang={lang} setLang={setLang} t={t} regia={regia} chipLabel={tx.language} />
       </div>
       <div className="cc-tools" role="toolbar" aria-label={tx.controls}>
         <span className="ai-badge" title={tx.badgeTitle}>
@@ -205,9 +205,11 @@ export function Chat({
         <div className="cc-dock">
         <button ref={(el) => { openers.current.history = el; }} className="tool tool--icon" onClick={() => setMenu(menu === 'history' ? null : 'history')} aria-expanded={menu === 'history'} title={tx.history} aria-label={tx.history}>
           <Icon name="history" size={17} />
+          <span className="tool-label">{tx.history}</span>
         </button>
         <button className="tool tool--icon tool--new" onClick={newChat} title={tx.newChat} aria-label={tx.newChat}>
           <Icon name="plus" size={17} />
+          <span className="tool-label">{tx.newChat}</span>
         </button>
         <div className="pop-wrap pop-wrap--lang">
           <button ref={(el) => { openers.current.lang = el; }} className="tool" onClick={() => setMenu(menu === 'lang' ? null : 'lang')} aria-expanded={menu === 'lang'} aria-label={tx.language}>
@@ -241,6 +243,7 @@ export function Chat({
               <strong>{session.name || tx.guest}</strong>
               <small>{profileLabel}</small>
             </span>
+            <span className="tool-label">{session.name || tx.guest}</span>
           </button>
           {menu === 'account' && (
             <div className="pop pop--account" role="menu">

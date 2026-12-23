@@ -148,7 +148,7 @@ const obstacles = () => {
   return rects.filter((r) => r.width > 0 && r.height > 0);
 };
 
-export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang: (l: Lang) => void; t: Strings; regia?: Regia | null }) {
+export function LivingBranch({ lang, setLang, t, regia, chipLabel }: { lang: Lang; setLang: (l: Lang) => void; t: Strings; regia?: Regia | null; /** nome scritto sotto la sigla (barra della chat su telefono) */ chipLabel?: string }) {
   const [gone, setGone] = useState<Record<number, boolean>>({});
   const [note, setNote] = useState<{ text: string; lang: Lang; n: number } | null>(null);
   const [open, setOpen] = useState(false);
@@ -301,6 +301,7 @@ export function LivingBranch({ lang, setLang, t, regia }: { lang: Lang; setLang:
           <path d="M6 2.5V22" />
         </svg>
         <span className="rs-chip-code">{shown}</span>
+        {chipLabel && <span className="rs-chip-label">{chipLabel}</span>}
       </button>
       {open && (
         <div className="rs-sprig" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
