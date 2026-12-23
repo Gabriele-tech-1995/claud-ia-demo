@@ -2,7 +2,8 @@
  * Clip e immagine di riserva importate come asset: il bundler (Vite, webpack 5, Next.js…) le copia nel build
  * con un nome con hash. Da usare quando si importano i SORGENTI del pacchetto in un progetto con bundler.
  *
- * Una serie, 720×1280 per fotogramma; dell'entrata ci sono due riprese (telefono e computer) e se ne scarica una.
+ * Due serie con le stesse animazioni: standard 720×1280 e HD 1080×1920 (schermi con abbastanza pixel reali).
+ * Dell'entrata ci sono due riprese (telefono e computer). Si scarica solo ciò che serve.
  */
 import entrata from '../assets/clips/entrata.mp4';
 import entrataComputer from '../assets/clips/entrata-computer.mp4';
@@ -12,6 +13,14 @@ import saluto from '../assets/clips/saluto.mp4';
 import gesto from '../assets/clips/gesto.mp4';
 import ascolto from '../assets/clips/ascolto.mp4';
 import spiegazione from '../assets/clips/spiegazione.mp4';
+import entrataHd from '../assets/clips/hd/entrata.mp4';
+import entrataComputerHd from '../assets/clips/hd/entrata-computer.mp4';
+import riposoHd from '../assets/clips/hd/riposo.mp4';
+import riposo2Hd from '../assets/clips/hd/riposo2.mp4';
+import salutoHd from '../assets/clips/hd/saluto.mp4';
+import gestoHd from '../assets/clips/hd/gesto.mp4';
+import ascoltoHd from '../assets/clips/hd/ascolto.mp4';
+import spiegazioneHd from '../assets/clips/hd/spiegazione.mp4';
 import fallback from '../assets/fallback.webp';
 import type { AvatarConfig } from './types';
 import { claudiaClipsFromUrls, createClaudiaConfig } from './claudia';
@@ -20,10 +29,14 @@ export const CLAUDIA_CLIP_URLS = { entrata, riposo, riposo2, saluto, gesto, asco
 /** la stessa serie con l'entrata ripresa in orizzontale (computer: sbuca dal bordo dello schermo e fa più strada) */
 export const CLAUDIA_CLIP_URLS_COMPUTER = { ...CLAUDIA_CLIP_URLS, entrata: entrataComputer };
 /**
- * Le animazioni del 22-23/12/2026 esistono in una sola definizione (720×1280): la serie HD coincide con la standard
- * finché non si rigenerano a 1080.
+ * Serie HD (1080×1920). Le animazioni del 22-23/12/2026 sono generate a 720: questa serie è la stessa ripresa
+ * ingrandita con cura (quadretti di compressione attenuati, bordi dello scontorno calcolati a 1080), per gli
+ * schermi Retina dove la serie standard verrebbe ingrandita dal browser con bordi a scalini.
  */
-export const CLAUDIA_CLIP_URLS_HD = CLAUDIA_CLIP_URLS;
+export const CLAUDIA_CLIP_URLS_HD = {
+  entrata: entrataHd, riposo: riposoHd, riposo2: riposo2Hd, saluto: salutoHd, gesto: gestoHd, ascolto: ascoltoHd, spiegazione: spiegazioneHd,
+};
+export const CLAUDIA_CLIP_URLS_HD_COMPUTER = { ...CLAUDIA_CLIP_URLS_HD, entrata: entrataComputerHd };
 export const CLAUDIA_FALLBACK_SRC: string = fallback;
 
 /** Media query oltre la quale si usano le clip HD. */
@@ -51,11 +64,14 @@ export function prefersHdClips(): boolean {
 }
 
 /**
- * Configurazione con le clip incluse (720×1280). `ripresa` sceglie l'entrata: 'telefono' (verticale) o
- * 'computer' (orizzontale); le tabelle dello spostamento corrispondenti sono in `CLAUDIA_ENTRATA`.
+ * Configurazione con le clip incluse. `ripresa` sceglie l'entrata: 'telefono' (verticale) o 'computer'
+ * (orizzontale); le tabelle dello spostamento corrispondenti sono in `CLAUDIA_ENTRATA`. `hd`: serie 1080×1920.
  */
-export function createClaudiaBundledConfig(ripresa: 'telefono' | 'computer' = 'telefono'): AvatarConfig {
-  return createClaudiaConfig(claudiaClipsFromUrls(ripresa === 'computer' ? CLAUDIA_CLIP_URLS_COMPUTER : CLAUDIA_CLIP_URLS));
+export function createClaudiaBundledConfig(ripresa: 'telefono' | 'computer' = 'telefono', hd: boolean = prefersHdClips()): AvatarConfig {
+  const computer = ripresa === 'computer';
+  return hd
+    ? createClaudiaConfig(claudiaClipsFromUrls(computer ? CLAUDIA_CLIP_URLS_HD_COMPUTER : CLAUDIA_CLIP_URLS_HD), { frameWidth: 1080, frameHeight: 1920 })
+    : createClaudiaConfig(claudiaClipsFromUrls(computer ? CLAUDIA_CLIP_URLS_COMPUTER : CLAUDIA_CLIP_URLS));
 }
 
 /** Configurazione pronta: scelta automatica della serie al caricamento del modulo. */

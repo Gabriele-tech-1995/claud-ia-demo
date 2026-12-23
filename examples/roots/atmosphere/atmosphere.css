@@ -82,9 +82,10 @@
 .rs-sink { position: absolute; z-index: 1; left: calc(var(--px) - 34 * var(--k)); width: calc(68 * var(--k)); top: calc(var(--hy) - 30 * var(--k)); height: calc(30 * var(--k)); pointer-events: none;
   background: radial-gradient(50% 100% at 50% 100%, var(--a-sink), transparent 100%); }
 
-/* ── Claudia nella luce: correzione leggera, luce di contorno e alone nel colore dell'ora ── */
+/* ── Claudia nella luce: correzione leggera di colore. Luce di contorno e alone spenti il 23/12/2026 (Gabriele:
+   «sembra un fantasma»): le due ombre restano nel filtro, trasparenti, perché il TIPO di filtro non va cambiato ── */
 .th--roots .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm))
-    drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) var(--a-rim)) drop-shadow(0 0 calc(3.4 * var(--k)) var(--a-aura)); }
+    drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) transparent) drop-shadow(0 0 calc(3.4 * var(--k)) transparent); }
 /* dispositivi lenti (perf.ts): resta la correzione di colore, si toglie l'alone ricalcolato a ogni fotogramma */
 .th--roots[data-perf='leggero'] .th-figure { filter: brightness(var(--a-av-bright)) saturate(var(--a-av-sat)) sepia(var(--a-av-warm)); }
 

@@ -83,7 +83,7 @@
 .th--roots .th-scrim { background: rgba(246, 240, 226, 0.85); }
 
 /* ── Claudia: luce calda di controluce; il banco ne nasconde la parte bassa (stessa maschera del pianeta) ── */
-.th--roots .th-figure { filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) rgba(255, 246, 214, 0.5)) drop-shadow(0 0 calc(3.4 * var(--k)) rgba(255, 240, 200, 0.22)); }
+.th--roots .th-figure { filter: drop-shadow(calc(0.5 * var(--k)) calc(-0.2 * var(--k)) calc(1.2 * var(--k)) transparent) drop-shadow(0 0 calc(3.4 * var(--k)) transparent); }
 
 /* ── testata ── */
 .th--roots .th-brand-co { color: var(--lume); letter-spacing: -0.02em; }
