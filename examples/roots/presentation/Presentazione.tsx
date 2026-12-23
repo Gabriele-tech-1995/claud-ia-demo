@@ -33,10 +33,9 @@ const ANIMAZIONI: Array<{ label: string; cue: ClaudiaCue | 'riposo' }> = [
   { label: 'Saluto', cue: 'saluto' },
   { label: 'Riposo', cue: 'riposo' },
   { label: 'Riposo 2 (sguardo)', cue: 'sguardo' },
-  { label: 'Ascolto', cue: 'ascolto' },
+  { label: 'Cenno del capo', cue: 'ascolto' },
   { label: 'Spiegazione', cue: 'spiegazione' },
-  { label: 'Sorriso', cue: 'sorriso' },
-  { label: 'Errore', cue: 'errore' },
+  { label: 'Gesto per il modulo', cue: 'gesto' },
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

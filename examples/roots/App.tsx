@@ -8,7 +8,8 @@
 import { useLightMode } from './perf';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
-import { CLAUDIA_FALLBACK_SRC, claudiaBundledConfig } from '../../src/config/bundled';
+import { CLAUDIA_FALLBACK_SRC, createClaudiaBundledConfig } from '../../src/config/bundled';
+import { RIPRESA } from './entrance/ripresa';
 import type { Session } from './chat/data';
 import { Chat } from './chat/Chat';
 import { Entrance } from './entrance/Entrance';
@@ -37,9 +38,11 @@ if (typeof Image !== 'undefined') {
   pose.src = CLAUDIA_FALLBACK_SRC;
 }
 const SHIFT_MS = 1100;
+// le clip di Claudia, con l'entrata nella ripresa adatta a questo schermo (decisa una volta, all'apertura)
+const claudiaConfig = createClaudiaBundledConfig(RIPRESA);
 
 export function App() {
-  const avatar = useAvatarController(claudiaBundledConfig, { lazyStrategy: 'idle' });
+  const avatar = useAvatarController(claudiaConfig, { lazyStrategy: 'idle' });
   const world = useRef<HTMLDivElement>(null);
   // diagnostica dei collaudi: quanto è arrivato di ogni clip (window.__clips())
   useEffect(() => {

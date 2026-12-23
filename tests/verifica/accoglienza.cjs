@@ -44,11 +44,12 @@ async function until(p, t0, fn, max = 12000) {
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-  // 1. tempi: quando l'accesso diventa usabile senza toccare nulla
-  for (const [n, opts, max] of [['computer', DESK, 7.0], ['telefono', TEL, 2.6]]) {
+  // 1. senza toccare nulla: Claudia entra, saluta e presenta l'accesso con il gesto delle mani (dal 23/12/2026)
+  for (const [n, opts, max] of [['computer', DESK, 17.0], ['telefono', TEL, 17.0]]) {
     const { ctx, p, errs, t0 } = await open(b, opts);
-    const { t } = await until(p, t0, (s) => s.clear === '1');
-    ok(t !== null && t <= max, `${n}: accesso usabile a ${t?.toFixed(1)} s dall'apertura (prima: 7,8–8,1 s; tetto ${max} s)`);
+    const { t, s } = await until(p, t0, (s) => s.clear === '1', 20000);
+    ok(t !== null && t <= max, `${n}: accesso presentato a ${t?.toFixed(1)} s dall'apertura (tetto ${max} s)`);
+    ok(s.clip === 'gesto', `${n}: l'accesso compare mentre lei fa il gesto (clip ${s.clip})`);
     await p.waitForTimeout(1300);
     await p.screenshot({ path: `${OUT}accoglienza-${n}.jpg`, type: 'jpeg', quality: 70 });
     ok(errs.length === 0, `${n}: nessun errore nella pagina`);

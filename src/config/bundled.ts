@@ -2,36 +2,28 @@
  * Clip e immagine di riserva importate come asset: il bundler (Vite, webpack 5, Next.js…) le copia nel build
  * con un nome con hash. Da usare quando si importano i SORGENTI del pacchetto in un progetto con bundler.
  *
- * Due serie con le stesse animazioni:
- * - standard 720×1280 per fotogramma (smartphone, schermi piccoli, decodifica sicura ovunque);
- * - HD 1080×1920 per fotogramma (schermi ≥ 1024 px: nessun ingrandimento, niente sgranatura).
- * Viene scaricata solo la serie scelta.
+ * Una serie, 720×1280 per fotogramma; dell'entrata ci sono due riprese (telefono e computer) e se ne scarica una.
  */
 import entrata from '../assets/clips/entrata.mp4';
+import entrataComputer from '../assets/clips/entrata-computer.mp4';
 import riposo from '../assets/clips/riposo.mp4';
 import riposo2 from '../assets/clips/riposo2.mp4';
 import saluto from '../assets/clips/saluto.mp4';
+import gesto from '../assets/clips/gesto.mp4';
 import ascolto from '../assets/clips/ascolto.mp4';
 import spiegazione from '../assets/clips/spiegazione.mp4';
-import sorriso from '../assets/clips/sorriso.mp4';
-import errore from '../assets/clips/errore.mp4';
-import entrataHd from '../assets/clips/hd/entrata.mp4';
-import riposoHd from '../assets/clips/hd/riposo.mp4';
-import riposo2Hd from '../assets/clips/hd/riposo2.mp4';
-import salutoHd from '../assets/clips/hd/saluto.mp4';
-import ascoltoHd from '../assets/clips/hd/ascolto.mp4';
-import spiegazioneHd from '../assets/clips/hd/spiegazione.mp4';
-import sorrisoHd from '../assets/clips/hd/sorriso.mp4';
-import erroreHd from '../assets/clips/hd/errore.mp4';
 import fallback from '../assets/fallback.webp';
 import type { AvatarConfig } from './types';
 import { claudiaClipsFromUrls, createClaudiaConfig } from './claudia';
 
-export const CLAUDIA_CLIP_URLS = { entrata, riposo, riposo2, saluto, ascolto, spiegazione, sorriso, errore };
-export const CLAUDIA_CLIP_URLS_HD = {
-  entrata: entrataHd, riposo: riposoHd, riposo2: riposo2Hd, saluto: salutoHd,
-  ascolto: ascoltoHd, spiegazione: spiegazioneHd, sorriso: sorrisoHd, errore: erroreHd,
-};
+export const CLAUDIA_CLIP_URLS = { entrata, riposo, riposo2, saluto, gesto, ascolto, spiegazione };
+/** la stessa serie con l'entrata ripresa in orizzontale (computer: sbuca dal bordo dello schermo e fa più strada) */
+export const CLAUDIA_CLIP_URLS_COMPUTER = { ...CLAUDIA_CLIP_URLS, entrata: entrataComputer };
+/**
+ * Le animazioni del 22-23/12/2026 esistono in una sola definizione (720×1280): la serie HD coincide con la standard
+ * finché non si rigenerano a 1080.
+ */
+export const CLAUDIA_CLIP_URLS_HD = CLAUDIA_CLIP_URLS;
 export const CLAUDIA_FALLBACK_SRC: string = fallback;
 
 /** Media query oltre la quale si usano le clip HD. */
@@ -58,11 +50,12 @@ export function prefersHdClips(): boolean {
   return figurePx > CLAUDIA_HD_MIN_DEVICE_PX;
 }
 
-/** Configurazione con le clip incluse: HD (1080×1920) o standard (720×1280). */
-export function createClaudiaBundledConfig(hd: boolean = prefersHdClips()): AvatarConfig {
-  return hd
-    ? createClaudiaConfig(claudiaClipsFromUrls(CLAUDIA_CLIP_URLS_HD), { frameWidth: 1080, frameHeight: 1920 })
-    : createClaudiaConfig(claudiaClipsFromUrls(CLAUDIA_CLIP_URLS));
+/**
+ * Configurazione con le clip incluse (720×1280). `ripresa` sceglie l'entrata: 'telefono' (verticale) o
+ * 'computer' (orizzontale); le tabelle dello spostamento corrispondenti sono in `CLAUDIA_ENTRATA`.
+ */
+export function createClaudiaBundledConfig(ripresa: 'telefono' | 'computer' = 'telefono'): AvatarConfig {
+  return createClaudiaConfig(claudiaClipsFromUrls(ripresa === 'computer' ? CLAUDIA_CLIP_URLS_COMPUTER : CLAUDIA_CLIP_URLS));
 }
 
 /** Configurazione pronta: scelta automatica della serie al caricamento del modulo. */

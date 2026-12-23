@@ -2,6 +2,18 @@
 
 Stato al 20 dicembre 2026 (notte): Roots con il personaggio definitivo, la regia delle sette animazioni, il repertorio di frasi in 10 lingue e la modalità presentazione per l'evento. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
 
+## 0. Aggiornamento del 23 dicembre 2026: nuovo volto e nuove animazioni (ramo di prova)
+
+Sul ramo `claude/project-thread-b9a58k` (NON su main: la demo pubblicata resta quella del 20/12 finché Gabriele non approva) Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12. Dove questo capitolo contraddice i successivi, vale questo.
+
+- **Clip** (`src/assets/clips/`, una sola serie 720×1280, niente più serie HD): `entrata` (telefono), `entrata-computer`, `saluto`, `gesto`, `riposo` (8 s), `riposo2` (guarda di lato, torna e sorride), `ascolto` (cenno del capo), `spiegazione` (8 s). Sorgenti su fondo blu e stato delle approvazioni: cartella di progetto `DEFINITIVI-CLAUDIA-22-12/` (fuori dal repository).
+- **Entrata da destra**: sbircia con la testa dal bordo destro dello schermo, esce e cammina fino al suo posto. Due riprese della stessa entrata, scelte una volta all'apertura (`examples/roots/entrance/ripresa.ts`): verticale per il telefono, orizzontale per il computer (il fotogramma la segue, fa più strada). `walk.ts` sposta la figura con le tabelle `CLAUDIA_ENTRATA` (misurate con `tools/entrata.py`): mentre sbircia, il bordo destro del fotogramma coincide col bordo destro dello schermo.
+- **Sequenza all'apertura**: entrata → saluto → **gesto** (apre le mani, palmi in su) e, 0,7 s dopo l'inizio del gesto, compaiono titolo e accesso → riposo. Un tocco, un clic o Tab prima di allora fanno comparire subito l'accesso; «Salta» ed Esc come prima; rete di sicurezza a 16 s.
+- **Riposo vivo**: `riposo`, `riposo2`, `riposo`, `ascolto` (cenno), con almeno 18 s tra due sguardi e tra due cenni.
+- **Eventi**: `sorriso` ed `errore` non hanno ancora una clip col volto nuovo e usano il cenno del capo; nuovo evento `gesto`. Il «Parlato» approvato è a mezzo busto (940×940) e non è montato: quando CLAUD-IA risponde si usa `spiegazione`.
+- **Denti**: quando il modello fa sorridere a bocca aperta inventa denti lunghi; si accorciano dopo la generazione con `tools/denti.py` (labbro superiore abbassato di poco, seguendo i punti del viso).
+- **Verifiche passate il 23/12**: `roots`, `accoglienza` (aggiornata alla nuova sequenza), `caricamento`, `uscita`, `tastiera-roots`. **Non rilanciate**: `ramo-vivente`, `globale`, `offline`, `offline-conclusivo`. Safari su iPhone: da provare a mano.
+
 ## 1. Cosa c'è
 
 CLAUD-IA è l'assistente virtuale con avatar per Evergreen Life. Questo repository è il **prototipo solo frontend**: tutto è simulato, non c'è backend.

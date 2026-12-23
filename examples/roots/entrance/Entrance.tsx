@@ -12,9 +12,9 @@ import { AuthPanel, type AuthMode, type Credentials } from './AuthPanel';
 import { LanguageHorizon } from './LanguageHorizon';
 import { useLocale, type Lang, type Strings } from './locales';
 import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
-import { arrivedAt, measure, offsetAt } from './walk';
+import { measure, offsetAt } from './walk';
+import { RIPRESA } from './ripresa';
 import { useFootHeight } from '../footHeight';
-import { ROOTS_PHONE } from '../direction/useRegia';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
 /** il nome non va mai a capo sul trattino */
@@ -40,10 +40,10 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
 /** quanto si aspetta che la clip dell'entrata sia arrivata per intero, prima di rinunciarvi per questa sessione */
 const ARRIVAL_MS = 4000;
-/** su telefono: titolo e accesso compaiono questo tempo dopo l'inizio della camminata (lei si vede già entrare) */
-const EARLY_PHONE_MS = 1000;
-/** dove comincia il corpo di Claudia nel fotogramma (frazione della larghezza, dal bordo sinistro) */
-const BODY_LEFT = 0.3;
+/** sicurezza: entro questo tempo titolo e accesso compaiono comunque (entrata 7,8 s + saluto 5 s + gesto) */
+const SAFETY_MS = 16000;
+/** il modulo compare questo tempo dopo l'inizio del gesto che lo presenta (le mani si stanno aprendo) */
+const GESTO_MS = 700;
 const T = { opening: 650, out: 1900, pass: 700, settle: 2350, wave: 250, arrive: 1300, invite: 450, choice: 400 };
 
 export function Entrance({
@@ -150,17 +150,9 @@ export function Entrance({
 
   // sicurezza: titolo e accesso compaiono comunque entro pochi secondi, anche se le clip tardano a caricarsi
   useEffect(() => {
-    const id = setTimeout(() => setClear(true), 8000);
+    const id = setTimeout(() => setClear(true), SAFETY_MS);
     return () => clearTimeout(id);
   }, []);
-
-  // su telefono Claudia entra nella metà alta e l'accesso sta in quella bassa: non si coprono, quindi titolo e
-  // «Accedi» compaiono poco dopo l'inizio della camminata, senza aspettare che arrivi al banco
-  useEffect(() => {
-    if (!walkingNow || clear || !window.matchMedia?.(ROOTS_PHONE).matches) return;
-    const id = setTimeout(() => setClear(true), EARLY_PHONE_MS);
-    return () => clearTimeout(id);
-  }, [walkingNow, clear]);
 
   // movimento ridotto chiesto a sessione già aperta: la sequenza del titolo si chiude subito e l'accesso compare.
   // Claudia si ferma nella posa statica (StateDirector + ClaudiaAvatar); se stava camminando l'entrata finisce
@@ -176,6 +168,23 @@ export function Entrance({
     mq.addEventListener?.('change', change);
     return () => mq.removeEventListener?.('change', change);
   }, []);
+
+  // il gesto che presenta il modulo: Claudia apre le mani e, mentre lo fa, compaiono titolo e accesso.
+  // Se il modulo è già comparso (si è toccata la pagina, «Salta», rete lenta) il gesto non serve più.
+  const clearRef = useRef(clear);
+  clearRef.current = clear;
+  const present = useCallback(async () => {
+    if (clearRef.current || prefersReduced()) {
+      setClear(true);
+      if (avatar.state === 'GREETING') void avatar.setState('IDLE');
+      return;
+    }
+    const id = setTimeout(() => setClear(true), GESTO_MS);
+    const out = await avatar.play('gesto');
+    clearTimeout(id);
+    setClear(true);
+    if (out === 'ended' && !leaving.current) void avatar.setState('IDLE');
+  }, [avatar]);
 
   // ── la coreografia di Claudia: sorge da dietro il pianeta, saluta, poi resta in ascolto ──
   const onStage = arrival === 'walk' && stage !== 'opening';
@@ -212,7 +221,7 @@ export function Entrance({
         if (fig && root.current) {
           geo.current = measure(fig, root.current);
           fig.style.transition = 'none';
-          fig.style.translate = `${offsetAt(0, geo.current.edge, geo.current.k)}px 0`;
+          fig.style.translate = `${offsetAt(0, geo.current.edge, geo.current.k, RIPRESA)}px 0`;
           walking.current = true;
           setWalkingNow(true);
         }
@@ -221,13 +230,17 @@ export function Entrance({
         walking.current = false;
         setWalkingNow(false);
         if (fig) fig.style.translate = '0 0';
-        setClear(true); // è al suo posto: adesso compaiono titolo e accesso
         if (avatar.state !== 'INTRO') return; // entrata saltata: il saluto è già partito
       }
-      // appena arrivata saluta con la mano, una volta, poi resta a riposo
+      // appena arrivata saluta con la mano, una volta; poi presenta il modulo con un gesto delle mani
+      // (titolo e accesso compaiono mentre apre le mani) e resta a riposo
       insideRef.current = true;
       await avatar.setState('GREETING');
-      if (alive && !leaving.current && (avatar.state as string) === 'GREETING') void avatar.setState('IDLE');
+      if (!alive || leaving.current || (avatar.state as string) !== 'GREETING') {
+        setClear(true);
+        return;
+      }
+      await present();
     })();
     return () => {
       alive = false;
@@ -339,27 +352,22 @@ export function Entrance({
     if (walking.current && name === 'entrata') skip();
   });
 
-  // durante l'entrata la figura segue il video; arrivata al banco compaiono titolo e accesso
+  // durante l'entrata la figura segue il video (titolo e accesso li presenta lei, dopo il saluto)
   useAvatarEvent(avatar, 'frame', ({ name, time }) => {
     if (!walking.current || name !== 'entrata') return;
     const fig = root.current?.querySelector<HTMLElement>('.rs-walk');
-    if (fig) fig.style.translate = `${offsetAt(time, geo.current.edge, geo.current.k).toFixed(2)}px 0`;
-    if (arrivedAt(time)) setClear(true);
-    // su computer il testo entra da sinistra, dove lei si affaccia: compare appena la figura ha superato la colonna
-    else if (fig && col.current && !window.matchMedia?.(ROOTS_PHONE).matches) {
-      const f = fig.getBoundingClientRect();
-      if (f.left + f.width * BODY_LEFT > col.current.getBoundingClientRect().right) setClear(true);
-    }
+    if (fig) fig.style.translate = `${offsetAt(time, geo.current.edge, geo.current.k, RIPRESA).toFixed(2)}px 0`;
   });
-  // su computer, mentre lei si affaccia dal bordo, titolo e accesso non sono ancora comparsi (coprirebbero lei):
-  // chi vuole agire subito non aspetta. Un clic o Tab fanno arrivare Claudia al suo posto e compare l'accesso.
+  // finché titolo e accesso non sono comparsi (lei sta entrando, salutando o sta per presentarli) chi vuole agire
+  // subito non aspetta: un tocco, un clic o Tab la fanno arrivare al suo posto e l'accesso compare.
   useEffect(() => {
-    if (!walkingNow || clear || window.matchMedia?.(ROOTS_PHONE).matches) return;
+    if (clear) return;
     const act = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== 'Tab') return;
       // «Salta» fa già lo stesso; il pannello di chi presenta non c'entra con l'accesso
       if ((e.target as Element | null)?.closest?.('.th-skip, .pres')) return;
-      skip();
+      if (walking.current) skip();
+      else setClear(true);
     };
     window.addEventListener('pointerdown', act, true);
     window.addEventListener('keydown', act, true);
@@ -367,7 +375,7 @@ export function Entrance({
       window.removeEventListener('pointerdown', act, true);
       window.removeEventListener('keydown', act, true);
     };
-  }, [walkingNow, clear, skip]);
+  }, [clear, skip]);
   useEffect(() => {
     if (stage === 'ready' && !walkingNow) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
