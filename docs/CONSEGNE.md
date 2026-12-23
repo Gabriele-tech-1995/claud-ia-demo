@@ -2,9 +2,9 @@
 
 Stato al 20 dicembre 2026 (notte): Roots con il personaggio definitivo, la regia delle sette animazioni, il repertorio di frasi in 10 lingue e la modalità presentazione per l'evento. Questo file riassume cosa c'è, come si lavora, cosa è stato deciso e cosa resta aperto.
 
-## 0. Aggiornamento del 23 dicembre 2026: nuovo volto e nuove animazioni (ramo di prova)
+## 0. Aggiornamento del 23 dicembre 2026: nuovo volto e nuove animazioni
 
-Sul ramo `claude/project-thread-b9a58k` (NON su main: la demo pubblicata resta quella del 20/12 finché Gabriele non approva) Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12. Dove questo capitolo contraddice i successivi, vale questo.
+Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12; il 23/12 Gabriele ha scelto di sostituire con questi la demo pubblicata, per provarli (la versione del 20/12 resta nella storia di git, commit 3537bac). Dove questo capitolo contraddice i successivi, vale questo.
 
 - **Clip** (`src/assets/clips/`, una sola serie 720×1280, niente più serie HD): `entrata` (telefono), `entrata-computer`, `saluto`, `gesto`, `riposo` (8 s), `riposo2` (guarda di lato, torna e sorride), `ascolto` (cenno del capo), `spiegazione` (8 s). Sorgenti su fondo blu e stato delle approvazioni: cartella di progetto `DEFINITIVI-CLAUDIA-22-12/` (fuori dal repository).
 - **Entrata da destra**: sbircia con la testa dal bordo destro dello schermo, esce e cammina fino al suo posto. Due riprese della stessa entrata, scelte una volta all'apertura (`examples/roots/entrance/ripresa.ts`): verticale per il telefono, orizzontale per il computer (il fotogramma la segue, fa più strada). `walk.ts` sposta la figura con le tabelle `CLAUDIA_ENTRATA` (misurate con `tools/entrata.py`): mentre sbircia, il bordo destro del fotogramma coincide col bordo destro dello schermo.
