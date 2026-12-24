@@ -22,7 +22,7 @@ export type ClaudiaClipName = (typeof CLAUDIA_CLIP_NAMES)[number];
 const META: Record<ClaudiaClipName, Omit<ClipConfig, 'name' | 'src'>> = {
   entrata: { preload: 'eager', label: 'Entrata (sbircia dal bordo destro e cammina fino al suo posto), 7,8 s' },
   riposo: { preload: 'lazy', label: 'Riposo col respiro profondo, 8 s (dal 23/12 non più usato a riposo)' },
-  saluto: { preload: 'eager', label: 'Saluto con la mano destra, 5 s' },
+  saluto: { preload: 'eager', label: 'Saluto con la mano destra e sorriso aperto, 4 s' },
   gesto: { preload: 'eager', label: 'Gesto che presenta il modulo (apre le mani, palmi in su), 5 s' },
   riposo2: { preload: 'eager', label: 'Riposo 2 (guarda di lato, torna e sorride), 6 s' },
   ascolto: { preload: 'eager', label: 'Cenno del capo (ascolto, conferma), 5 s' },
