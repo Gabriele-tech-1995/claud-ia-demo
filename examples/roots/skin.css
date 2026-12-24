@@ -761,7 +761,7 @@
   .th--roots .cc-foot { left: 14px; right: 14px; }
   /* cronologia e profilo: le due aree di tocco non si sovrappongono */
   .th--roots .cc-dock { gap: 10px; padding-left: 8px; }
-  .th--roots .pop button, .th--roots .pop .acc-langs-grid button { min-height: 44px; }
+  .th--roots .pop button { min-height: 44px; }
 }
 
 /* ═════════ 13 · ramo delle lingue (computer): il nome della lingua non si sovrappone alle sigle vicine ═════════
