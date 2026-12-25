@@ -300,7 +300,7 @@ const entra = async (p) => {
     ok(s.view === 'entrance', 'rete caduta: la pagina resta in piedi');
     await server();
     await p.reload();
-    await p.waitForTimeout(6000);
+    await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined); // entrata e gesto, poi il modulo
     ok((await look(p)).clear === '1', 'rete tornata: si ricarica e continua normalmente');
     ok(errs.length === 0, `rete caduta: nessun errore nella pagina${errs.length ? ' (' + errs[0] + ')' : ''}`);
     await ctx.close();
