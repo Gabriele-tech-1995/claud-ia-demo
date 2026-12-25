@@ -109,8 +109,14 @@ export function Chat({
     lastMenu.current = menu;
     // menu aperto da tastiera o no: il fuoco entra sulla voce attiva (o sulla prima), e le frecce scorrono le voci
     const items = () => Array.from(document.querySelectorAll<HTMLElement>('.cc .pop [role^="menuitem"]'));
-    if (menu !== 'history') requestAnimationFrame(() => (items().find((el) => el.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus({ preventScroll: true }));
+    // solo se il fuoco è sul pulsante che l'ha aperto (tastiera): con il dito o il mouse il fuoco resta dov'era, così su
+    // telefono la tastiera non si chiude e la casella della chat non perde il cursore
+    const opener = openers.current[menu];
+    if (menu !== 'history' && opener && document.activeElement === opener)
+      requestAnimationFrame(() => (items().find((el) => el.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus({ preventScroll: true }));
     const onKey = (e: KeyboardEvent) => {
+      // Invio tenuto premuto sul pulsante non deve attivare la voce su cui è appena arrivato il fuoco (es. «Esci»)
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ') && menu !== 'history') return void e.preventDefault();
       const step: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
       if (menu !== 'history' && (e.key in step || e.key === 'Home' || e.key === 'End')) {
         const all = items();

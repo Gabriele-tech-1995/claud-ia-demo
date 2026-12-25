@@ -162,6 +162,19 @@ const pronta = (p) => p.waitForFunction(() => document.querySelector('.th')?.dat
   await p.screenshot({ path: `${OUT}palco-chat-senza-rete.jpg`, type: 'jpeg', quality: 75 });
 
   // 6. «Azzera» riparte nello stesso assetto (i tasti valgono fuori dalle caselle di testo)
+  // dalla prossima apertura il blocco dello schermo è contato (il browser di prova non ha uno schermo da tenere acceso):
+  // come quello vero, viene rilasciato quando la pagina si nasconde
+  await p.addInitScript(() => {
+    const wl = { richieste: 0, attivi: [] };
+    window.__wl = wl;
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+      wl.richieste++;
+      const ascolti = [];
+      const b = { release: async () => { wl.attivi = wl.attivi.filter((x) => x !== b); ascolti.forEach((f) => f()); }, addEventListener: (_t, f) => ascolti.push(f) };
+      wl.attivi.push(b);
+      return b;
+    } } });
+  });
   await p.evaluate(() => document.activeElement?.blur?.());
   await p.keyboard.press('p');
   await p.getByRole('button', { name: /Azzera/ }).click();
@@ -186,6 +199,16 @@ const pronta = (p) => p.waitForFunction(() => document.querySelector('.th')?.dat
     return e.defaultPrevented;
   });
   ok(menu, 'tasto destro e pressione lunga: nessun menu sulla scena');
+  const menuCampo = await p.evaluate(() => {
+    const campo = document.querySelector('input, textarea');
+    if (!campo) return 'nessun campo';
+    const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    campo.dispatchEvent(e);
+    return e.defaultPrevented ? 'bloccato' : 'libero';
+  });
+  ok(menuCampo === 'libero', `tasto destro dentro un campo di testo: resta disponibile (${menuCampo})`);
+  const wl0 = await p.evaluate(() => ({ richieste: window.__wl?.richieste, attivi: window.__wl?.attivi.length }));
+  ok(wl0.richieste >= 1 && wl0.attivi === 1, `schermo tenuto acceso: chiesto all'apertura, un solo blocco attivo (${wl0.richieste} richieste, ${wl0.attivi} attivi)`);
   // la pagina finisce dietro un'altra finestra e torna: Claudia riprende a muoversi
   const vis = (h) => p.evaluate((hidden) => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
@@ -193,9 +216,12 @@ const pronta = (p) => p.waitForFunction(() => document.querySelector('.th')?.dat
     document.dispatchEvent(new Event('visibilitychange'));
   }, h);
   await vis(true);
+  await p.evaluate(() => Promise.all((window.__wl?.attivi ?? []).map((b) => b.release())));
   await p.waitForTimeout(3000);
   await vis(false);
   await p.waitForTimeout(1500);
+  const wl1 = await p.evaluate(() => ({ richieste: window.__wl?.richieste, attivi: window.__wl?.attivi.length }));
+  ok(wl1.richieste > wl0.richieste && wl1.attivi === 1, `schermo tenuto acceso: richiesto di nuovo al ritorno (${wl1.richieste} richieste, ${wl1.attivi} attivo)`);
   const v1 = (await look(p)).claudia;
   await p.waitForTimeout(1500);
   const v2 = (await look(p)).claudia;

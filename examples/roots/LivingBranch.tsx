@@ -238,7 +238,8 @@ export function LivingBranch({ lang, setLang, t, regia, chipLabel }: { lang: Lan
         if (!all.length) return;
         const at = all.indexOf(document.activeElement as HTMLElement);
         e.preventDefault();
-        all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus({ preventScroll: true });
+        const next = at < 0 ? (e.shiftKey ? all.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + all.length) % all.length;
+        all[next].focus({ preventScroll: true });
       }
     };
     window.addEventListener('keydown', onKey);

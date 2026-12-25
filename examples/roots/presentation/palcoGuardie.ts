@@ -23,9 +23,11 @@ export function usePalcoGuardie(attivo: boolean): { schermoAcceso: boolean | nul
     if (!wl) return;
     let vivo = true;
     let blocco: Blocco | null = null;
+    let inCorso = false;
     setSchermoAcceso(false);
     const chiedi = async () => {
-      if (!vivo || blocco || document.visibilityState !== 'visible') return;
+      if (!vivo || blocco || inCorso || document.visibilityState !== 'visible') return;
+      inCorso = true;
       try {
         const b = await wl.request('screen');
         if (!vivo) return void b.release().catch(() => undefined);
@@ -37,6 +39,8 @@ export function usePalcoGuardie(attivo: boolean): { schermoAcceso: boolean | nul
         });
       } catch {
         /* negato (batteria scarica, pagina non in primo piano): si riprova al prossimo ritorno o al primo gesto */
+      } finally {
+        inCorso = false;
       }
     };
     void chiedi();
@@ -84,12 +88,23 @@ export function usePalcoGuardie(attivo: boolean): { schermoAcceso: boolean | nul
     };
     resta();
     window.addEventListener('popstate', resta);
+    // i browser possono saltare una voce aggiunta senza un gesto di chi usa la pagina: al primo tocco o tasto se ne
+    // aggiunge una «vera», che il tasto Indietro rispetta
+    const primoGesto = () => {
+      window.removeEventListener('pointerdown', primoGesto, true);
+      window.removeEventListener('keydown', primoGesto, true);
+      resta();
+    };
+    window.addEventListener('pointerdown', primoGesto, true);
+    window.addEventListener('keydown', primoGesto, true);
     const menu = (e: MouseEvent) => {
       if (!(e.target as Element | null)?.closest?.('input, textarea')) e.preventDefault();
     };
     window.addEventListener('contextmenu', menu);
     return () => {
       window.removeEventListener('popstate', resta);
+      window.removeEventListener('pointerdown', primoGesto, true);
+      window.removeEventListener('keydown', primoGesto, true);
       window.removeEventListener('contextmenu', menu);
     };
   }, [attivo]);
