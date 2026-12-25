@@ -22,6 +22,7 @@ import { OfflinePanel } from './OfflinePanel';
 import { controllata, preparaOffline, statoOffline } from '../offline/offline';
 import { INTRO_SEEN } from '../entrance/session';
 import { palcoAttivo } from './palco';
+import { usePalcoGuardie } from './palcoGuardie';
 
 export const presentazioneAttiva = () => {
   try {
@@ -101,6 +102,7 @@ const linguaAttuale = (): Lang => {
 export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: AvatarController; regia: Regia | null; clock: Clock; atm: Atmosphere; inside: boolean }) {
   // sul palco (?palco=1) il pannello parte nascosto: in sala si vede solo la scena, P lo mostra
   const [shown, setShown] = useState(() => !palcoAttivo());
+  const guardie = usePalcoGuardie(palcoAttivo());
   // su telefono parte chiuso: la scena resta visibile, si apre con +
   const [open, setOpen] = useState(() => !window.matchMedia?.(ROOTS_PHONE).matches);
   const [status, setStatus] = useState('');
@@ -281,6 +283,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
         <strong>Presentazione</strong>
         <small>
           {loaded < avatar.clipNames.length ? `precarico le clip: ${loaded}/${avatar.clipNames.length}` : `clip pronte ${loaded}/${avatar.clipNames.length}`} · P nasconde · 1–{ANIMAZIONI.length} animazioni · 0 entrata
+          {palcoAttivo() && ` · schermo ${guardie.schermoAcceso === null ? 'da tenere acceso a mano (questo browser non lo fa da sé)' : guardie.schermoAcceso ? 'tenuto acceso' : 'non ancora bloccato: tocca la pagina'}`}
         </small>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? '–' : '+'}

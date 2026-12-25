@@ -69,6 +69,11 @@ Consigli per il giorno dell'evento
   - Tenere aperta la finestra del Terminale / del prompt: chiuderla spegne il server locale.
   - La porta 4180 dev'essere libera; se occupata: node evento.mjs demo --porta 4190 (e aprire quell'indirizzo).
   - Se qualcosa va storto: tasto 0 (rifà l'entrata) oppure ricaricare la pagina. Riparte dalla copia salvata.
+  - Lo schermo resta acceso da solo (niente salvaschermo a metà): nel pannello (P) la riga in alto dice
+    «schermo tenuto acceso». Se dice «da tenere acceso a mano», disattivare il risparmio energetico del computer.
+  - La freccia del mouse sparisce dopo 3 secondi ferma. Il tasto Indietro e il tasto destro non fanno nulla.
+  - Se si collega o scollega il proiettore a demo aperta la scena si ridispone da sola; per la massima nitidezza
+    su schermi oltre il Full HD, ricaricare la pagina dopo aver collegato lo schermo definitivo.
 `,
 );
 console.log(`Copia per l'evento pronta in ${OUT} (versione ${versione}).`);

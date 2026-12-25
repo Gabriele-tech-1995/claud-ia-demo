@@ -170,6 +170,46 @@ const pronta = (p) => p.waitForFunction(() => document.querySelector('.th')?.dat
   const azzerata = await look(p);
   ok(new URL(p.url()).searchParams.get('palco') === '1' && azzerata.view !== 'inside' && /pomeriggio|afternoon/i.test(String(faseDi(azzerata))) && azzerata.pannello === 0, `senza rete: «Azzera» riparte dall'ingresso, nello stesso assetto (${p.url().split('/roots/')[1]})`);
   const vere = fallite.filter((u) => !u.includes('/__'));
+  // ── guardie del palco (presentation/palcoGuardie.ts), ancora senza rete ──
+  await p.mouse.move(400, 400);
+  await p.waitForTimeout(3600);
+  const fermo = await p.evaluate(() => document.documentElement.dataset.puntatore);
+  await p.mouse.move(420, 420);
+  const mosso = await p.evaluate(() => document.documentElement.dataset.puntatore ?? 'visibile');
+  ok(fermo === 'nascosto' && mosso === 'visibile', `puntatore: sparisce dopo 3 s fermo e torna al primo movimento (${fermo} → ${mosso})`);
+  await p.goBack().catch(() => undefined);
+  await p.waitForTimeout(500);
+  ok(new URL(p.url()).searchParams.get('palco') === '1' && (await p.locator('.th').count()) === 1, 'tasto Indietro: la demo resta dov\'è');
+  const menu = await p.evaluate(() => {
+    const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    document.querySelector('.th').dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  ok(menu, 'tasto destro e pressione lunga: nessun menu sulla scena');
+  // la pagina finisce dietro un'altra finestra e torna: Claudia riprende a muoversi
+  const vis = (h) => p.evaluate((hidden) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, h);
+  await vis(true);
+  await p.waitForTimeout(3000);
+  await vis(false);
+  await p.waitForTimeout(1500);
+  const v1 = (await look(p)).claudia;
+  await p.waitForTimeout(1500);
+  const v2 = (await look(p)).claudia;
+  ok(v1 && v2 && (v1.clip !== v2.clip || v1.progress !== v2.progress), `pagina nascosta e tornata visibile: Claudia riprende (${v1?.clip} ${v1?.progress?.toFixed(2)} → ${v2?.clip} ${v2?.progress?.toFixed(2)})`);
+  // il proiettore cambia risoluzione a presentazione avviata: la scena si ridispone senza barre né errori
+  for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(1200);
+    const g = await p.evaluate(() => {
+      const r = document.querySelector('canvas').getBoundingClientRect();
+      return { dentro: r.top >= -2 && r.bottom <= innerHeight + 2 && r.width > 100, barre: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight };
+    });
+    ok(g.dentro && !g.barre, `cambio di risoluzione a ${w}×${h}: Claudia in scena, nessuna barra di scorrimento`);
+  }
   ok(vere.length === 0, `senza rete: nessuna richiesta fallita${vere.length ? ' (' + vere.slice(0, 3).join(' ') + ')' : ''}`);
   ok(errs.length === 0, `nessun errore nella pagina${errs.length ? ' (' + errs[0] + ')' : ''}`);
   await b.close();

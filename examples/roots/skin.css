@@ -791,3 +791,6 @@ html { touch-action: manipulation; }
 @media (max-aspect-ratio: 3/2) and (max-height: 700px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
   .th--roots[data-view='entrance'] .th-col { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); scroll-padding-bottom: 28px; overscroll-behavior: contain; }
 }
+
+/* assetto da palco: il puntatore fermo sparisce (presentation/palcoGuardie.ts) */
+html[data-puntatore="nascosto"], html[data-puntatore="nascosto"] * { cursor: none !important; }
