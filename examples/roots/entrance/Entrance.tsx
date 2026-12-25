@@ -5,7 +5,7 @@
  * (locales, LanguageHorizon; in Roots il ramo vivente), sessione dimostrativa (session), passaggio alla chat.
  */
 import type { Regia } from '../direction/Regia';
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import type { Session } from '../chat/data';
 import { AuthPanel, type AuthMode, type Credentials } from './AuthPanel';
@@ -40,11 +40,34 @@ const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduc
 /** tempi dell'ingresso di Claudia, sulla sua clip «intro» (5 s): quando lascia il bordo, quando ha oltrepassato il testo, quando è al suo posto */
 /** quanto si aspetta che la clip dell'entrata sia arrivata per intero, prima di rinunciarvi per questa sessione */
 const ARRIVAL_MS = 4000;
+/** allo scadere, se della clip è già arrivato almeno ALMOST, la si aspetta ancora al massimo GRACE_MS */
+const ALMOST = 0.7;
+const GRACE_MS = 2000;
 /** sicurezza: entro questo tempo titolo e accesso compaiono comunque (entrata 7,8 s + gesto) */
 const SAFETY_MS = 16000;
 /** il modulo compare questo tempo dopo l'inizio del gesto che lo presenta (le mani si stanno aprendo) */
 const GESTO_MS = 700;
 const T = { opening: 650, out: 1900, pass: 700, settle: 2350, wave: 250, arrive: 1300, invite: 450, choice: 400 };
+
+/** peso indicativo della clip d'entrata (2,8-3,5 MB): serve solo a stimare se può arrivare in tempo */
+const ENTRATA_BYTES = 3_000_000;
+/**
+ * Velocità (kbit/s) a cui è arrivato il file di codice più grande, se da sola dice che l'entrata non può arrivare
+ * entro `budgetMs`; altrimenti 0 (rete buona, file già in memoria, o misura non disponibile: si aspetta la clip).
+ * Il codice è arrivato insieme ad altri file, quindi la rete vera è più veloce: si conta il triplo.
+ */
+function slowNetwork(budgetMs: number): number {
+  try {
+    const js = (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+      .filter((r) => r.name.endsWith('.js') && r.transferSize > 30_000 && r.responseEnd - r.responseStart > 80)
+      .sort((a, b) => b.transferSize - a.transferSize)[0];
+    if (!js) return 0;
+    const kbps = (js.transferSize * 8) / (js.responseEnd - js.responseStart);
+    return (ENTRATA_BYTES * 8) / (kbps * 3) > budgetMs ? Math.round(kbps) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export function Entrance({
   avatar,
@@ -115,15 +138,39 @@ export function Entrance({
       avatar.cancelLoad('entrata'); // la banda va al riposo e al saluto
       setArrival('still');
     };
+    // Prima ancora che la clip cominci ad arrivare, la velocità della rete si legge da come è arrivato il codice
+    // della pagina: se nemmeno al triplo di quella velocità l'entrata farebbe in tempo, Claudia compare subito.
+    const slow = slowNetwork(deadline + GRACE_MS - t0);
+    if (slow) {
+      const t = window.setTimeout(() => giveUp(`rete lenta (codice a ${slow} kbit/s)`), 0);
+      return () => clearTimeout(t);
+    }
     const touched = () => giveUp('interazione');
     const opts = { capture: true, once: true } as const;
     window.addEventListener('pointerdown', touched, opts);
     window.addEventListener('keydown', touched, opts);
+    // Stima della rete sulla clip stessa: appena si vede a che velocità arriva, se è chiaro che non farà in tempo
+    // si rinuncia subito (Claudia compare prima, ferma al suo posto) invece di lasciare la scena vuota fino allo
+    // scadere; se invece allo scadere manca poco, le si concede ancora un attimo.
+    let seenAt = 0;
+    let seenFrac = 0;
     const id = window.setInterval(() => {
+      const now = performance.now();
+      const frac = avatar.bufferedFraction('entrata');
       if (avatar.isBuffered('entrata')) {
-        (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'walk', ms: Math.round(performance.now()) };
+        (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'walk', ms: Math.round(now) };
         setArrival('walk');
-      } else if (performance.now() > deadline) giveUp('rete lenta');
+        return;
+      }
+      if (now > deadline + (frac >= ALMOST ? GRACE_MS : 0)) return giveUp('rete lenta');
+      if (frac <= 0) return;
+      if (!seenAt) {
+        seenAt = now;
+        seenFrac = frac;
+      } else if (now - seenAt >= 1000 && frac > seenFrac) {
+        const eta = now + ((1 - frac) / (frac - seenFrac)) * (now - seenAt);
+        if (eta > deadline + GRACE_MS) giveUp('rete lenta (stima)');
+      }
     }, 120);
     return () => {
       clearInterval(id);
@@ -241,7 +288,9 @@ export function Entrance({
         return;
       }
       await avatar.setState('GREETING');
-      if (alive && !leaving.current && (avatar.state as string) === 'GREETING') void avatar.setState('IDLE');
+      // anche se nel frattempo si è entrati in chat (questa vista non c'è più): finito il saluto si torna a riposo,
+      // altrimenti Claudia resterebbe ferma sull'ultimo fotogramma finché la regia non le chiede un gesto
+      if ((avatar.state as string) === 'GREETING') void avatar.setState('IDLE');
     })();
     return () => {
       alive = false;
@@ -342,7 +391,7 @@ export function Entrance({
       }
       insideRef.current = true;
       void avatar.setState('GREETING').then(() => {
-        if (!leaving.current && avatar.state === 'GREETING') void avatar.setState('IDLE');
+        if (avatar.state === 'GREETING') void avatar.setState('IDLE');
       });
     }
   }, [avatar, root]);
@@ -425,8 +474,9 @@ export function Entrance({
     return () => clearTimeout(id);
   }, []);
 
-  // lo stato di questa vista diventa attributi sulla radice del mondo
-  useEffect(() => {
+  // lo stato di questa vista diventa attributi sulla radice del mondo. Prima del disegno (useLayoutEffect): la scena
+  // si dispone in base a questi attributi, e applicarli dopo il primo disegno la faceva spostare all'apertura
+  useLayoutEffect(() => {
     setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, at, clear: clear ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
   }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live, at, clear]);
 

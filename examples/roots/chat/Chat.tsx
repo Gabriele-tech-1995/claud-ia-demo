@@ -9,7 +9,7 @@
  * Claudia in base alla conversazione: CLAUDIA_CUE_RULES / useAvatarCues, vedi docs/CONSEGNE.md §2b) passa da
  * `onSend`.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAvatarEvent, type AvatarController } from '../../../src/index';
 import { Icon } from './brand';
 import type { Session } from './data';
@@ -149,7 +149,7 @@ export function Chat({
     return () => clearTimeout(id);
   }, [avatar, ready, regia]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setScene({ crossing: 0, kb: 0, inside: 1, leaving: leaving ? 1 : 0 });
   }, [setScene, leaving]);
   useEffect(() => () => setScene({ leaving: 0 }), [setScene]);
