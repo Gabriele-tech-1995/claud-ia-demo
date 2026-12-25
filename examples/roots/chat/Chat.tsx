@@ -48,6 +48,8 @@ function Reveal({ text, live }: { text: string; live: boolean }) {
   );
 }
 
+/** lunghezza massima di un messaggio: oltre, la bolla coprirebbe la scena e la casella */
+const MESSAGE_MAX = 500;
 /** il tempo della dissolvenza all'uscita (chat.css, .cc--leave) */
 const LEAVE_MS = 900;
 
@@ -105,8 +107,18 @@ export function Chat({
       setMenu(null);
       requestAnimationFrame(() => openers.current[was]?.focus());
     };
+    // un clic o un tocco fuori dal pannello aperto lo chiude (i pulsanti che lo aprono fanno già da interruttore)
+    const onOutside = (e: PointerEvent) => {
+      const el = e.target as Element | null;
+      if (el?.closest?.('.pop, .drawer, .pop-wrap, .cc-dock .tool')) return;
+      setMenu(null);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onOutside, true);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onOutside, true);
+    };
   }, [menu]);
   const [leaving, setLeaving] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -301,7 +313,7 @@ export function Chat({
                 </button>
               )}
               <p className="turn-q">
-                <span className="turn-who">{tx.you}</span> {shown.q}
+                <span className="turn-who">{tx.you}</span> <span className="turn-q-text">{shown.q}</span>
               </p>
               {shown.a !== null ? (
                 <p className="turn-a">
@@ -336,6 +348,7 @@ export function Chat({
               aria-label={tx.inputLabel}
               enterKeyHint="send"
               autoComplete="off"
+              maxLength={MESSAGE_MAX}
               disabled={leaving}
             />
             <button type="submit" className="cmd-send" aria-label={tx.send} disabled={!input.trim() || leaving}>
@@ -366,7 +379,7 @@ export function Chat({
                       setMenu(null);
                     }}
                   >
-                    <strong>{t.q}</strong>
+                    <strong className="drawer-q">{t.q}</strong>
                     <small>{t.a !== null ? tx.replied : tx.notActive}</small>
                   </button>
                 </li>

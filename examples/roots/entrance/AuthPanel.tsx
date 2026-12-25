@@ -23,6 +23,9 @@ const Arrow = () => (
 /** controllo minimo del formato dell'indirizzo, solo nel browser */
 const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
 
+/** lunghezze massime dei campi: oltre, il testo deformerebbe il modulo e il tasto del profilo */
+const MAX = { name: 40, email: 120, password: 128 } as const;
+
 export function AuthPanel({
   t,
   mode,
@@ -86,7 +89,7 @@ export function AuthPanel({
       {signup && <p className="th-form-title">{t.createTitle}</p>}
       {signup && (
         <label className="th-field" key="name">
-          <input ref={first} value={name} onChange={(e) => type(setName)(e.target.value)} placeholder=" " autoComplete="off" disabled={busy} />
+          <input ref={first} value={name} onChange={(e) => type(setName)(e.target.value)} placeholder=" " autoComplete="off" maxLength={MAX.name} disabled={busy} />
           <span>{t.name}</span>
         </label>
       )}
@@ -103,6 +106,7 @@ export function AuthPanel({
           placeholder=" "
           autoComplete="off"
           inputMode="email"
+          maxLength={MAX.email}
           enterKeyHint="next"
           autoCapitalize="none"
           onKeyDown={(e) => {
@@ -116,9 +120,9 @@ export function AuthPanel({
         <span>{t.email}</span>
       </label>
       <label className="th-field">
-        <input ref={pw} enterKeyHint="go" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => type(setPassword)(e.target.value)} placeholder=" " autoComplete="off" disabled={busy} />
+        <input ref={pw} enterKeyHint="go" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => type(setPassword)(e.target.value)} placeholder=" " autoComplete="off" maxLength={MAX.password} disabled={busy} />
         <span>{t.password}</span>
-        <button type="button" className="th-eye" onClick={() => setShowPw(!showPw)}>
+        <button type="button" className="th-eye" aria-pressed={showPw} onClick={() => setShowPw(!showPw)}>
           {showPw ? t.hide : t.show}
         </button>
       </label>

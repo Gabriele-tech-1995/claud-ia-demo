@@ -436,3 +436,8 @@
   .th--roots .cc--writing .cc-tools { display: none; }
   .th--roots .cc--leave .cc-branch .rs-chip { opacity: 0; animation: none; }
 }
+
+/* ═════════ leggibilità nelle ore scure (consolidamento, 25/12) ═════════
+   «Salta l'introduzione» e l'etichetta del profilo usavano l'inchiostro scuro del giorno anche su scena scura. */
+.th--roots[data-tone='scuro'] .th-skip { color: var(--a-ink) !important; text-decoration-color: var(--a-ink-soft); text-shadow: 0 0 10px var(--a-halo), 0 0 3px var(--a-halo); }
+.th--roots[data-tone='scuro'] .cc .who-text small { color: var(--a-accent); }

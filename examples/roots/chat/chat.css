@@ -146,3 +146,12 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .cc, .cc *, .cc *::before, .cc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ═══════════ messaggi lunghi e comandi leggibili (consolidamento, 25/12) ═══════════
+   Un messaggio lungo non deforma più la bolla: al massimo tre righe, il resto si legge nella cronologia.
+   Su una riga sola la bolla resta la capsula di prima (raggio maggiore di metà altezza). */
+.turn-q { max-width: 100%; border-radius: 22px; }
+.turn-q-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.drawer-q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+/* il tasto d'invio a casella vuota resta attenuato, ma si riconosce come tasto */
+.cmd-send:disabled { opacity: 0.5; }

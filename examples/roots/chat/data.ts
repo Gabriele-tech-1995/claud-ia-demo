@@ -18,11 +18,13 @@ export interface Session {
  *  - qualsiasi altro indirizzo → Cliente
  *  - "Entra come ospite" → Pubblico
  */
+export const NAME_MAX = 24;
 export function signIn(login: string): Session {
   const email = login.trim().toLowerCase();
   const local = email.split('@')[0] ?? '';
   if (/^iv([._\-0-9]|$)/.test(local) || local.includes('marco')) return { name: 'Marco', profile: 'iv', email };
-  const raw = local.split(/[._\-\s0-9]+/)[0] ?? '';
+  // il nome di cortesia resta corto: un indirizzo lunghissimo non deve allargare il saluto né il tasto del profilo
+  const raw = (local.split(/[._\-\s0-9]+/)[0] ?? '').slice(0, NAME_MAX);
   const clean = raw.replace(/[^a-zà-ÿ]/g, '');
   const name = clean.length >= 2 && clean !== 'cliente' && clean !== 'demo' ? clean[0].toUpperCase() + clean.slice(1) : 'Giulia';
   return { name, profile: 'cliente', email: email || 'cliente@evergreen.demo' };

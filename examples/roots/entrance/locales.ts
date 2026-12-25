@@ -386,7 +386,10 @@ const DICT: Record<Lang, Strings> = {
 };
 
 const KEY = 'claudia-lang';
+/** la scelta fatta in questa visita: vale anche dove il browser non lascia salvare nulla (navigazione privata) */
+let chosen: Lang | null = null;
 function initial(): Lang {
+  if (chosen) return chosen;
   try {
     const saved = localStorage.getItem(KEY);
     if (saved && saved in DICT) return saved as Lang;
@@ -403,6 +406,7 @@ export function useLocale() {
   }, [lang]);
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
+    chosen = l;
     try {
       localStorage.setItem(KEY, l);
     } catch {
