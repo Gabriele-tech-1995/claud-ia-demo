@@ -25,6 +25,13 @@ export interface ClipConfig {
 }
 
 /** Associazione tra stati semantici e clip. Ogni campo indica il NOME di una clip in `clips`. */
+/** un passo del riposo deciso da `Choreography.lifeDirector` */
+export interface LifeStep {
+  clip: string | null;
+  waitMs: number;
+  rate?: number;
+}
+
 export interface Choreography {
   intro: string;
   greet: string;
@@ -37,6 +44,12 @@ export interface Choreography {
    * (es. lo sguardo di lato) non deve tornare troppo presto anche se il sorteggio lo ripescherebbe
    */
   lifeSpacingMs?: Readonly<Record<string, number>>;
+  /**
+   * Regia del riposo (facoltativa). Se c'è, decide lei ogni passo al posto del sorteggio di `life`: quale clip,
+   * dopo quanta pausa sulla posa di riposo e a che velocità; `clip: null` = resta ferma per `waitMs` e richiedi.
+   * Senza, il riposo funziona come sempre (`life`, `lifeMinMs`, `lifeMaxMs`).
+   */
+  lifeDirector?: () => LifeStep;
   /** ascolto: una clip o più clip alternate a caso (es. ascolto e cenno di conferma) */
   listen: string | string[];
   think: string;

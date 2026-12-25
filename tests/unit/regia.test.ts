@@ -119,6 +119,23 @@ async function main() {
     host.finish();
     ok((await e) === 'played', 'errore suonato');
     regia.dispose();
+    {
+      // rete lenta: un gesto facoltativo la cui clip non è ancora tutta scaricata non parte (andrebbe a scatti);
+      // viene messa in scarico e la volta dopo parte
+      const l = setup();
+      const pronte = new Set<string>();
+      const chieste: string[] = [];
+      (l.host as RegiaHost).isBuffered = (n) => pronte.has(n);
+      (l.host as RegiaHost).preload = (n) => (chieste.push(...n), Promise.resolve());
+      ok((await l.regia.positivo()) === 'dropped' && l.host.played.length === 0, 'rete lenta: clip non scaricata per intero → il gesto non parte');
+      ok(chieste.includes('ascolto'), 'rete lenta: la clip viene messa in scarico');
+      pronte.add('ascolto');
+      l.advance(8000);
+      void l.regia.positivo();
+      await tick();
+      ok(l.host.played[0] === 'ascolto', 'rete lenta: a clip scaricata il gesto parte');
+      l.regia.dispose();
+    }
     const r = setup({ reduced: true });
     ok((await r.regia.risposta()) === 'dropped' && r.host.played.length === 0, 'meno movimento: nessun gesto');
     r.regia.dispose();

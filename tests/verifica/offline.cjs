@@ -232,7 +232,8 @@ const entra = async (p) => {
     const st = await p.locator('.pres-status').first().innerText();
     ok(/Percorso completato/.test(st), `senza rete: percorso completo (accesso → saluto → messaggio → risposta → avviso): «${st}»`);
     const clips = new Set();
-    for (const label of ['Saluto', 'Riposo 2 (sguardo)', 'Ascolto', 'Spiegazione', 'Sorriso', 'Errore']) {
+    // i sei comandi del pannello dal 23/12 (sorriso ed errore non esistono più col volto nuovo)
+    for (const label of ['Saluto', 'Riposo', 'Riposo 2 (sguardo)', 'Cenno del capo', 'Spiegazione', 'Gesto per il modulo']) {
       await p.getByRole('button', { name: label, exact: true }).click();
       for (let i = 0; i < 20; i++) {
         const c = (await look(p)).claudia?.clip;
@@ -241,7 +242,8 @@ const entra = async (p) => {
       }
       await p.waitForTimeout(1500);
     }
-    ok(clips.size >= 6, `senza rete: tutte le animazioni partono (${[...clips].join(', ')})`);
+    const attese = ['saluto', 'riposo2', 'ascolto', 'spiegazione', 'gesto'];
+    ok(attese.every((c) => clips.has(c)), `senza rete: tutte le animazioni partono (${[...clips].join(', ')})`);
     for (const fase of ['alba', 'mattina', 'pomeriggio', 'tramonto', 'crepuscolo', 'notte']) {
       const btn = p.locator(`.atm-debug button`, { hasText: new RegExp(`^${fase}$`, 'i') });
       if (await btn.count()) await btn.first().click();

@@ -126,10 +126,15 @@ export class StateDirector {
     if (this.reduced) return;
     // dopo un riposo fallito non si riprova subito: 1 s, 2 s, 4 s… fino a 15 s (dispositivo o rete in difficoltà)
     const backoff = this.lifeFails ? Math.min(15000, 500 * 2 ** this.lifeFails) : 0;
-    const wait = backoff + this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs);
+    // con una regia del riposo è lei a dire cosa fare e dopo quanto; altrimenti il sorteggio di sempre
+    const step = this.ch.lifeDirector?.();
+    const wait = backoff + (step ? Math.max(0, step.waitMs) : this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs));
     this.lifeTimer = setTimeout(async () => {
       if (tok !== this.token || this.state !== 'IDLE') return;
-      const out = await this.play(this.pick('life', this.ch.life?.length ? this.ch.life : this.ch.idle));
+      if (step && !step.clip) return this.scheduleLife(tok); // pausa sulla posa: si richiede il passo successivo
+      const out = step?.clip
+        ? await this.play(step.clip, step.rate ? { rate: step.rate } : {})
+        : await this.play(this.pick('life', this.ch.life?.length ? this.ch.life : this.ch.idle));
       if (out === 'error') this.lifeFails++;
       else if (out === 'ended') this.lifeFails = 0;
       if (tok === this.token) this.scheduleLife(tok);

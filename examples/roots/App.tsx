@@ -8,6 +8,7 @@
 import { useLightMode } from './perf';
 import { useGrandeSchermo } from './grandeSchermo';
 import './grande-schermo.css';
+import { creaRegiaRiposo, regiaRiposoAttiva } from './direction/riposoAttivo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC, createClaudiaBundledConfig } from '../../src/config/bundled';
@@ -42,10 +43,16 @@ if (typeof Image !== 'undefined') {
 const SHIFT_MS = 1100;
 // le clip di Claudia, con l'entrata nella ripresa adatta a questo schermo (decisa una volta, all'apertura)
 const claudiaConfig = createClaudiaBundledConfig(RIPRESA);
+// prototipo della regia del riposo attivo: solo con ?riposo=regia (direction/riposoAttivo.ts)
+let fineRisposta = -1;
+let ultimoCenno = -Infinity;
+if (regiaRiposoAttiva()) claudiaConfig.choreography = { ...claudiaConfig.choreography, lifeDirector: creaRegiaRiposo(() => fineRisposta, () => ultimoCenno) };
 
 export function App() {
   useGrandeSchermo();
   const avatar = useAvatarController(claudiaConfig, { lazyStrategy: 'idle' });
+  useEffect(() => avatar.on('clipend', (e) => void (e.name === 'spiegazione' && (fineRisposta = performance.now()))), [avatar]);
+  useEffect(() => avatar.on('clipstart', (e) => void (e.name === 'ascolto' && (ultimoCenno = performance.now()))), [avatar]);
   const world = useRef<HTMLDivElement>(null);
   // diagnostica dei collaudi: quanto è arrivato di ogni clip (window.__clips())
   useEffect(() => {
