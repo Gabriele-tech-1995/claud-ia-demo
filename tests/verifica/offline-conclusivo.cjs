@@ -139,9 +139,10 @@ async function tutteLeAnimazioni(p, etichetta) {
   const DIST = path.join(ROOT, 'dist-demo');
   const M = manifesto(DIST);
   // Le serie di clip. Dal 23/12 l'entrata ha due riprese (telefono e computer), ciascuna in due qualità: per ogni
-  // nome (con «entrata-computer» distinta da «entrata») la più pesante è quella HD.
+  // nome (con «entrata-computer» distinta da «entrata») la più pesante è quella HD. Il codice di 8 caratteri
+  // che la build aggiunge al nome può contenere un trattino: si toglie per lunghezza, non per separatore.
   const clipVoci = M.voci.filter((v) => v.t === 'video');
-  const nomeClip = (u) => u.split('/').pop().replace(/-[^-]+\.mp4$/, '');
+  const nomeClip = (u) => u.split('/').pop().replace(/-.{8}\.mp4$/, '');
   const qualita = new Map(); // file → 'hd' | '720'
   for (const n of new Set(clipVoci.map((v) => nomeClip(v.u)))) {
     const [a, b2] = clipVoci.filter((v) => nomeClip(v.u) === n).sort((x, y) => y.b - x.b);
