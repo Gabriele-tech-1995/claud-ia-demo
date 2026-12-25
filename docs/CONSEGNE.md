@@ -21,6 +21,22 @@ Claudia ha il volto e le animazioni approvati da Gabriele il 22-23/12; il 23/12 
 - **Denti**: quando il modello fa sorridere a bocca aperta inventa denti lunghi; si accorciano dopo la generazione con `tools/denti.py` (labbro superiore abbassato di poco, seguendo i punti del viso).
 - **Verifiche passate il 23/12**: `roots`, `accoglienza` (aggiornata alla nuova sequenza), `caricamento`, `uscita`, `tastiera-roots`. **Non rilanciate**: `ramo-vivente`, `globale`, `offline`, `offline-conclusivo`. Safari su iPhone: da provare a mano.
 
+## 0b. Aggiornamento del 25 dicembre 2026: consolidamento dopo l'audit
+
+Dopo l'audit completo (voto 73/100) Gabriele ha autorizzato una fase di consolidamento: nessun cambio a volto, clip, marchi, sequenza d'ingresso. Ogni intervento è un commit a sé, annullabile con `git revert`.
+
+- **Rete di sicurezza dell'avatar** (`src/engine/StackedAlphaPlayer.ts`, `src/react/ClaudiaAvatar.tsx`, `src/controller/StateDirector.ts`): se il contesto grafico si perde compare la posa ferma e la tela viene nascosta, al ripristino l'animazione riprende; una clip che non avanza viene spinta dopo 1,5 s e chiusa dopo 4 s; il riposo che fallisce non riprova a raffica.
+- **Offline** (`examples/roots/offline/sw.ts`): le clip in arrivo dalla rete vengono presentate al video come risposta parziale (206). Prima, alla ricarica della pagina, il video si fermava a un terzo e la scena restava vuota.
+- **Ingresso** (`entrance/Entrance.tsx`, `chat/Chat.tsx`): niente spostamento della pagina all'apertura; su rete lenta si rinuncia prima all'entrata; chi accede durante il saluto non lascia più Claudia ferma.
+- **Regia** (`direction/Regia.ts`): un gesto la cui clip non è ancora scaricata aspetta fino a 1,8 s (`REGIA.attesaClipMs`), poi rinuncia invece di andare a scatti.
+- **Input e leggibilità**: limiti di lunghezza, menu che si chiudono cliccando fuori, domande lunghe su tre righe, «Salta» e comandi leggibili di sera e di notte.
+- **Grandi schermi** (`grandeSchermo.ts`, `grande-schermo.css`): oltre 1920×1080, in orizzontale, le parti in pixel crescono con la scena (`--z`). Fino al Full HD e su smartphone l'attributo `data-grande` non c'è e nulla cambia.
+- **Assetto da palco** (`?palco=1`, `presentation/palco.ts`): pomeriggio fisso qualunque ora segni il computer, pannello nascosto (P lo mostra), tasto 0 «Rifai l'entrata», tasti 1–6 animazioni, copia offline che si completa da sola. `npm run pacchetto:evento` apre già questo indirizzo. Prova: `node tests/verifica/palco.cjs` (dopo il pacchetto).
+- **Riposo attivo, in prova** (`?riposo=regia`, `direction/riposoAttivo.ts`): regia comportamentale del riposo (ascolta chi scrive, sorride dopo una risposta, pause variabili, attesa lunga più calma). Di default resta il riposo approvato il 23/12. NON renderla predefinita senza l'ok di Gabriele. Per una vera base calma serve una clip nuova (`RIPOSO.base`).
+- **Prove**: le serie `tastiera-roots`, `ramo-vivente`, `offline`, `offline-conclusivo` erano rimaste alle versioni del 20/12; sono state riallineate alle decisioni successive (barra che rientra mentre si scrive, cambio lingua con conferma immediata, sei animazioni, entrata di 7,8 s). Nessuna aspettativa è stata allentata senza una decisione che la giustifichi; le prove nuove sono più severe (entrata camminata anche offline).
+- **In attesa di Gabriele** (non nel repository): bozze prima/dopo di alba, sera, notte, luce su Claudia e riflesso sul banco, in `/mnt/project-files/consolidamento-25-12/bozze-estetiche/` con la patch pronta (`bozza.patch`).
+- **Non provato**: Safari su iPhone e Mac veri, fluidità su scheda grafica vera, proiettore.
+
 ## 1. Cosa c'è
 
 CLAUD-IA è l'assistente virtuale con avatar per Evergreen Life. Questo repository è il **prototipo solo frontend**: tutto è simulato, non c'è backend.
@@ -96,7 +112,7 @@ lingua ──────┘    │                  └─ AvatarController ─
 - Cambio lingua: la foglia cade, Claudia la guarda (riposo 2: si volta a destra a 0,9 s, culmine a 1,9 s, frontale a 2,9 s, `CLAUDIA_SGUARDO`), la lingua cambia al culmine, poi sorride. Computer: la foglia è portata dal vento oltre Claudia, che la segue; telefono: lei guarda il ramo in alto a destra. Rete di sicurezza: la lingua cambia comunque entro 2,7 s; se la clip manca, lei è occupata o c'è meno movimento, tutto subito.
 - Momenti: un calendario per tipo (stormo ogni 70–160 s di giorno, folata 55–140 s con brezza, stella cadente 200–420 s col buio vero), pesato da ora e stagione; quando Claudia a riposo guarda di lato, a volte (35%, al massimo ogni 75 s) uno stormo o una stella compaiono da quella parte.
 - Diagnostica: `window.__regia.log` nella console.
-- Modalità presentazione: `?presentazione=1`. Sette animazioni (anche coi tasti 1–7), cambio lingua, stormo, folata, stella, sei atmosfere e stagioni, percorso completo, azzeramento. Tasto P nasconde il pannello.
+- Modalità presentazione: `?presentazione=1` (sul palco: `?palco=1`, vedi 0b). Sei animazioni (tasti 1–6, 0 rifà l'entrata), cambio lingua, stormo, folata, stella, sei atmosfere e stagioni, percorso completo, azzeramento. Tasto P nasconde il pannello.
 
 ## 3. Lavorare e verificare
 
