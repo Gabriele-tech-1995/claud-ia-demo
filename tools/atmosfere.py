@@ -39,9 +39,9 @@ def blob(H, W, cx, cy, rx, ry):
 
 # Ogni atmosfera: cielo (zenit, metà, orizzonte, quanto sostituisce l'originale), bagliori, monti, uliveto, banco.
 P = {
- 'alba': dict(sky=(C(.42,.55,.80), C(.80,.76,.82), C(1.0,.86,.66), .94), glow=[(.34,.315,.30,.075,C(1.0,.80,.50),.50), (.34,.33,.10,.035,C(1.0,.95,.78),.55)], flare=.62,
-              mnt=(C(.56,.58,.74), .42), land=dict(gain=.70, gamma=1.06, tint=C(.98,.95,1.0), sat=.70, haze=(C(.90,.86,.86), .40), side=.16), bench=dict(gain=.78, tint=C(1.0,.96,.98), sat=.82), stars=0,
-              fog=(C(.97,.93,.90), .62), rim=(C(1.0,.84,.60), .30)),
+ 'alba': dict(sky=(C(.40,.52,.80), C(.92,.74,.72), C(1.0,.80,.56), .94), glow=[(.34,.315,.34,.085,C(1.0,.74,.42),.62), (.34,.33,.10,.035,C(1.0,.93,.74),.62)], flare=.62,
+              mnt=(C(.64,.56,.68), .42), land=dict(gain=.80, gamma=1.08, tint=C(1.07,.97,.90), sat=.88, haze=(C(1.0,.87,.76), .34), side=.30), bench=dict(gain=.84, tint=C(1.05,.97,.93), sat=.9), stars=0,
+              fog=(C(1.0,.92,.83), .5), rim=(C(1.0,.80,.52), .5)),
  'pomeriggio': dict(sky=(C(.36,.58,.90), C(.62,.78,.95), C(.88,.93,.97), .62), glow=[], flare=.30, mnt_keep=.8,
               mnt=(C(.56,.68,.86), .55), land=dict(gain=1.04, gamma=1.12, tint=C(1.05,1.0,.92), sat=1.18, haze=(C(.86,.92,.98), .10), side=.12), bench=dict(gain=1.03, tint=C(1.03,1.0,.95), sat=1.05), stars=0),
  'tramonto': dict(sky=(C(.30,.38,.68), C(.95,.58,.42), C(1.0,.72,.34), .96), glow=[(.10,.325,.40,.15,C(1.0,.60,.24),.46), (.10,.345,.11,.045,C(1.0,.90,.60),.62)], flare=.60,

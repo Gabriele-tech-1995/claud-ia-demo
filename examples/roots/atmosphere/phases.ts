@@ -126,11 +126,11 @@ export const TOKENS: Record<Phase, Tokens> = {
     ...DAY_UI,
     // vetro satinato avorio dietro i marchi (atmosphere.css, .rs-lockup::before)
     plate: [250, 246, 238, 0.24], plateBlur: 8,
-    sink: [60, 44, 50, 0.16], foot: [255, 242, 234, 0.66], castLen: 1.7, castA: 0.5, cloud: [255, 222, 204, 0.5], fog: [250, 240, 234, 0.6], stars: 0, breeze: 0.6, birds: 0.5, flies: 0,
+    sink: [60, 44, 50, 0.16], foot: [255, 242, 234, 0.66], castLen: 1.7, castA: 0.5, cloud: [255, 212, 180, 0.55], fog: [255, 232, 210, 0.42], stars: 0, breeze: 0.6, birds: 0.5, flies: 0,
     halo: [255, 240, 232, 0.9], mist: [255, 238, 228, 0.62], mistTop: [255, 240, 232, 0.82], mistFar: [255, 232, 222, 0], shadow: [70, 40, 40, 0.5],
-    ground: [232, 216, 204, 1], groundDeep: [222, 204, 194, 1], groundLight: [255, 236, 226, 0.45], stone: 0.45,
-    avBright: 0.97, avSat: 0.95, avWarm: 0.04, avGain: [255, 252, 250, 1], rim: [255, 206, 190, 0.42], aura: [255, 214, 200, 0.2],
-    propBright: 0.86, propSat: 0.85, glow: 0.6, sun: 0.2, rays: 0.15, benchLight: 0.5, pool: [255, 200, 150, 0], vignette: [70, 44, 50, 0.24],
+    ground: [238, 220, 200, 1], groundDeep: [226, 206, 186, 1], groundLight: [255, 232, 206, 0.5], stone: 0.48,
+    avBright: 0.99, avSat: 1, avWarm: 0.14, avGain: [255, 247, 238, 1], rim: [255, 198, 150, 0.62], aura: [255, 204, 170, 0.24],
+    propBright: 0.93, propSat: 0.96, glow: 1, sun: 0.6, rays: 0.38, benchLight: 0.85, pool: [255, 200, 150, 0], vignette: [80, 46, 36, 0.2],
   },
   mattina: {
     ...DAY_UI,
@@ -166,20 +166,20 @@ export const TOKENS: Record<Phase, Tokens> = {
   },
   crepuscolo: {
     ...NIGHT_UI,
-    sink: [18, 14, 40, 0.5], plate: [250, 246, 236, 0.8], plateBlur: 14, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
+    sink: [18, 14, 40, 0.64], plate: [250, 246, 236, 0.8], plateBlur: 14, foot: [24, 22, 46, 0.5], castLen: 1.4, castA: 0.25, cloud: [164, 132, 180, 0.3], fog: [120, 110, 160, 0], stars: 0.45, breeze: 0.5, birds: 0, flies: 1,
     surface: [38, 36, 60, 0.66], panel: [34, 32, 54, 0.97],
     halo: [30, 26, 52, 0.75], mist: [36, 32, 62, 0.5], mistTop: [30, 26, 54, 0.55], mistFar: [36, 32, 62, 0], shadow: [10, 8, 26, 0.7],
     ground: [50, 48, 74, 1], groundDeep: [36, 34, 58, 1], groundLight: [120, 108, 160, 0.22], stone: 0.4,
-    avBright: 0.9, avSat: 0.86, avWarm: 0.02, avGain: [240, 232, 252, 1], rim: [200, 176, 230, 0.2], aura: [150, 130, 200, 0.04],
-    propBright: 0.5, propSat: 0.7, glow: 0.05, sun: 0, rays: 0, benchLight: 0.25, pool: [255, 196, 136, 0.14], vignette: [14, 10, 34, 0.42],
+    avBright: 0.8, avSat: 0.8, avWarm: 0.02, avGain: [224, 214, 250, 1], rim: [226, 190, 236, 0.4], aura: [150, 130, 200, 0.06],
+    propBright: 0.5, propSat: 0.7, glow: 0.05, sun: 0, rays: 0, benchLight: 0.2, pool: [255, 196, 136, 0.24], vignette: [14, 10, 34, 0.42],
   },
   notte: {
     ...NIGHT_UI,
-    sink: [4, 8, 22, 0.62], plate: [250, 246, 236, 0.9], plateBlur: 16, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
+    sink: [4, 8, 22, 0.74], plate: [250, 246, 236, 0.9], plateBlur: 16, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
     halo: [8, 14, 28, 0.8], mist: [10, 18, 36, 0.52], mistTop: [8, 14, 30, 0.55], mistFar: [10, 18, 36, 0], shadow: [0, 4, 14, 0.8],
     ground: [22, 30, 46, 1], groundDeep: [13, 19, 32, 1], groundLight: [70, 92, 140, 0.2], stone: 0.36,
-    avBright: 0.88, avSat: 0.84, avWarm: 0, avGain: [220, 231, 252, 1], rim: [160, 186, 236, 0.14], aura: [120, 150, 220, 0.02],
-    propBright: 0.34, propSat: 0.55, glow: 0, sun: 0, rays: 0, benchLight: 0.12, pool: [255, 198, 140, 0.32], vignette: [2, 6, 20, 0.5],
+    avBright: 0.86, avSat: 0.8, avWarm: 0, avGain: [210, 222, 250, 1], rim: [176, 202, 246, 0.34], aura: [120, 150, 220, 0.04],
+    propBright: 0.34, propSat: 0.55, glow: 0, sun: 0, rays: 0, benchLight: 0.1, pool: [255, 198, 140, 0.4], vignette: [2, 6, 20, 0.5],
   },
 };
 
