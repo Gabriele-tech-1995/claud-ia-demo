@@ -53,7 +53,8 @@ export function registraOffline() {
       }
     };
     // in presentazione subito (chi presenta vuole tutto salvato); per gli altri un attimo dopo il caricamento
-    const attesa = new URLSearchParams(window.location.search).get('presentazione') === '1' ? 0 : 1500;
+    const q = new URLSearchParams(window.location.search);
+    const attesa = q.get('presentazione') === '1' || q.get('palco') === '1' ? 0 : 1500;
     if (document.readyState === 'complete') setTimeout(go, attesa);
     else window.addEventListener('load', () => setTimeout(go, attesa), { once: true });
   });

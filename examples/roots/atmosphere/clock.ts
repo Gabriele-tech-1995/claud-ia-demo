@@ -4,12 +4,14 @@
  *   ?ora=21:30          un orario qualsiasi (anche solo «21»)
  *   ?ora=alba | mattina | pomeriggio | tramonto | crepuscolo | notte   (anche «sera» = tramonto)
  *   ?data=2026-06-21    un altro giorno dell'anno (cambia alba, tramonto e stagione)
+ *   ?palco=1            assetto da palco: senza `?ora=` l'atmosfera resta sul pomeriggio (presentation/palco.ts)
  *   ?atmosfera=prova    pannello di diagnostica: fusi, ore, momenti, stagioni, giornata intera in pochi secondi
  * Niente di tutto questo tocca l'orologio del dispositivo. Il contesto geografico è in `where.ts`.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { sunTimes, type SunTimes } from './sun';
 import { deviceZone, localNow, resolveWhere, validZone, type Where } from './where';
+import { PALCO, palcoAttivo } from '../presentation/palco';
 
 const param = (name: string): string | null => {
   try {
@@ -84,7 +86,8 @@ export function useClock(): Clock {
   const day = chosen ? chosen.toDateString() : local.day;
   const date = useMemo(() => chosen ?? local.date, [day]); // eslint-disable-line react-hooks/exhaustive-deps
   const sun = useMemo(() => sunTimes(date, where.place), [date, where]);
-  const [forced, setForced] = useState<number | null>(() => parseHour(param('ora') ?? '', sun));
+  // sul palco l'ora non segue l'orologio del computer: senza `?ora=` resta sul momento fissato (presentation/palco.ts)
+  const [forced, setForced] = useState<number | null>(() => parseHour(param('ora') ?? (palcoAttivo() ? PALCO.ora : ''), sun));
   useEffect(() => {
     const tick = () => setLocal(localNow(new Date(), where.place));
     tick();

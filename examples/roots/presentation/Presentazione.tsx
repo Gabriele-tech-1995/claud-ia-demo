@@ -20,10 +20,12 @@ import { ROOTS_PHONE } from '../direction/useRegia';
 import type { ClaudiaCue } from '../../../src/config/claudia';
 import { OfflinePanel } from './OfflinePanel';
 import { controllata } from '../offline/offline';
+import { INTRO_SEEN } from '../entrance/session';
+import { palcoAttivo } from './palco';
 
 export const presentazioneAttiva = () => {
   try {
-    return new URLSearchParams(window.location.search).get('presentazione') === '1';
+    return new URLSearchParams(window.location.search).get('presentazione') === '1' || palcoAttivo();
   } catch {
     return false;
   }
@@ -37,6 +39,19 @@ const ANIMAZIONI: Array<{ label: string; cue: ClaudiaCue | 'riposo' }> = [
   { label: 'Spiegazione', cue: 'spiegazione' },
   { label: 'Gesto per il modulo', cue: 'gesto' },
 ];
+
+/**
+ * Rifà l'entrata di Claudia: la pagina si riapre com'è (stessa ora, stessa lingua, stesso pannello) e lei entra
+ * di nuovo dal bordo. Le clip sono già sul dispositivo, quindi riparte subito anche senza rete.
+ */
+function rifaiEntrata() {
+  try {
+    sessionStorage.removeItem(INTRO_SEEN);
+  } catch {
+    /* l'introduzione verrà comunque riproposta */
+  }
+  window.location.reload();
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
@@ -84,7 +99,8 @@ const linguaAttuale = (): Lang => {
 };
 
 export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: AvatarController; regia: Regia | null; clock: Clock; atm: Atmosphere; inside: boolean }) {
-  const [shown, setShown] = useState(true);
+  // sul palco (?palco=1) il pannello parte nascosto: in sala si vede solo la scena, P lo mostra
+  const [shown, setShown] = useState(() => !palcoAttivo());
   // su telefono parte chiuso: la scena resta visibile, si apre con +
   const [open, setOpen] = useState(() => !window.matchMedia?.(ROOTS_PHONE).matches);
   const [status, setStatus] = useState('');
@@ -114,7 +130,8 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.key === 'p' || e.key === 'P') setShown((s) => !s);
-      // 1–7: le sette animazioni anche a pannello nascosto (nell'ordine dei pulsanti)
+      // i numeri: le animazioni anche a pannello nascosto (nell'ordine dei pulsanti); 0 rifà l'entrata
+      if (e.key === '0') return rifaiEntrata();
       const k = Number(e.key);
       if (k >= 1 && k <= ANIMAZIONI.length) animaRef.current(ANIMAZIONI[k - 1].cue);
     };
@@ -224,7 +241,10 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
     } catch {
       /* niente da azzerare */
     }
-    window.location.href = `${window.location.pathname}?presentazione=1`;
+    // si riparte con lo stesso indirizzo: l'assetto scelto (palco, ora, fuso) resta quello
+    const q = new URLSearchParams(window.location.search);
+    if (!palcoAttivo()) q.set('presentazione', '1');
+    window.location.href = `${window.location.pathname}?${q.toString()}`;
   };
 
   if (!shown) return null;
@@ -233,7 +253,7 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
       <div className="pres-head">
         <strong>Presentazione</strong>
         <small>
-          {loaded < avatar.clipNames.length ? `precarico le clip: ${loaded}/${avatar.clipNames.length}` : `clip pronte ${loaded}/${avatar.clipNames.length}`} · P nasconde · 1–7 animazioni
+          {loaded < avatar.clipNames.length ? `precarico le clip: ${loaded}/${avatar.clipNames.length}` : `clip pronte ${loaded}/${avatar.clipNames.length}`} · P nasconde · 1–{ANIMAZIONI.length} animazioni · 0 entrata
         </small>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? '–' : '+'}
@@ -274,6 +294,9 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
                 Interrompi
               </button>
             )}
+            <button type="button" onClick={rifaiEntrata}>
+              Rifai l’entrata
+            </button>
             <button type="button" onClick={azzera}>
               Azzera
             </button>

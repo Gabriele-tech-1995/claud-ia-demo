@@ -20,7 +20,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync(join(ROOT, 'dist-demo'), join(OUT, 'demo'), { recursive: true });
 cpSync(join(ROOT, 'tools', 'evento.mjs'), join(OUT, 'evento.mjs'));
 const versione = /versione ([0-9a-z]+)/.exec(readFileSync(join(OUT, 'demo', 'sw.js'), 'utf8'))?.[1] ?? '?';
-const URL_ = 'http://127.0.0.1:4180/roots/?presentazione=1';
+const URL_ = 'http://127.0.0.1:4180/roots/?palco=1';
 
 writeFileSync(
   join(OUT, 'avvia-mac.command'),
@@ -49,15 +49,26 @@ Avvio
   Windows:  doppio clic su «avvia-windows.bat».
   A mano:   node evento.mjs demo --porta 4180   poi aprire ${URL_}
 
-Si apre la demo in modalità presentazione su http://127.0.0.1:4180. Il pannello «Presentazione» ha la voce
-«Prepara presentazione offline»: premerla una volta (salva tutto anche nel browser, così la demo si riapre
-perfino se il server locale viene chiuso). Quando dice «Pronta anche senza rete», è pronta.
+Si apre la demo nell'assetto da palco (?palco=1) su http://127.0.0.1:4180:
+  - l'atmosfera resta sul pomeriggio qualunque ora segni il computer (per un'altra: aggiungere &ora=mattina,
+    &ora=tramonto, &ora=notte oppure un orario come &ora=10:30);
+  - il pannello «Presentazione» parte nascosto: lo mostra il tasto P.
+Nel pannello c'è «Prepara presentazione offline»: premerlo una volta (salva tutto anche nel browser, così la demo
+si riapre perfino se il server locale viene chiuso). Quando dice «Pronta anche senza rete», è pronta.
+
+Tasti (a pannello nascosto funzionano lo stesso, tranne mentre si scrive in un campo)
+  P        mostra o nasconde il pannello di chi presenta
+  0        rifà l'entrata di Claudia (la pagina si riapre e lei entra di nuovo)
+  1 … 6    Saluto, Riposo, Sguardo di lato, Cenno del capo, Spiegazione, Gesto per il modulo
+  Esc      durante l'entrata: Claudia va subito al suo posto
 
 Consigli per il giorno dell'evento
-  - Provare tutto il giorno prima, su quel computer e con quel browser (Chrome o Edge consigliati).
+  - Provare tutto il giorno prima, su quel computer, con quel browser (Chrome o Edge consigliati) e sullo
+    schermo vero, con la rete staccata.
+  - Schermo intero: F11 su Windows, Ctrl+Cmd+F su Mac.
   - Tenere aperta la finestra del Terminale / del prompt: chiuderla spegne il server locale.
-  - Tasto P: nasconde o mostra il pannello. Tasti 1–7: le animazioni di Claudia.
   - La porta 4180 dev'essere libera; se occupata: node evento.mjs demo --porta 4190 (e aprire quell'indirizzo).
+  - Se qualcosa va storto: tasto 0 (rifà l'entrata) oppure ricaricare la pagina. Riparte dalla copia salvata.
 `,
 );
 console.log(`Copia per l'evento pronta in ${OUT} (versione ${versione}).`);

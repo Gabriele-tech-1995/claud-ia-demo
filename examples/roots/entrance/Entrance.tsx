@@ -15,6 +15,7 @@ import { demoSession, guestSession, introSeen, markIntroSeen } from './session';
 import { measure, offsetAt } from './walk';
 import { RIPRESA } from './ripresa';
 import { useFootHeight } from '../footHeight';
+import { PALCO, palcoAttivo } from '../presentation/palco';
 
 type Stage = 'opening' | 'meeting' | 'invite' | 'ready';
 /** il nome non va mai a capo sul trattino */
@@ -131,7 +132,9 @@ export function Entrance({
     const t0 = performance.now();
     // i 4 s contano dall'apertura della pagina (performance.now() parte dalla navigazione), non dal montaggio:
     // su una rete lenta il codice stesso arriva tardi. Almeno 1,2 s di attesa restano comunque.
-    const deadline = Math.max(ARRIVAL_MS, t0 + 1200);
+    // sul palco la demo gira in locale: l'entrata si aspetta a lungo e la rete non si stima
+    const palco = palcoAttivo();
+    const deadline = palco ? t0 + PALCO.attesaEntrataMs : Math.max(ARRIVAL_MS, t0 + 1200);
     (window as unknown as { __mount?: number }).__mount = Math.round(t0);
     const giveUp = (why: string) => {
       (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'still', why, ms: Math.round(performance.now()) };
@@ -140,7 +143,7 @@ export function Entrance({
     };
     // Prima ancora che la clip cominci ad arrivare, la velocità della rete si legge da come è arrivato il codice
     // della pagina: se nemmeno al triplo di quella velocità l'entrata farebbe in tempo, Claudia compare subito.
-    const slow = slowNetwork(deadline + GRACE_MS - t0);
+    const slow = palco ? 0 : slowNetwork(deadline + GRACE_MS - t0);
     if (slow) {
       const t = window.setTimeout(() => giveUp(`rete lenta (codice a ${slow} kbit/s)`), 0);
       return () => clearTimeout(t);
@@ -169,7 +172,7 @@ export function Entrance({
         seenFrac = frac;
       } else if (now - seenAt >= 1000 && frac > seenFrac) {
         const eta = now + ((1 - frac) / (frac - seenFrac)) * (now - seenAt);
-        if (eta > deadline + GRACE_MS) giveUp('rete lenta (stima)');
+        if (!palco && eta > deadline + GRACE_MS) giveUp('rete lenta (stima)');
       }
     }, 120);
     return () => {
