@@ -72,8 +72,13 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
   ok(fv !== 'none', 'tastiera: fuoco visibile sulla foglia');
   await p.waitForTimeout(450); await p.screenshot({ path: OUT + 'ramo-fuoco-tastiera.png', clip: { x: 300, y: 0, width: 800, height: 260 } }); // (in headless le transizioni avanzano solo disegnando)
   ok(+(await p.evaluate(() => getComputedStyle(document.activeElement.querySelector('.rs-leaf-name')).opacity)) > 0.9, 'con il fuoco compare il nome della lingua');
+  // Dal 20/12 il cambio lingua, quando Claudia è a riposo, è una breve sequenza: la conferma nella lingua nuova
+  // compare subito, la foglia cade, lei la segue con lo sguardo e la pagina cambia lingua al culmine dello sguardo,
+  // in ogni caso entro REGIA.lingua.maxWaitMs (2,7 s). Prima la pagina cambiava all'istante.
   await p.keyboard.press('Enter'); await p.waitForTimeout(120);
-  ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'Invio: la lingua cambia subito (francese), senza aspettare la caduta');
+  ok((await p.locator('.rs-lang-note').innerText()).trim() === SET.fr, 'Invio: la conferma nella lingua nuova (francese) compare subito');
+  await p.waitForFunction(() => document.documentElement.lang === 'fr', null, { timeout: 3200 }).catch(() => undefined);
+  ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'Invio: la pagina passa al francese entro 3 secondi');
   ok((await p.locator('.rs-lang-note').innerText()).trim() === SET.fr && await p.locator('.rs-lang-note[role=status]').count() === 1, 'conferma nella nuova lingua, annunciata (role=status)');
   ok(await p.locator('.rs-falling').count() === 1 && await p.locator('.rs-leaf[lang=fr][data-gone="1"]').count() === 1, 'la foglia si stacca: una sola copia in caduta, il posto sul ramo resta vuoto');
   await p.waitForTimeout(2600); await p.screenshot({ path: OUT + 'ramo-dopo-caduta.png' }); await p.waitForTimeout(200);
@@ -145,10 +150,14 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
     await p.tap('.rs-sprig-close'); await p.waitForTimeout(300);
     ok(await p.locator('.rs-sprig').count() === 0, `${w}px: × chiude senza cambiare lingua`);
     await p.tap('.rs-chip'); await p.waitForTimeout(500);
+    // subito: il rametto si chiude, il punto d'accesso mostra la sigla nuova e compare la conferma nella lingua nuova;
+    // poi la sequenza (Claudia guarda il ramo, la foglia cade, la pagina cambia lingua) si chiude entro 3 secondi
     await p.tap('.rs-sprig button[lang=ru]'); await p.waitForTimeout(150);
-    ok(await p.locator('.rs-sprig').count() === 0 && await p.evaluate(() => document.documentElement.lang) === 'ru', `${w}px: scelta una lingua (russo) il rametto si chiude e la lingua cambia`);
+    ok(await p.locator('.rs-sprig').count() === 0 && (await p.locator('.rs-chip').innerText()).trim().toLowerCase() === 'ru', `${w}px: scelta una lingua (russo) il rametto si chiude e la sigla cambia subito`);
     ok((await p.locator('.rs-lang-note').innerText()).trim() === SET.ru, `${w}px: conferma in russo`);
-    const fall = await p.locator('.rs-falling').count();
+    let fall = 0;
+    for (let i = 0; i < 30 && !(fall === 1 && (await p.evaluate(() => document.documentElement.lang)) === 'ru'); i++) { fall = Math.max(fall, await p.locator('.rs-falling').count()); await p.waitForTimeout(100); }
+    ok(await p.evaluate(() => document.documentElement.lang) === 'ru', `${w}px: la pagina passa al russo entro 3 secondi`);
     ok(fall === 1 && (await p.evaluate(() => getComputedStyle(document.querySelector('.rs-fall')).zIndex)) === '1', `${w}px: una foglia cade, dietro Claudia`);
     await p.close();
   }

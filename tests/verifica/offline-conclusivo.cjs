@@ -92,7 +92,7 @@ async function suona(p, nome, ms = 12000) {
   let prima = null;
   while (Date.now() - t0 < ms) {
     const c = await claudia(p);
-    if (c.clip === nome) {
+    if ([].concat(nome).includes(c.clip)) {
       if (prima !== null && c.progress > prima + 0.02) return true;
       if (prima === null || c.progress < prima) prima = c.progress;
     } else prima = null;
@@ -112,20 +112,21 @@ const conRete = async (ctx, dir) => {
   await ctx.setOffline(false);
   await server(dir);
 };
+// Il pannello del personaggio del 23/12: sei pulsanti. «Riposo» è il riposo vivo, che dal 23/12 alterna lo sguardo
+// di lato e il cenno del capo (la clip col respiro profondo non si usa più): vale una qualsiasi delle due.
 const ANIM = [
   ['Saluto', 'saluto'],
-  ['Riposo', 'riposo'],
+  ['Riposo', ['riposo2', 'ascolto']],
   ['Riposo 2 (sguardo)', 'riposo2'],
-  ['Ascolto', 'ascolto'],
+  ['Cenno del capo', 'ascolto'],
   ['Spiegazione', 'spiegazione'],
-  ['Sorriso', 'sorriso'],
-  ['Errore', 'errore'],
+  ['Gesto per il modulo', 'gesto'],
 ];
 async function tutteLeAnimazioni(p, etichetta) {
   const fatte = [];
   for (const [bottone, clip] of ANIM) {
     await p.getByRole('button', { name: bottone, exact: true }).click();
-    if (await suona(p, clip)) fatte.push(clip);
+    if (await suona(p, clip)) fatte.push([].concat(clip)[0]);
     else ok(false, `${etichetta}: «${bottone}» non parte (${JSON.stringify(await claudia(p))}, ${JSON.stringify(await look(p))}, «${await p.locator('.pres-status').first().innerText()}», contesto perso: ${await p.evaluate(() => { const c = document.querySelector('[data-claudia-avatar] canvas'); const g = c && (c.getContext('webgl2') || c.getContext('webgl')); return g ? g.isContextLost() : 'n/d'; })})`);
     await p.waitForFunction(() => /completata|riposo/i.test(document.querySelector('.pres-status')?.textContent || ''), null, { timeout: 15000 }).catch(() => undefined);
   }
@@ -184,7 +185,7 @@ async function tutteLeAnimazioni(p, etichetta) {
       if ((await plus.innerText()) === '+') await plus.click();
     }
     const fatte = await tutteLeAnimazioni(p, `${n}, senza rete`);
-    ok(fatte.length === 7, `${n}, senza rete: tutte e sette le animazioni partono e scorrono (${fatte.join(', ')})`);
+    ok(fatte.length === ANIM.length, `${n}, senza rete: tutte e sei le animazioni partono e scorrono (${fatte.join(', ')})`);
     const usate = [...new Set(mp4)];
     ok(usate.length >= 8 && usate.every((f) => serie.has(f)), `${n}: clip della serie giusta (${n === 'computer' ? 'HD' : 'telefono'}): ${usate.length} file, tutte dalla cache`);
     // il pannello: momenti, cambio lingua, percorso, tasti
@@ -231,13 +232,13 @@ async function tutteLeAnimazioni(p, etichetta) {
     await p.getByRole('button', { name: 'Verifica di nuovo' }).click();
     await p.waitForFunction(() => document.querySelector('.pres-offline')?.getAttribute('data-pronta') === '1' && /Pronta/.test(document.querySelector('.pres-offline').textContent), null, { timeout: 120000 }).catch(() => undefined);
     ok((await p.locator('.pres-offline').getAttribute('data-pronta')) === '1', `${n}, senza rete: «Verifica di nuovo» riverifica tutto e resta pronta`);
-    // tasti: P nasconde e mostra, 6 = sorriso anche a pannello nascosto
+    // tasti: P nasconde e mostra, 6 = gesto per il modulo anche a pannello nascosto
     await p.keyboard.press('p');
     const nascosto = (await p.locator('.pres').count()) === 0;
     await p.keyboard.press('6');
-    const sorriso = await suona(p, 'sorriso');
+    const sorriso = await suona(p, 'gesto');
     await p.keyboard.press('p');
-    ok(nascosto && sorriso && (await p.locator('.pres').count()) === 1, `${n}, senza rete: tasto P nasconde e mostra il pannello, tasto 6 = sorriso`);
+    ok(nascosto && sorriso && (await p.locator('.pres').count()) === 1, `${n}, senza rete: tasto P nasconde e mostra il pannello, tasto 6 = gesto per il modulo`);
     // percorso completo
     if (n === 'telefono') {
       const plus = p.locator('.pres-head button');
@@ -273,9 +274,9 @@ async function tutteLeAnimazioni(p, etichetta) {
     const imgBuf = fs.readFileSync(path.join(v2, img.u));
     imgBuf[imgBuf.length - 3] ^= 0xff;
     fs.writeFileSync(path.join(v2, img.u), imgBuf);
-    // (b) la clip «errore» della serie HD con un nome nuovo; il codice principale cambia quindi contenuto,
+    // (b) la clip «spiegazione» della serie HD con un nome nuovo; il codice principale cambia quindi contenuto,
     //     ma il nuovo nome ha la stessa lunghezza: codice con lo STESSO nome e la STESSA dimensione
-    const err = M.voci.find((v) => v.t === 'video' && nomeClip(v.u) === 'errore' && hd.has(v.u.split('/').pop()));
+    const err = M.voci.find((v) => v.t === 'video' && nomeClip(v.u) === 'spiegazione' && hd.has(v.u.split('/').pop()));
     const vecchioNome = err.u.split('/').pop();
     const nuovoNome = vecchioNome.replace(/-[^-.]+\.mp4$/, (m) => '-' + 'N'.repeat(m.length - 5) + '.mp4');
     fs.renameSync(path.join(v2, err.u), path.join(v2, 'assets', nuovoNome));
@@ -337,16 +338,16 @@ async function tutteLeAnimazioni(p, etichetta) {
     // nella cache nuova quei file portano l'impronta della v2; le caches sono due (nuova + precedente)
     const chiavi = await Bp.evaluate(() => caches.keys());
     ok(chiavi.filter((k) => k.startsWith('roots-offline-')).sort().join() === [`roots-offline-${M.versione}`, `roots-offline-${V2}`].sort().join(), `restano la versione nuova e la precedente (${chiavi.join(', ')})`);
-    // la scheda A è ancora sulla v1 (codice v1 in memoria): chiede la clip «errore» col NOME VECCHIO, che il server
+    // la scheda A è ancora sulla v1 (codice v1 in memoria): chiede la clip «spiegazione» col NOME VECCHIO, che il server
     // della v2 non ha più → deve arrivare dalla copia della versione precedente, e le altre animazioni restano coerenti
     await A.bringToFront(); // (una scheda in secondo piano ha i video in pausa, come in un browser vero)
     const fatteA = await tutteLeAnimazioni(A, 'scheda vecchia, con rete');
-    ok(fatteA.length === 7, `scheda rimasta sulla versione precedente, con rete: tutte e sette le animazioni (${fatteA.join(', ')}), «errore» dal file vecchio`);
+    ok(fatteA.length === ANIM.length, `scheda rimasta sulla versione precedente, con rete: tutte e sei le animazioni (${fatteA.join(', ')}), «spiegazione» dal file vecchio`);
     // e senza rete, entrambe le schede
     await senzaRete(ctx);
     failed.length = 0;
     const fatteA2 = await tutteLeAnimazioni(A, 'scheda vecchia, senza rete');
-    ok(fatteA2.length === 7, `scheda sulla versione precedente, senza rete: tutte e sette le animazioni`);
+    ok(fatteA2.length === ANIM.length, `scheda sulla versione precedente, senza rete: tutte e sei le animazioni`);
     for (const f of ['alba', 'notte', 'mattina']) {
       await A.locator('.atm-debug button', { hasText: new RegExp(`^${f}$`, 'i') }).first().click();
       await A.waitForTimeout(400);
@@ -354,7 +355,7 @@ async function tutteLeAnimazioni(p, etichetta) {
     await Bp.bringToFront();
     await Bp.waitForFunction(() => window.__claudia?.().state === 'IDLE', null, { timeout: 20000 }).catch(() => undefined);
     const fatteB = await tutteLeAnimazioni(Bp, 'scheda nuova, senza rete');
-    ok(fatteB.length === 7, `scheda sulla versione nuova, senza rete: tutte e sette le animazioni («errore» col nome nuovo)`);
+    ok(fatteB.length === ANIM.length, `scheda sulla versione nuova, senza rete: tutte e sei le animazioni («spiegazione» col nome nuovo)`);
     await Bp.reload();
     await Bp.waitForTimeout(7000);
     const rB = await look(Bp);

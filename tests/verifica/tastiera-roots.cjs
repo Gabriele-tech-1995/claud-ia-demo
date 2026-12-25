@@ -28,11 +28,20 @@ const res = []; const ok = (c, m) => res.push(`${c ? 'PASS' : 'FAIL'}  ${m}`);
     await p.evaluate(() => document.getElementById('kb').remove());
     await p.keyboard.type('giulia@example.com'); await p.keyboard.press('Enter'); await p.keyboard.type('x'); await p.keyboard.press('Enter');
     await p.waitForSelector('.cc', { timeout: 9000 }); await p.waitForTimeout(6000);
-    const b2 = await p.evaluate(() => ['.cmd', '.stage', '.th-figure', '.cc-tools'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)).join());
+    // Casella, messaggi e Claudia non devono muoversi. La barra dei comandi in fondo invece, per decisione del
+    // 24/12, si ritira mentre si scrive (lascia lo spazio alla tastiera) e torna quando si smette: si verifica a parte.
+    const fermi = () => p.evaluate(() => ['.cmd', '.stage', '.th-figure'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)).join());
+    const barra = () => p.evaluate(() => getComputedStyle(document.querySelector('.cc-tools')).display !== 'none');
+    const b2 = await fermi();
+    const barraPrima = await barra();
     const cmd = await pos('.cmd');
     await p.tap('.cmd-bar input'); await p.waitForTimeout(800);
-    const a2 = await p.evaluate(() => ['.cmd', '.stage', '.th-figure', '.cc-tools'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)).join());
+    const a2 = await fermi();
     ok(b2 === a2, `${name}: dentro, toccando la barra non si muove nulla`);
+    const barraScrivendo = await barra();
+    await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(300);
+    ok(barraPrima && !barraScrivendo && (await barra()), `${name}: dentro, i comandi in fondo si ritirano mentre si scrive e tornano dopo`);
+    await p.tap('.cmd-bar input'); await p.waitForTimeout(500);
     ok(cmd[1] <= kbLine, `${name}: dentro, barra per scrivere sopra la tastiera (finisce a ${cmd[1]}, tastiera da ${kbLine})`);
     await p.keyboard.type('Cosa contiene OLife?');
     await p.evaluate((k) => { const d = document.createElement('div'); d.id = 'kb'; d.style.cssText = `position:fixed;left:0;right:0;top:${k}px;bottom:0;z-index:99999;background:#cfd3d8;display:grid;place-items:center;font:600 14px system-ui;color:#333;pointer-events:none`; d.textContent = 'TASTIERA'; document.body.appendChild(d); }, kbLine);
