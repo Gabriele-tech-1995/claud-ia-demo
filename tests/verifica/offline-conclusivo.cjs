@@ -138,20 +138,28 @@ async function tutteLeAnimazioni(p, etichetta) {
   fs.mkdirSync(OUT, { recursive: true });
   const DIST = path.join(ROOT, 'dist-demo');
   const M = manifesto(DIST);
-  // le due serie di clip: per ogni nome, la più pesante è quella HD
+  // Le serie di clip. Dal 23/12 l'entrata ha due riprese (telefono e computer), ciascuna in due qualità: per ogni
+  // nome (con «entrata-computer» distinta da «entrata») la più pesante è quella HD.
   const clipVoci = M.voci.filter((v) => v.t === 'video');
-  const nomeClip = (u) => u.split('/').pop().split('-')[0];
-  const hd = new Set();
-  const tel = new Set();
+  const nomeClip = (u) => u.split('/').pop().replace(/-[^-]+\.mp4$/, '');
+  const qualita = new Map(); // file → 'hd' | '720'
   for (const n of new Set(clipVoci.map((v) => nomeClip(v.u)))) {
     const [a, b2] = clipVoci.filter((v) => nomeClip(v.u) === n).sort((x, y) => y.b - x.b);
-    hd.add(a.u.split('/').pop());
-    tel.add(b2.u.split('/').pop());
+    qualita.set(a.u.split('/').pop(), 'hd');
+    qualita.set(b2.u.split('/').pop(), '720');
   }
+  /** la serie è giusta se: una sola qualità per tutte le clip, un solo file per nome, e l'entrata nella ripresa di questo schermo */
+  const serieGiusta = (usate, ripresa, soloHd) => {
+    const q = new Set(usate.map((f) => qualita.get(f)));
+    const nomi = usate.map((f) => nomeClip(f));
+    const entrata = ripresa === 'computer' ? 'entrata-computer' : 'entrata';
+    const altra = ripresa === 'computer' ? 'entrata' : 'entrata-computer';
+    return q.size === 1 && !q.has(undefined) && (!soloHd || q.has('hd')) && new Set(nomi).size === nomi.length && nomi.includes(entrata) && !nomi.includes(altra);
+  };
   await server(DIST);
 
   // ── 1 + 2. entrata, sette animazioni, diagnostica e pannello: tutto senza rete, computer (HD) e telefono ──
-  for (const [n, opts, serie] of process.env.SOLO === 'aggiornamento' ? [] : [['computer', DESK, hd], ['telefono', TEL, tel]]) {
+  for (const [n, opts] of process.env.SOLO === 'aggiornamento' ? [] : [['computer', DESK], ['telefono', TEL]]) {
     const { ctx, errs, failed, mp4 } = await profilo(`anim-${n}`, opts);
     let p = await ctx.newPage();
     await p.goto(B + '/roots/?presentazione=1');
@@ -188,7 +196,7 @@ async function tutteLeAnimazioni(p, etichetta) {
     ok(fatte.length === ANIM.length, `${n}, senza rete: tutte e sei le animazioni partono e scorrono (${fatte.join(', ')})`);
     const usate = [...new Set(mp4)];
     // la libreria del 23/12 ha sette clip (prima erano di più): devono passare tutte, e tutte della serie giusta
-    ok(usate.length >= 7 && usate.every((f) => serie.has(f)), `${n}: clip della serie giusta (${n === 'computer' ? 'HD' : 'telefono'}): ${usate.length} file, tutte dalla cache`);
+    ok(usate.length >= 7 && serieGiusta(usate, n, n === 'computer'), `${n}: clip della serie giusta (${n === 'computer' ? 'HD, ripresa per computer' : 'ripresa per telefono'}, qualità ${qualita.get(usate[0])}): ${usate.length} file, tutte dalla cache`);
     // il pannello: momenti, cambio lingua, percorso, tasti
     for (const b of ['Stormo', 'Folata', 'Stella cadente']) await p.getByRole('button', { name: b, exact: true }).click();
     await p.waitForTimeout(800);
@@ -278,7 +286,7 @@ async function tutteLeAnimazioni(p, etichetta) {
     fs.writeFileSync(path.join(v2, img.u), imgBuf);
     // (b) la clip «spiegazione» della serie HD con un nome nuovo; il codice principale cambia quindi contenuto,
     //     ma il nuovo nome ha la stessa lunghezza: codice con lo STESSO nome e la STESSA dimensione
-    const err = M.voci.find((v) => v.t === 'video' && nomeClip(v.u) === 'spiegazione' && hd.has(v.u.split('/').pop()));
+    const err = M.voci.find((v) => v.t === 'video' && nomeClip(v.u) === 'spiegazione' && qualita.get(v.u.split('/').pop()) === 'hd');
     const vecchioNome = err.u.split('/').pop();
     const nuovoNome = vecchioNome.replace(/-[^-.]+\.mp4$/, (m) => '-' + 'N'.repeat(m.length - 5) + '.mp4');
     fs.renameSync(path.join(v2, err.u), path.join(v2, 'assets', nuovoNome));
