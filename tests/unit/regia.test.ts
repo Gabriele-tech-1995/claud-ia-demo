@@ -129,11 +129,11 @@ async function main() {
       (l.host as RegiaHost).preload = (n) => (chieste.push(...n), Promise.resolve());
       ok((await l.regia.positivo()) === 'dropped' && l.host.played.length === 0, 'rete lenta: clip non scaricata per intero → il gesto non parte');
       ok(chieste.includes('ascolto'), 'rete lenta: la clip viene messa in scarico');
-      pronte.add('ascolto');
-      l.advance(8000);
-      void l.regia.positivo();
-      await tick();
-      ok(l.host.played[0] === 'ascolto', 'rete lenta: a clip scaricata il gesto parte');
+      // rete normale: la clip arriva mentre la si aspetta e il gesto parte lo stesso, con un attimo di ritardo
+      (l.host as RegiaHost).preload = (n) => new Promise((r) => setTimeout(() => (n.forEach((x) => pronte.add(x)), r()), 30));
+      void l.regia.risposta();
+      await wait(80);
+      ok(l.host.played[0] === 'spiegazione', 'rete normale: la clip arriva durante l\u2019attesa e il gesto parte');
       l.regia.dispose();
     }
     const r = setup({ reduced: true });

@@ -167,9 +167,13 @@ const entra = async (p) => {
         await stop();
         const o = await ctx.newPage();
         await o.goto(B + '/roots/').catch(() => undefined);
-        await o.waitForTimeout(6000);
+        // dal 23/12 l'entrata dura 7,8 s e il modulo si scopre col gesto che la segue: a 6 s lei sta ancora
+        // camminando. Si aspetta che il modulo sia scoperto (al più 15 s) e si chiede anche che l'entrata sia
+        // stata quella vera, camminata, non la comparsa da ferma.
+        await o.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined);
         const so = await look(o);
-        ok(so.clear === '1' && !so.fallback && so.claudia?.clip, `${n}, senza rete dopo 3 visite: la demo si riapre, Claudia animata (clip ${so.claudia?.clip}), accesso visibile`);
+        const arrivo = await o.evaluate(() => window.__arrivo?.kind);
+        ok(so.clear === '1' && !so.fallback && so.claudia?.clip && arrivo === 'walk', `${n}, senza rete dopo 3 visite: la demo si riapre, Claudia entra camminando (arrivo ${arrivo}, clip ${so.claudia?.clip}), accesso visibile`);
         const dentro = await entra(o);
         await o.waitForTimeout(4000);
         ok(dentro, `${n}, senza rete: accesso dimostrativo e conversazione funzionano`);
@@ -251,7 +255,8 @@ const entra = async (p) => {
     }
     await p.setViewportSize(TEL.viewport);
     await p.reload();
-    await p.waitForTimeout(8000);
+    // come sopra: si aspetta la fine di entrata e gesto (modulo scoperto), non un tempo fisso
+    await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined);
     const st2 = await look(p);
     ok(st2.clear === '1' && !st2.fallback && st2.claudia?.clip, `senza rete, formato telefono dopo ricarica: clip per telefono (${st2.claudia?.clip})`);
     const veri = failed.filter((u) => !u.includes('/__byte'));

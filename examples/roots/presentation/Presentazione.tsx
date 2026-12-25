@@ -19,7 +19,7 @@ import type { Regia } from '../direction/Regia';
 import { ROOTS_PHONE } from '../direction/useRegia';
 import type { ClaudiaCue } from '../../../src/config/claudia';
 import { OfflinePanel } from './OfflinePanel';
-import { controllata } from '../offline/offline';
+import { controllata, preparaOffline, statoOffline } from '../offline/offline';
 import { INTRO_SEEN } from '../entrance/session';
 import { palcoAttivo } from './palco';
 
@@ -107,6 +107,33 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
   const [loaded, setLoaded] = useState(0);
   const run = useRef(0);
   const [running, setRunning] = useState(false);
+
+  // Assetto da palco: la copia per funzionare senza rete si completa da sola, senza che nessuno debba aprire il
+  // pannello e premere «Prepara». Parte dopo l'entrata (non le toglie banda) e riprova quando la rete torna.
+  useEffect(() => {
+    if (!palcoAttivo()) return;
+    let vivo = true;
+    let inCorso = false;
+    const completa = async () => {
+      if (!vivo || inCorso || !navigator.onLine) return;
+      inCorso = true;
+      try {
+        await controllata(8000);
+        const s = await statoOffline();
+        if (vivo && s && s.archiviazione && s.presenti < s.totale) await preparaOffline(() => undefined);
+      } catch {
+        /* si riprova al prossimo ritorno della rete */
+      }
+      inCorso = false;
+    };
+    const t = window.setTimeout(completa, 12000);
+    window.addEventListener('online', completa);
+    return () => {
+      vivo = false;
+      window.clearTimeout(t);
+      window.removeEventListener('online', completa);
+    };
+  }, []);
 
   // in sala si precarica TUTTO, esplicitamente: il contatore conta solo le clip arrivate per intero
   // (riproducibili senza attese di rete), ed è leggibile anche da codice in window.__presentazione

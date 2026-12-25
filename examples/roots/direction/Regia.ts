@@ -29,6 +29,8 @@ export const REGIA = {
   accesso: { recentMs: 30000, waitMs: 6000 },
   sorriso: { cooldownMs: 25000 },
   spiegazione: { cooldownMs: 0 },
+  /** quanto si aspetta una clip non ancora scaricata per intero prima di rinunciare al gesto (ms) */
+  attesaClipMs: 1800,
   errore: { cooldownMs: 8000 },
   /** cambio lingua: la lingua cambia quando lo sguardo è al culmine, e in ogni caso entro maxWaitMs */
   lingua: { maxWaitMs: 2700, commitAfterPeak: 0.35 },
@@ -247,15 +249,27 @@ export class Regia {
       this.note(`${cue}: no (troppo presto dopo il precedente)`);
       return Promise.resolve('dropped');
     }
-    // Un gesto la cui clip non è ancora arrivata per intero non parte: su una rete lenta andrebbe a scatti.
-    // Intanto la si scarica, così il prossimo c'è. (I comandi di chi presenta partono comunque.)
+    // Un gesto la cui clip non è ancora arrivata per intero non parte subito: su una rete lenta andrebbe a
+    // scatti. La si scarica e le si dà un momento (`REGIA.attesaClipMs`): su una rete normale arriva in tempo e
+    // il gesto parte lo stesso; se non arriva si rinuncia, e la prossima volta c'è. (Chi presenta non aspetta.)
     const clip = CLAUDIA_CUE_RULES[cue]?.clip;
     if (!force && typeof clip === 'string' && this.host.isBuffered && !this.host.isBuffered(clip)) {
-      void this.host.preload?.([clip]).catch(() => undefined);
-      this.note(`${cue}: no (la clip non è ancora arrivata)`);
-      return Promise.resolve('dropped');
+      this.last[cue] = t;
+      const arrivo = this.host.preload?.([clip]).catch(() => undefined) ?? Promise.resolve();
+      return Promise.race([arrivo, this.sleep(REGIA.attesaClipMs)]).then(() => {
+        if (this.closed || !this.host.isBuffered?.(clip)) {
+          this.last[cue] = -Infinity; // non è partito: nessuna pausa da rispettare
+          this.note(`${cue}: no (la clip non è ancora arrivata)`);
+          return 'dropped' as CueOutcome;
+        }
+        return this.avvia(cue, ttlMs);
+      });
     }
     this.last[cue] = t;
+    return this.avvia(cue, ttlMs);
+  }
+
+  private avvia(cue: ClaudiaCue, ttlMs?: number): Promise<CueOutcome> {
     // l'entrata (camminata e saluto d'arrivo) è una sola sequenza: un gesto chiesto mentre è in corso (l'accesso
     // ora compare prima che lei arrivi) parte quando lei è al suo posto, invece di interromperla a metà
     if (this.inEntrata()) {

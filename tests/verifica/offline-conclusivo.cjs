@@ -187,7 +187,8 @@ async function tutteLeAnimazioni(p, etichetta) {
     const fatte = await tutteLeAnimazioni(p, `${n}, senza rete`);
     ok(fatte.length === ANIM.length, `${n}, senza rete: tutte e sei le animazioni partono e scorrono (${fatte.join(', ')})`);
     const usate = [...new Set(mp4)];
-    ok(usate.length >= 8 && usate.every((f) => serie.has(f)), `${n}: clip della serie giusta (${n === 'computer' ? 'HD' : 'telefono'}): ${usate.length} file, tutte dalla cache`);
+    // la libreria del 23/12 ha sette clip (prima erano di più): devono passare tutte, e tutte della serie giusta
+    ok(usate.length >= 7 && usate.every((f) => serie.has(f)), `${n}: clip della serie giusta (${n === 'computer' ? 'HD' : 'telefono'}): ${usate.length} file, tutte dalla cache`);
     // il pannello: momenti, cambio lingua, percorso, tasti
     for (const b of ['Stormo', 'Folata', 'Stella cadente']) await p.getByRole('button', { name: b, exact: true }).click();
     await p.waitForTimeout(800);
@@ -250,7 +251,8 @@ async function tutteLeAnimazioni(p, etichetta) {
     await p.screenshot({ path: `${OUT}conclusivo-${n}-senza-rete.jpg`, type: 'jpeg', quality: 70 });
     // «Azzera» ricarica la pagina: anche questo senza rete
     await p.getByRole('button', { name: 'Azzera' }).click();
-    await p.waitForTimeout(7000);
+    await p.waitForTimeout(1500);
+    await p.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined); // entrata (7,8 s) e gesto: il modulo si scopre dopo, non a tempo fisso
     const az = await look(p);
     ok(az.clear === '1' && (await p.locator('.pres').count()) === 1 && !(await p.content()).includes('Nessuna connessione'), `${n}, senza rete: «Azzera» ricarica la demo con il pannello`);
     const veri = failed.filter((u) => !u.includes('__byte'));
@@ -357,7 +359,7 @@ async function tutteLeAnimazioni(p, etichetta) {
     const fatteB = await tutteLeAnimazioni(Bp, 'scheda nuova, senza rete');
     ok(fatteB.length === ANIM.length, `scheda sulla versione nuova, senza rete: tutte e sei le animazioni («spiegazione» col nome nuovo)`);
     await Bp.reload();
-    await Bp.waitForTimeout(7000);
+    await Bp.waitForFunction(() => document.querySelector('.th')?.dataset.clear === '1', null, { timeout: 15000 }).catch(() => undefined); // entrata (7,8 s) e gesto: il modulo si scopre dopo, non a tempo fisso
     const rB = await look(Bp);
     ok(rB.clear === '1' && !rB.fallback, 'scheda nuova ricaricata senza rete: versione nuova completa');
     const veri = failed.filter((u) => !u.includes('__byte'));
