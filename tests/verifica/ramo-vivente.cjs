@@ -77,10 +77,12 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
   // in ogni caso entro REGIA.lingua.maxWaitMs (2,7 s). Prima la pagina cambiava all'istante.
   await p.keyboard.press('Enter'); await p.waitForTimeout(120);
   ok((await p.locator('.rs-lang-note').innerText()).trim() === SET.fr, 'Invio: la conferma nella lingua nuova (francese) compare subito');
+  // la caduta si controlla mentre avviene (dura meno dell'attesa del cambio di lingua)
+  await p.waitForSelector('.rs-falling', { timeout: 1500 }).catch(() => undefined);
+  ok(await p.locator('.rs-falling').count() === 1 && await p.locator('.rs-leaf[lang=fr][data-gone="1"]').count() === 1, 'la foglia si stacca: una sola copia in caduta, il posto sul ramo resta vuoto');
   await p.waitForFunction(() => document.documentElement.lang === 'fr', null, { timeout: 3200 }).catch(() => undefined);
   ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'Invio: la pagina passa al francese entro 3 secondi');
   ok((await p.locator('.rs-lang-note').innerText()).trim() === SET.fr && await p.locator('.rs-lang-note[role=status]').count() === 1, 'conferma nella nuova lingua, annunciata (role=status)');
-  ok(await p.locator('.rs-falling').count() === 1 && await p.locator('.rs-leaf[lang=fr][data-gone="1"]').count() === 1, 'la foglia si stacca: una sola copia in caduta, il posto sul ramo resta vuoto');
   await p.waitForTimeout(2600); await p.screenshot({ path: OUT + 'ramo-dopo-caduta.png' }); await p.waitForTimeout(200);
   ok(await p.locator('.rs-falling').count() === 0 && await p.locator('.rs-leaf[lang=fr][data-gone="0"]').count() === 1, 'dopo la caduta la foglia scompare e una nuova ricresce sul ramo');
   // tutte le lingue, conferme
