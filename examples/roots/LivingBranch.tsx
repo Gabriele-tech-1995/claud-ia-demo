@@ -232,6 +232,14 @@ export function LivingBranch({ lang, setLang, t, regia, chipLabel }: { lang: Lan
         setOpen(false);
         chip.current?.focus({ preventScroll: true });
       }
+      // finestra modale: il Tab gira tra i suoi comandi e non esce sulla pagina dietro
+      if (e.key === 'Tab' && panel.current) {
+        const all = Array.from(panel.current.querySelectorAll<HTMLElement>('button:not([disabled])'));
+        if (!all.length) return;
+        const at = all.indexOf(document.activeElement as HTMLElement);
+        e.preventDefault();
+        all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus({ preventScroll: true });
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

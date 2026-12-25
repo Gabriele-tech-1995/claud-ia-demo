@@ -778,3 +778,16 @@
   .rs-tree:has(.rs-leaf:hover, .rs-leaf:focus-visible) .rs-leaf:not(:hover):not(:focus-visible) .rs-leaf-code { opacity: 0.18; }
   .rs-leaf:hover .rs-leaf-name, .rs-leaf:focus-visible .rs-leaf-name { padding: 1px 6px; border-radius: 6px; background: rgba(253, 246, 230, 0.82); }
 }
+
+/* ═════════ accessibilità (26/12) ═════════
+   Il saluto e il titolo ricevono il fuoco da programma (ingresso in chat, ritorno all'accesso): nessun contorno,
+   non sono comandi. Lo zoom con le dita è libero; il doppio tocco non ingrandisce (i tasti restano immediati). */
+.th--roots :is(.cc-hello, .th-say):focus { outline: none; }
+html { touch-action: manipulation; }
+
+/* ═════════ schermi bassi (26/12) ═════════
+   Su telefoni bassi e in orizzontale il modulo «Crea un account» è più alto dello spazio: la colonna scorre già,
+   ma il taglio era netto e non si capiva che sotto c'era altro. Il bordo inferiore ora sfuma. Nient'altro cambia. */
+@media (max-aspect-ratio: 3/2) and (max-height: 700px), (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  .th--roots[data-view='entrance'] .th-col { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); scroll-padding-bottom: 28px; overscroll-behavior: contain; }
+}

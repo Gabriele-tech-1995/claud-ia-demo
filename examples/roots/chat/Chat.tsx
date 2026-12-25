@@ -83,6 +83,13 @@ export function Chat({
   const [viewId, setViewId] = useState<number | null>(null);
   // «nuova chat»: la schermata torna pulita (saluto e casella), i messaggi di prima restano nella cronologia
   const [fresh, setFresh] = useState(false);
+  // all'ingresso in chat il fuoco va sul saluto (non sulla casella: su telefono aprirebbe la tastiera): chi usa la
+  // tastiera o un lettore di schermo riparte da qui invece che dall'inizio della pagina
+  const helloRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.isConnected) helloRef.current?.focus({ preventScroll: true });
+  }, []);
   const [menu, setMenu] = useState<null | 'account' | 'lang' | 'history'>(null);
   // Esc chiude cronologia e menu e riporta il fuoco sul pulsante che li aveva aperti; la cronologia, aperta,
   // porta il fuoco sul suo pulsante di chiusura (chi usa la tastiera ci entra subito)
@@ -100,7 +107,22 @@ export function Chat({
       return;
     }
     lastMenu.current = menu;
+    // menu aperto da tastiera o no: il fuoco entra sulla voce attiva (o sulla prima), e le frecce scorrono le voci
+    const items = () => Array.from(document.querySelectorAll<HTMLElement>('.cc .pop [role^="menuitem"]'));
+    if (menu !== 'history') requestAnimationFrame(() => (items().find((el) => el.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus({ preventScroll: true }));
     const onKey = (e: KeyboardEvent) => {
+      const step: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+      if (menu !== 'history' && (e.key in step || e.key === 'Home' || e.key === 'End')) {
+        const all = items();
+        if (!all.length) return;
+        e.preventDefault();
+        const at = all.indexOf(document.activeElement as HTMLElement);
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (at + step[e.key] + all.length) % all.length;
+        all[next].focus({ preventScroll: true });
+        return;
+      }
+      // Tab esce dal menu: il menu si chiude, così il fuoco non resta su una voce nascosta
+      if (e.key === 'Tab' && menu !== 'history') return void setMenu(null);
       if (e.key !== 'Escape') return;
       e.preventDefault();
       const was = menu;
@@ -284,7 +306,7 @@ export function Chat({
 
       {/* colonna: saluto, l'ultimo messaggio scritto con l'avviso, e sotto la casella per scrivere */}
       <div className="cc-main">
-        <h1 className="cc-hello" aria-label={`${hello} ${invite}`}>
+        <h1 className="cc-hello" aria-label={`${hello} ${invite}`} ref={helloRef} tabIndex={-1}>
           {session.name ? (
             <>
               {h.before},{' '}

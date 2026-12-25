@@ -399,6 +399,19 @@ function initial(): Lang {
   return 'it';
 }
 
+/** la descrizione di Claudia per i lettori di schermo, nella lingua della pagina (segue <html lang>) */
+export function useAvatarLabel() {
+  const read = () => DICT[(LANGS.find((l) => l.code === document.documentElement.lang)?.code ?? 'it') as Lang].ai;
+  const [label, setLabel] = useState(read);
+  useEffect(() => {
+    const mo = new MutationObserver(() => setLabel(read()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    setLabel(read());
+    return () => mo.disconnect();
+  }, []);
+  return label;
+}
+
 export function useLocale() {
   const [lang, setLangState] = useState<Lang>(initial);
   useEffect(() => {

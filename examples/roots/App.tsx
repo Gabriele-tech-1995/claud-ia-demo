@@ -7,6 +7,7 @@
  */
 import { useLightMode } from './perf';
 import { useGrandeSchermo } from './grandeSchermo';
+import { useAvatarLabel } from './entrance/locales';
 import './grande-schermo.css';
 import { creaRegiaRiposo, regiaRiposoAttiva } from './direction/riposoAttivo';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -50,6 +51,7 @@ if (regiaRiposoAttiva()) claudiaConfig.choreography = { ...claudiaConfig.choreog
 
 export function App() {
   useGrandeSchermo();
+  const avatarLabel = useAvatarLabel();
   const avatar = useAvatarController(claudiaConfig, { lazyStrategy: 'idle' });
   useEffect(() => avatar.on('clipend', (e) => void (e.name === 'spiegazione' && (fineRisposta = performance.now()))), [avatar]);
   useEffect(() => avatar.on('clipstart', (e) => void (e.name === 'ascolto' && (ultimoCenno = performance.now()))), [avatar]);
@@ -129,7 +131,7 @@ export function App() {
         <div className="th-figure">
           {/* durante l'entrata questo livello segue i passi della clip (entrance/walk.ts) */}
           <div className="rs-walk">
-            <ClaudiaAvatar controller={avatar} fallbackSrc={CLAUDIA_FALLBACK_SRC} posterWhileLoading={still} style={{ width: '100%', height: '100%' }} />
+            <ClaudiaAvatar controller={avatar} ariaLabel={avatarLabel} fallbackSrc={CLAUDIA_FALLBACK_SRC} posterWhileLoading={still} style={{ width: '100%', height: '100%' }} />
           </div>
         </div>
       </Scene>

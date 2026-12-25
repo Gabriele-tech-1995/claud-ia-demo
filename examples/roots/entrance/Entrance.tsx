@@ -135,6 +135,13 @@ export function Entrance({
   const aiNote = useRef<HTMLParagraphElement>(null);
   useFootHeight(aiNote, '--ai-h');
   const insideRef = useRef(false);
+  // tornando qui dopo l'uscita dalla chat il fuoco va sul titolo dell'accesso, non in cima alla pagina
+  const sayRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!here) return;
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.isConnected) sayRef.current?.focus({ preventScroll: true });
+  }, [here]);
   const leaving = useRef(false);
   const quiet = useRef(0);
 
@@ -505,7 +512,7 @@ export function Entrance({
         className="th-col"
         ref={col}
       >
-        <section className="th-say" aria-live="polite">
+        <section className="th-say" aria-live="polite" ref={sayRef} tabIndex={-1}>
           {crossing ? (
             <h1 key="cross" className="th-h1--small">
               <span className="th-line">
