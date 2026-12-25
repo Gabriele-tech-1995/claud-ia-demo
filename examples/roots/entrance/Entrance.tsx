@@ -113,12 +113,23 @@ export function Entrance({
   const geo = useRef({ edge: 0, k: 1 });
   const walking = useRef(false);
   const [walkingNow, setWalkingNow] = useState(false); // per «Salta» ed Esc anche durante la camminata
-  const [clear, setClear] = useState(here); // ha finito di entrare: titolo e accesso possono comparire
-  const [inside, setInside] = useState(here); // Claudia è salita oltre l'orizzonte
+  // Rete lenta, vista da come è arrivato il codice della pagina: se nemmeno al triplo di quella velocità l'entrata
+  // farebbe in tempo, Claudia compare subito al suo posto. Si decide qui, al primo disegno, e non un attimo dopo:
+  // altrimenti la scena si disporrebbe per l'entrata e subito si ridisporrebbe (era lo spostamento all'apertura).
+  const [stillAtStart] = useState(() => {
+    if (here || prefersReduced()) return !here;
+    if (palcoAttivo()) return false; // sul palco la demo gira in locale: la rete non si stima
+    const t0 = performance.now();
+    const slow = slowNetwork(Math.max(ARRIVAL_MS, t0 + 1200) + GRACE_MS - t0);
+    if (slow) (window as unknown as { __arrivo?: unknown }).__arrivo = { kind: 'still', why: `rete lenta (codice a ${slow} kbit/s)`, ms: Math.round(t0) };
+    return slow > 0;
+  });
+  const [clear, setClear] = useState(here || stillAtStart); // ha finito di entrare: titolo e accesso possono comparire
+  const [inside, setInside] = useState(here || stillAtStart); // Claudia è salita oltre l'orizzonte
   // come arriva Claudia: con la sua entrata ('walk') o già al suo posto, ferma nella posa neutra ('still').
   // L'entrata parte solo se la clip è arrivata per intero entro ARRIVAL_MS e la persona non ha ancora toccato nulla:
   // mai un'entrata a scatti, tagliata dal bordo, o in ritardo dopo che si è cominciato a usare la pagina.
-  const [arrival, setArrival] = useState<'wait' | 'walk' | 'still'>(() => (here ? 'walk' : prefersReduced() ? 'still' : 'wait'));
+  const [arrival, setArrival] = useState<'wait' | 'walk' | 'still'>(() => (here ? 'walk' : stillAtStart ? 'still' : 'wait'));
   const root = world;
   const col = useRef<HTMLElement>(null);
   const aiNote = useRef<HTMLParagraphElement>(null);
@@ -141,13 +152,6 @@ export function Entrance({
       avatar.cancelLoad('entrata'); // la banda va al riposo e al saluto
       setArrival('still');
     };
-    // Prima ancora che la clip cominci ad arrivare, la velocità della rete si legge da come è arrivato il codice
-    // della pagina: se nemmeno al triplo di quella velocità l'entrata farebbe in tempo, Claudia compare subito.
-    const slow = palco ? 0 : slowNetwork(deadline + GRACE_MS - t0);
-    if (slow) {
-      const t = window.setTimeout(() => giveUp(`rete lenta (codice a ${slow} kbit/s)`), 0);
-      return () => clearTimeout(t);
-    }
     const touched = () => giveUp('interazione');
     const opts = { capture: true, once: true } as const;
     window.addEventListener('pointerdown', touched, opts);
@@ -240,6 +244,7 @@ export function Entrance({
   // senza entrata: Claudia è subito al suo posto, nella posa neutra; poi il riposo (o niente, col movimento ridotto)
   useEffect(() => {
     if (arrival !== 'still' || here) return;
+    avatar.cancelLoad('entrata'); // la banda va al riposo e al saluto (se si è già rinunciato, non fa nulla)
     markIntroSeen();
     setInside(true);
     setClear(true);
@@ -477,11 +482,20 @@ export function Entrance({
     return () => clearTimeout(id);
   }, []);
 
-  // lo stato di questa vista diventa attributi sulla radice del mondo. Prima del disegno (useLayoutEffect): la scena
-  // si dispone in base a questi attributi, e applicarli dopo il primo disegno la faceva spostare all'apertura
+  // lo stato di questa vista diventa attributi sulla radice del mondo. La scena si dispone in base a questi
+  // attributi: applicarli dopo il primo disegno la faceva spostare all'apertura. Prima del disegno si scrivono
+  // quindi direttamente sull'elemento (costa nulla); lo stato di App si allinea subito dopo, come sempre.
+  // (Aggiornare lo stato già qui obbligherebbe la pagina a preparare anche l'avatar prima di disegnarsi.)
+  const scene = { stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, at, clear: clear ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight };
+  const sceneKey = JSON.stringify(scene);
   useLayoutEffect(() => {
-    setScene({ stage, mode, first: first ? 1 : 0, inside: inside ? 1 : 0, at, clear: clear ? 1 : 0, crossing: crossing ? 1 : 0, busy: typing || crossing ? 1 : 0, kb: 0, open: open ? 1 : 0, live: live ? 1 : 0, guest: GUEST ? 1 : 0, tight });
-  }, [setScene, stage, mode, first, inside, crossing, typing, tight, open, live, at, clear]);
+    // (in questo momento il riferimento `world` del genitore non è ancora assegnato: l'elemento si cerca nella pagina)
+    const el = world.current ?? document.querySelector<HTMLElement>('.th--roots');
+    if (el) for (const [k, v] of Object.entries(JSON.parse(sceneKey) as Record<string, string | number>)) el.setAttribute(`data-${k}`, String(v));
+  }, [world, sceneKey]);
+  useEffect(() => {
+    setScene(JSON.parse(sceneKey) as Record<string, string | number>);
+  }, [setScene, sceneKey]);
 
   return (
     <>
