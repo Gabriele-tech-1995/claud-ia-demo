@@ -6,6 +6,8 @@
  * La sessione è dimostrativa e vive solo in memoria: nessuna credenziale viene salvata o inviata.
  */
 import { useLightMode } from './perf';
+import { useGrandeSchermo } from './grandeSchermo';
+import './grande-schermo.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClaudiaAvatar, useAvatarController } from '../../src/index';
 import { CLAUDIA_FALLBACK_SRC, createClaudiaBundledConfig } from '../../src/config/bundled';
@@ -42,6 +44,7 @@ const SHIFT_MS = 1100;
 const claudiaConfig = createClaudiaBundledConfig(RIPRESA);
 
 export function App() {
+  useGrandeSchermo();
   const avatar = useAvatarController(claudiaConfig, { lazyStrategy: 'idle' });
   const world = useRef<HTMLDivElement>(null);
   // diagnostica dei collaudi: quanto è arrivato di ogni clip (window.__clips())

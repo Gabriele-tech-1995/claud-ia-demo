@@ -1,0 +1,30 @@
+/*
+ * Schermi oltre 1920×1080: vedi grandeSchermo.ts. Tutto qui vale solo con :root[data-grande] (z > 1).
+ * Le parti in pixel vengono ingrandite di --z; dove una misura della stessa regola è già in vh (e quindi cresce
+ * da sola) la si divide per --z, così non cresce due volte.
+ */
+:root[data-grande] .th--roots .th-col { left: calc(56px * var(--z)); }
+:root[data-grande] .th--roots .th-top { padding: 0 calc(56px * var(--z)); }
+:root[data-grande] .th--roots .rs-lockup { zoom: var(--z); }
+:root[data-grande] .th--roots .rs-lockup-co { height: clamp(33px, calc(3.55vh / var(--z)), 45px); }
+:root[data-grande] .th--roots .rs-lockup-ia { height: clamp(29.5px, calc(3.2vh / var(--z)), 40px); }
+:root[data-grande] .th--roots .rs-lang-note { font-size: calc(15px * var(--z)); }
+:root[data-grande] .th--roots .th-sub { font-size: calc(20px * var(--z)); }
+:root[data-grande] .th--roots .th-act { zoom: var(--z); margin-top: calc(3.4vh / var(--z)); }
+:root[data-grande] .th--roots .th-form-title { margin-bottom: calc(1.6vh / var(--z)); }
+:root[data-grande] .th--roots .th-field { margin-bottom: calc(1.3vh / var(--z)); }
+:root[data-grande] .th--roots .th-ctx { margin-top: calc(1.6vh / var(--z)); }
+:root[data-grande] .th--roots .th-go { margin-top: calc(0.4vh / var(--z)); }
+:root[data-grande] .th--roots .th-demo { margin-top: calc(1.2vh / var(--z)); }
+:root[data-grande] .th--roots .th-ai { zoom: var(--z); right: 56px; bottom: calc(3vh / var(--z)); }
+:root[data-grande] .th--roots .th-skip { zoom: var(--z); right: 56px; top: calc(3.4vh / var(--z)); }
+:root[data-grande] .th--roots .rs-leaf-code { font-size: calc(11px * var(--z)); }
+:root[data-grande] .th--roots .rs-leaf-name { font-size: calc(13px * var(--z)); }
+
+:root[data-grande] .th--roots .cc { --side: calc(56px * var(--z)); --wide: min(44vw, calc(660px * var(--z))); }
+:root[data-grande] .th--roots .cc-sub { font-size: calc(18px * var(--z)); }
+:root[data-grande] .th--roots .cc-tools { zoom: var(--z); top: calc(5vh / var(--z) - 20px); right: 56px; }
+:root[data-grande] .th--roots .stage { zoom: var(--z); margin-top: calc(0.4vh / var(--z)); }
+:root[data-grande] .th--roots .cmd { zoom: var(--z); margin-top: calc(0.6vh / var(--z)); }
+:root[data-grande] .th--roots .cc-foot { zoom: var(--z); left: 56px; bottom: calc(5vh / var(--z) - 22px); }
+:root[data-grande] .th--roots .drawer { zoom: var(--z); top: calc(5vh / var(--z) + 34px); right: 56px; bottom: calc(5vh / var(--z) + 80px); width: 360px; }
