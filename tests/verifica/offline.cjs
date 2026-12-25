@@ -237,9 +237,13 @@ const entra = async (p) => {
     ok(/Percorso completato/.test(st), `senza rete: percorso completo (accesso → saluto → messaggio → risposta → avviso): «${st}»`);
     const clips = new Set();
     // i sei comandi del pannello dal 23/12 (sorriso ed errore non esistono più col volto nuovo)
+    // Un'animazione chiesta mentre ne gira un'altra parte quando questa finisce (la spiegazione dura 8 s): la sua
+    // clip si aspetta quindi fino a 10 s, non 3 come prima (con 3 s l'esito dipendeva dal carico della macchina).
+    const clipDi = { Saluto: 'saluto', 'Riposo 2 (sguardo)': 'riposo2', 'Cenno del capo': 'ascolto', Spiegazione: 'spiegazione', 'Gesto per il modulo': 'gesto' };
     for (const label of ['Saluto', 'Riposo', 'Riposo 2 (sguardo)', 'Cenno del capo', 'Spiegazione', 'Gesto per il modulo']) {
       await p.getByRole('button', { name: label, exact: true }).click();
-      for (let i = 0; i < 20; i++) {
+      const fine = Date.now() + 10000;
+      for (let i = 0; i < 20 || (clipDi[label] && !clips.has(clipDi[label]) && Date.now() < fine); i++) {
         const c = (await look(p)).claudia?.clip;
         if (c) clips.add(c);
         await sleep(150);
