@@ -34,6 +34,13 @@ const EDGE_S = 0.08;
  * avanza, dopo due passi si carica comunque (mai un'immagine ferma).
  */
 const UPLOAD_STEP_S = 1 / 30;
+/**
+ * Rete di sicurezza: una clip che dovrebbe scorrere ma resta ferma (rete caduta a metà, decoder sospeso dal
+ * sistema). Dopo STALL_NUDGE_MS si riprova a farla partire; dopo STALL_GIVE_UP_MS la clip si chiude con esito
+ * 'error', così la regia torna al riposo invece di lasciare il personaggio fermo a metà gesto.
+ */
+const STALL_NUDGE_MS = 1500;
+const STALL_GIVE_UP_MS = 4000;
 
 export class StackedAlphaPlayer {
   readonly canvas: HTMLCanvasElement;
@@ -81,6 +88,11 @@ export class StackedAlphaPlayer {
   private disposed = false;
   private blockedRetry: (() => void) | null = null;
   private pausedByVisibility = false;
+  /** sorveglianza della clip ferma: ultimo tempo visto, da quando è fermo, ultimo giro del ciclo di disegno */
+  private stall: { layer: Layer | null; t: number; since: number; nudged: boolean } = { layer: null, t: -1, since: 0, nudged: false };
+  private lastTick = 0;
+  /** clip che il browser non ha lasciato partire: la sua «durata» è già contata da un timer, non è una clip ferma */
+  private blockedLayer: Layer | null = null;
   private readonly ownsCanvas: boolean;
   private readonly ev: EngineEvents;
 
@@ -459,6 +471,7 @@ export class StackedAlphaPlayer {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         // riproduzione bloccata (risparmio energetico, autoplay): la clip "dura" comunque il suo tempo,
         // così chi attende la fine non resta appeso; al primo tocco si riprova
+        this.blockedLayer = layer;
         this.ev.onBlocked?.(name);
         const ms = ((v.duration || 5) / (v.playbackRate || 1)) * 1000;
         if (!layer.loop)
@@ -468,6 +481,7 @@ export class StackedAlphaPlayer {
         if (!this.blockedRetry) {
           this.blockedRetry = () => {
             this.blockedRetry = null;
+            this.blockedLayer = null;
             this.current?.video.play().catch(() => undefined);
           };
           window.addEventListener('pointerdown', this.blockedRetry, { once: true });
@@ -548,6 +562,7 @@ export class StackedAlphaPlayer {
         } else this.finish('ended');
       }
       this.ev.onFrame?.(cur.name, v.currentTime);
+      this.watchStall(cur);
     }
 
     if (this.blank || this.lost) return;
@@ -587,6 +602,42 @@ export class StackedAlphaPlayer {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /** vedi STALL_NUDGE_MS: vale solo per una clip in corso, a pagina visibile, che il browser ha lasciato partire */
+  private watchStall(cur: Layer) {
+    const now = performance.now();
+    const gap = now - this.lastTick;
+    this.lastTick = now;
+    const v = cur.video;
+    const st = this.stall;
+    const idle = !cur.resolve || this.seeking || document.hidden || this.pausedByVisibility || this.blockedLayer === cur;
+    // un giro saltato (scheda in secondo piano, pagina bloccata) non è una clip ferma: il conto riparte
+    if (idle || st.layer !== cur || v.currentTime !== st.t || gap > 500) {
+      this.stall = { layer: cur, t: v.currentTime, since: now, nudged: false };
+      return;
+    }
+    const still = now - st.since;
+    if (still >= STALL_NUDGE_MS && !st.nudged) {
+      st.nudged = true;
+      v.play().catch(() => undefined);
+    }
+    if (still >= STALL_GIVE_UP_MS) {
+      this.stall = { layer: null, t: -1, since: now, nudged: false };
+      this.ev.onError?.(cur.name, new Error(`clip "${cur.name}" ferma da ${Math.round(still / 100) / 10} s`), false);
+      if (cur.loop) {
+        // una clip in loop non «finisce»: si riparte dall'inizio
+        try {
+          v.currentTime = 0;
+        } catch {
+          /* ignore */
+        }
+        v.play().catch(() => undefined);
+      } else {
+        v.pause();
+        this.finish('error');
+      }
+    }
   }
 
   /**

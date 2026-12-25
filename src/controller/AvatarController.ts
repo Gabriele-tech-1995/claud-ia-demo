@@ -153,6 +153,8 @@ export class AvatarController {
           onBlocked: (name) => this.emitter.emit('blocked', { name }),
           onFirstFrame: () => this.emitter.emit('firstframe', {}),
           onFrame: (name, time) => this.emitter.emit('frame', { name, time }),
+          onContextLost: () => this.emitter.emit('contextlost', {}),
+          onContextRestored: () => this.emitter.emit('contextrestored', {}),
         },
         ownsCanvas,
       );

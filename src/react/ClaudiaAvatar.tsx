@@ -65,6 +65,8 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
   // gesto) lascia il posto alla posa statica, finché il personaggio è in scena
   const [rest, setRest] = useState(false);
   const [onStage, setOnStage] = useState(() => ctl.state !== 'OFFSTAGE');
+  // contesto grafico perso: il canvas è vuoto, quindi finché non torna si vede la posa statica (mai una scena senza personaggio)
+  const [lost, setLost] = useState(false);
   const cb = useRef(props);
   cb.current = props;
 
@@ -78,6 +80,9 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       ctl.on('statechange', (e) => cb.current.onStateChange?.(e)),
       ctl.on('firstframe', () => setDrawn(true)),
       ctl.on('visibility', (e) => setOnStage(e.visible)),
+      ctl.on('contextlost', () => setLost(true)),
+      // al ritorno si lascia al motore il tempo di ridisegnare il fotogramma, poi la posa statica si toglie
+      ctl.on('contextrestored', () => window.setTimeout(() => setLost(false), 180)),
       ctl.on('fallback', (e) => {
         setFallback(true);
         cb.current.onFallback?.(e);
@@ -124,11 +129,13 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
 
   const showFallback = forceFallback || fallback;
   const resting = rest && onStage && !showFallback;
-  const showPoster = showFallback || resting || (!drawn && props.posterWhileLoading !== false);
+  const covering = lost && onStage && !showFallback;
+  const showPoster = showFallback || resting || covering || (!drawn && props.posterWhileLoading !== false);
   useEffect(() => {
     const c = hostRef.current?.querySelector('canvas');
-    if (c) c.style.visibility = resting ? 'hidden' : '';
-  }, [resting]);
+    // a contesto perso alcuni browser disegnano il canvas come riquadro pieno: si nasconde finché non torna
+    if (c) c.style.visibility = resting || covering ? 'hidden' : '';
+  }, [resting, covering]);
   return (
     <div
       ref={hostRef}
@@ -138,6 +145,7 @@ export const ClaudiaAvatar = forwardRef<AvatarController, ClaudiaAvatarProps>(fu
       data-claudia-avatar=""
       data-fallback={showFallback ? '' : undefined}
       data-rest={resting ? '' : undefined}
+      data-lost={covering ? '' : undefined}
       style={{ position: 'relative', aspectRatio: `${ctl.frameWidth} / ${ctl.frameHeight}`, ...style }}
     >
       {showPoster && fallbackSrc && (

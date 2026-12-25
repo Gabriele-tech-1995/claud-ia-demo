@@ -54,6 +54,10 @@ export interface AvatarEventMap {
   firstframe: Record<string, never>;
   /** a ogni giro di disegno: clip corrente e suo tempo (s), per sincronizzare movimenti di pagina col video */
   frame: { name: string; time: number };
+  /** il contesto grafico è andato perso (reset della scheda video, ritorno dal secondo piano): mostrare la posa statica finché non torna */
+  contextlost: Record<string, never>;
+  /** il contesto grafico è tornato: il personaggio viene ridisegnato */
+  contextrestored: Record<string, never>;
   /** il controller ha rinunciato a WebGL: mostrare l'immagine statica */
   fallback: { reason: string; error?: Error };
 }

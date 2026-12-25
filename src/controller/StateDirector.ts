@@ -31,6 +31,8 @@ export class StateDirector {
   private lastAt: Record<string, number> = {};
   private signatureDone = false;
   private speaking = false;
+  /** riposi falliti di seguito (clip non caricabile): tra un tentativo e l'altro la pausa si allunga */
+  private lifeFails = 0;
 
   constructor(
     private host: DirectorHost,
@@ -122,10 +124,14 @@ export class StateDirector {
   private scheduleLife(tok: number) {
     this.clearLife();
     if (this.reduced) return;
-    const wait = this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs);
+    // dopo un riposo fallito non si riprova subito: 1 s, 2 s, 4 s… fino a 15 s (dispositivo o rete in difficoltà)
+    const backoff = this.lifeFails ? Math.min(15000, 500 * 2 ** this.lifeFails) : 0;
+    const wait = backoff + this.ch.lifeMinMs + Math.random() * (this.ch.lifeMaxMs - this.ch.lifeMinMs);
     this.lifeTimer = setTimeout(async () => {
       if (tok !== this.token || this.state !== 'IDLE') return;
-      await this.play(this.pick('life', this.ch.life?.length ? this.ch.life : this.ch.idle));
+      const out = await this.play(this.pick('life', this.ch.life?.length ? this.ch.life : this.ch.idle));
+      if (out === 'error') this.lifeFails++;
+      else if (out === 'ended') this.lifeFails = 0;
       if (tok === this.token) this.scheduleLife(tok);
     }, wait);
   }
