@@ -266,6 +266,15 @@ async function video(req: Request, v: Voce): Promise<Response> {
     }
   })();
   inCorso.set(v.u, fatto);
+  // Al video la clip va presentata come la presenta il server: una risposta parziale che dichiara la lunghezza
+  // totale (206 + Content-Range). Con un 200 senza intervalli il browser smette di riempire il buffer a un terzo
+  // della clip finché non parte la riproduzione, e l'entrata (che parte solo a clip arrivata per intero) non
+  // partirebbe mai: è il difetto del ricaricamento con la scena vuota.
+  if (range && len === v.b)
+    return new Response(alVideo, {
+      status: 206,
+      headers: { 'Content-Type': tipo, 'Content-Length': String(len), 'Content-Range': `bytes 0-${len - 1}/${len}`, 'Accept-Ranges': 'bytes' },
+    });
   const h = new Headers({ 'Content-Type': tipo });
   if (r.headers.get('content-length')) h.set('Content-Length', String(len));
   return new Response(alVideo, { status: 200, headers: h });
