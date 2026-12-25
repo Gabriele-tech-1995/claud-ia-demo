@@ -56,6 +56,9 @@ export interface MomentoEvent {
 /** ciò che la Regia usa del controller (AvatarController lo soddisfa) */
 export interface RegiaHost extends CueHost {
   isLoaded(name: string): boolean;
+  /** la clip è arrivata per intero? (facoltativi: senza, ogni clip si considera pronta) */
+  isBuffered?(name: string): boolean;
+  preload?(names: string[]): Promise<void>;
   on<K extends keyof AvatarEventMap>(type: K, fn: (payload: AvatarEventMap[K]) => void): () => void;
 }
 
@@ -242,6 +245,14 @@ export class Regia {
     const t = this.now();
     if (!force && t - (this.last[cue] ?? -Infinity) < cooldownMs) {
       this.note(`${cue}: no (troppo presto dopo il precedente)`);
+      return Promise.resolve('dropped');
+    }
+    // Un gesto la cui clip non è ancora arrivata per intero non parte: su una rete lenta andrebbe a scatti.
+    // Intanto la si scarica, così il prossimo c'è. (I comandi di chi presenta partono comunque.)
+    const clip = CLAUDIA_CUE_RULES[cue]?.clip;
+    if (!force && typeof clip === 'string' && this.host.isBuffered && !this.host.isBuffered(clip)) {
+      void this.host.preload?.([clip]).catch(() => undefined);
+      this.note(`${cue}: no (la clip non è ancora arrivata)`);
       return Promise.resolve('dropped');
     }
     this.last[cue] = t;
