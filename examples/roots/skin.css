@@ -799,3 +799,28 @@ html { touch-action: manipulation; }
 
 /* assetto da palco: il puntatore fermo sparisce (presentation/palcoGuardie.ts) */
 html[data-puntatore="nascosto"], html[data-puntatore="nascosto"] * { cursor: none !important; }
+
+/* ═════════ contrasti (26/12, approvati) ═════════
+   Solo i punti misurati sotto la soglia di leggibilità. Nessun colore di marca cambia: di sera e di notte i piccoli
+   fondi verdi con testo avorio usano il verde scuro del pulsante, e le sigle chiare diventano piene. */
+.th--roots[data-tone='scuro'] .cc .who, .th--roots[data-tone='scuro'] .th-ctx-opts label.on, .th--roots[data-tone='scuro'] .cc .acc-role { background: var(--a-btn-b); color: #fbf7ee; }
+.th--roots .cc .pop button.on small { color: inherit; opacity: 0.92; }
+.th--roots .cc .pop-wrap--lang > .tool[aria-expanded='true'] { background: #f3ecdd; color: #1d2a18; }
+.th--roots .th-demo-short { color: rgba(29, 42, 24, 0.82); }
+.th--roots[data-tone='scuro'] .th-demo-short { color: var(--a-ink-soft); }
+.rs-leaf-code { color: rgba(36, 54, 26, 0.92); }
+.rs-sprig-code { color: rgba(36, 54, 26, 0.86); }
+/* l'anello del fuoco sulle foglie delle lingue: chiaro quando la scena è scura */
+.th--roots[data-tone='scuro'] .rs-leaf:focus-visible { outline-color: #dff7cd; }
+
+/* ═════════ testi secondari a 12 px su telefono (26/12, in prova) ═════════
+   Dichiarazioni in fondo, nomi sotto i tasti, etichette: da 9-11 px a 11,5-12 px. Le altezze delle dichiarazioni
+   sono misurate in pagina (footHeight.ts), quindi la colonna sopra si adatta da sola. */
+@media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
+  .th--roots .th-ai, .th--roots .cc-foot { font-size: 12px; line-height: 1.4; }
+  .th--roots .th-demo { font-size: 12px; }
+  .th--roots .cc .tool-label { font-size: 12px; }
+  .th--roots .turn-who { font-size: 11px; }
+  .th--roots .acc-role, .th--roots .pop-title { font-size: 11.5px; }
+  .rs-sprig-code { font-size: 11.5px; }
+}

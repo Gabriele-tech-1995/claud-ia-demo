@@ -170,7 +170,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     surface: [38, 36, 60, 0.66], panel: [34, 32, 54, 0.97],
     halo: [30, 26, 52, 0.75], mist: [36, 32, 62, 0.5], mistTop: [30, 26, 54, 0.55], mistFar: [36, 32, 62, 0], shadow: [10, 8, 26, 0.7],
     ground: [50, 48, 74, 1], groundDeep: [36, 34, 58, 1], groundLight: [120, 108, 160, 0.22], stone: 0.4,
-    avBright: 0.8, avSat: 0.8, avWarm: 0.02, avGain: [224, 214, 250, 1], rim: [226, 190, 236, 0.4], aura: [150, 130, 200, 0.06],
+    avBright: 0.86, avSat: 0.86, avWarm: 0.04, avGain: [232, 223, 250, 1], rim: [226, 190, 236, 0.4], aura: [150, 130, 200, 0.06],
     propBright: 0.5, propSat: 0.7, glow: 0.05, sun: 0, rays: 0, benchLight: 0.2, pool: [255, 196, 136, 0.24], vignette: [14, 10, 34, 0.42],
   },
   notte: {
