@@ -32,7 +32,8 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
   const line1 = (p) => p.locator('.th-say h1 .th-line').first().innerText();
 
   // 1 — saluto: fasce, orari di confine, dieci lingue
-  const cases = [[at, 4, 59, 2], [at, 5, 0, 0], [at, 11, 59, 0], [at, 12, 0, 1], [at, 18, 0, 1], [at, 22, 0, 2], [at, 0, 0, 2], [inverno, 15, 0, 1], [inverno, 17, 30, 2]];
+  // dal 26/12 «Buongiorno» comincia con la prima luce: a giugno alle 4:59 è già alba (prima era «Buonasera» fino alle 5)
+  const cases = [[at, 1, 30, 2], [at, 4, 59, 0], [at, 5, 0, 0], [at, 11, 59, 0], [at, 12, 0, 1], [at, 18, 0, 1], [at, 22, 0, 2], [at, 0, 0, 2], [inverno, 15, 0, 1], [inverno, 17, 30, 2]];
   for (const lang of LANGS) {
     const p = await page({}, lang);
     let good = 0;
@@ -42,7 +43,7 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
       if ((await line1(p)).trim() === G[lang][k]) good++;
       else res.push(`      ${lang} ${hh}:${mm} → «${(await line1(p)).trim()}»`);
     }
-    ok(good === cases.length, `saluto ${lang}: ${good}/${cases.length} orari corretti (giugno 04:59 05:00 11:59 12:00 18:00 22:00 00:00; dicembre 15:00 17:30)`);
+    ok(good === cases.length, `saluto ${lang}: ${good}/${cases.length} orari corretti (giugno 01:30 04:59 05:00 11:59 12:00 18:00 22:00 00:00; dicembre 15:00 17:30)`);
     await p.close();
   }
   // il nome è il lettering del marchio, accessibile come testo
