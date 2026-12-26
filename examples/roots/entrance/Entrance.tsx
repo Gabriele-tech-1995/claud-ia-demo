@@ -436,6 +436,12 @@ export function Entrance({
       if (e instanceof KeyboardEvent && e.key !== 'Tab') return;
       // «Salta» fa già lo stesso; il pannello di chi presenta non c'entra con l'accesso
       if ((e.target as Element | null)?.closest?.('.th-skip, .pres')) return;
+      // da tastiera il modulo compare subito al suo posto, senza scivolare: il Tab successivo non finisce su un
+      // campo ancora fuori dallo schermo
+      if (e instanceof KeyboardEvent) {
+        document.documentElement.dataset.subito = '1';
+        window.setTimeout(() => delete document.documentElement.dataset.subito, 1600);
+      }
       if (walking.current) skip();
       else setClear(true);
     };

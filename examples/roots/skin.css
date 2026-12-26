@@ -824,3 +824,6 @@ html[data-puntatore="nascosto"], html[data-puntatore="nascosto"] * { cursor: non
   .th--roots .acc-role, .th--roots .pop-title { font-size: 11.5px; }
   .rs-sprig-code { font-size: 11.5px; }
 }
+
+/* chi salta l'entrata con il Tab trova il modulo già al suo posto (entrance/Entrance.tsx) */
+html[data-subito] .th--roots .th-col, html[data-subito] .th--roots .th-col * { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0.01s !important; animation-delay: 0s !important; }
