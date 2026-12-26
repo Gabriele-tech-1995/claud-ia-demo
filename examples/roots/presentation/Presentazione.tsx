@@ -158,6 +158,8 @@ export function Presentazione({ avatar, regia, clock, atm, inside }: { avatar: A
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      // le scorciatoie del browser (Cmd+0 azzera lo zoom, Cmd+1 cambia scheda) non devono muovere la scena
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'p' || e.key === 'P') setShown((s) => !s);
       // i numeri: le animazioni anche a pannello nascosto (nell'ordine dei pulsanti); 0 rifà l'entrata
       if (e.key === '0') return rifaiEntrata();

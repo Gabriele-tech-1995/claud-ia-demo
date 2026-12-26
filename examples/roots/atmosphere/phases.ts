@@ -178,7 +178,7 @@ export const TOKENS: Record<Phase, Tokens> = {
     sink: [4, 8, 22, 0.74], plate: [250, 246, 236, 0.9], plateBlur: 16, foot: [6, 12, 26, 0.5], castLen: 1, castA: 0.12, cloud: [70, 88, 132, 0.2], fog: [60, 76, 110, 0], stars: 1, breeze: 0.4, birds: 0, flies: 0.7,
     halo: [8, 14, 28, 0.8], mist: [10, 18, 36, 0.52], mistTop: [8, 14, 30, 0.55], mistFar: [10, 18, 36, 0], shadow: [0, 4, 14, 0.8],
     ground: [22, 30, 46, 1], groundDeep: [13, 19, 32, 1], groundLight: [70, 92, 140, 0.2], stone: 0.36,
-    avBright: 0.86, avSat: 0.8, avWarm: 0, avGain: [210, 222, 250, 1], rim: [176, 202, 246, 0.34], aura: [120, 150, 220, 0.04],
+    avBright: 0.94, avSat: 0.8, avWarm: 0, avGain: [210, 222, 250, 1], rim: [176, 202, 246, 0.34], aura: [120, 150, 220, 0.04],
     propBright: 0.34, propSat: 0.55, glow: 0, sun: 0, rays: 0, benchLight: 0.1, pool: [255, 198, 140, 0.4], vignette: [2, 6, 20, 0.5],
   },
 };

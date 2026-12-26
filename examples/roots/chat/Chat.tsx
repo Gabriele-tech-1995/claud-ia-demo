@@ -379,7 +379,8 @@ export function Chat({
               maxLength={MESSAGE_MAX}
               disabled={leaving}
             />
-            <button type="submit" className="cmd-send" aria-label={tx.send} disabled={!input.trim() || leaving}>
+            {/* il tocco sul tasto non toglie il fuoco alla casella: la barra non si sposta sotto il dito e l'invio arriva */}
+            <button type="submit" className="cmd-send" aria-label={tx.send} disabled={!input.trim() || leaving} onPointerDown={(e) => e.preventDefault()}>
               <Icon name="arrow" size={19} />
             </button>
           </div>

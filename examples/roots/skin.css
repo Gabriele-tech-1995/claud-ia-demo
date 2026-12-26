@@ -784,6 +784,10 @@
    non sono comandi. Lo zoom con le dita è libero; il doppio tocco non ingrandisce (i tasti restano immediati). */
 .th--roots :is(.cc-hello, .th-say):focus { outline: none; }
 html { touch-action: manipulation; }
+/* i menu della chat non escono mai dallo schermo: su telefono in orizzontale o con lo zoom al 200% scorrono */
+.th--roots .cc .pop { max-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; }
+/* finestra delle lingue su telefono, di sera e di notte: la sigla della lingua attiva era scura su scuro */
+.th--roots[data-tone='scuro'] .rs-sprig li button[aria-pressed='true'] .rs-sprig-code { color: var(--a-ink); }
 
 /* ═════════ schermi bassi (26/12) ═════════
    Su telefoni bassi e in orizzontale il modulo «Crea un account» è più alto dello spazio: la colonna scorre già,
