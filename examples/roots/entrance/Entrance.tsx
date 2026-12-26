@@ -70,6 +70,22 @@ function slowNetwork(budgetMs: number): number {
   }
 }
 
+/** il modulo compare al suo posto senza scivolare, per poco più di un secondo (regola `html[data-subito]` in skin.css) */
+let subitoTimer = 0;
+function subito() {
+  document.documentElement.dataset.subito = '1';
+  window.clearTimeout(subitoTimer);
+  subitoTimer = window.setTimeout(() => delete document.documentElement.dataset.subito, 1600);
+  // uno scivolamento già partito non si accorcia da solo: lo si porta alla fine
+  for (const a of document.querySelector('.th-col')?.getAnimations?.({ subtree: true }) ?? []) {
+    try {
+      a.finish();
+    } catch {
+      /* animazione senza fine: resta com'è */
+    }
+  }
+}
+
 export function Entrance({
   avatar,
   world,
@@ -238,6 +254,18 @@ export function Entrance({
   // finisce su campi che ancora non si vedono
   useLayoutEffect(() => {
     col.current?.toggleAttribute('inert', !clear);
+  }, [clear]);
+  // chi ha saltato l'entrata con Esc, con «Salta» o con un tocco e preme Tab mentre il modulo sta ancora
+  // scivolando al suo posto lo trova subito lì: il fuoco non si posa su un campo fuori dallo schermo
+  useEffect(() => {
+    if (!clear) return;
+    const onTab = (e: KeyboardEvent) => e.key === 'Tab' && subito();
+    window.addEventListener('keydown', onTab, true);
+    const id = window.setTimeout(() => window.removeEventListener('keydown', onTab, true), 1800);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('keydown', onTab, true);
+    };
   }, [clear]);
   const present = useCallback(async (): Promise<boolean> => {
     if (clearRef.current || prefersReduced()) {
@@ -438,10 +466,7 @@ export function Entrance({
       if ((e.target as Element | null)?.closest?.('.th-skip, .pres')) return;
       // da tastiera il modulo compare subito al suo posto, senza scivolare: il Tab successivo non finisce su un
       // campo ancora fuori dallo schermo
-      if (e instanceof KeyboardEvent) {
-        document.documentElement.dataset.subito = '1';
-        window.setTimeout(() => delete document.documentElement.dataset.subito, 1600);
-      }
+      if (e instanceof KeyboardEvent) subito();
       if (walking.current) skip();
       else setClear(true);
     };
@@ -520,7 +545,7 @@ export function Entrance({
       {/* le lingue prima del modulo nell'ordine di tastiera: un solo arresto (la lingua attiva; frecce per le altre) */}
       {languages?.({ lang, setLang, t })}
       {/* prima del modulo nell'ordine di tastiera: durante l'entrata è il primo comando utile */}
-      {(stage !== 'ready' || (walkingNow && !clear)) && (
+      {!clear && (stage !== 'ready' || walkingNow) && (
         <button className="th-skip" onClick={skip}>
           {t.skip}
         </button>

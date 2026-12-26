@@ -58,7 +58,7 @@ export function AuthPanel({
   useEffect(() => {
     if (!error) return;
     const el = errorRef.current;
-    (el?.parentElement?.querySelector<HTMLElement>('.th-go') ?? el)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    (el?.parentElement?.querySelector<HTMLElement>('.th-go') ?? el)?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [error]);
   const first = useRef<HTMLInputElement>(null);
   const pw = useRef<HTMLInputElement>(null);

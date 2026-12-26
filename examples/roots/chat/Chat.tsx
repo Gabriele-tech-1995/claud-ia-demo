@@ -125,6 +125,8 @@ export function Chat({
         const at = all.indexOf(document.activeElement as HTMLElement);
         const next = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (at + step[e.key] + all.length) % all.length;
         all[next].focus({ preventScroll: true });
+        // su schermi bassi il menu scorre: la voce col fuoco resta in vista
+        all[next].scrollIntoView({ block: 'nearest' });
         return;
       }
       // Tab esce dal menu: il menu si chiude, così il fuoco non resta su una voce nascosta

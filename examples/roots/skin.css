@@ -803,7 +803,9 @@ html[data-puntatore="nascosto"], html[data-puntatore="nascosto"] * { cursor: non
 /* ═════════ contrasti (26/12, approvati) ═════════
    Solo i punti misurati sotto la soglia di leggibilità. Nessun colore di marca cambia: di sera e di notte i piccoli
    fondi verdi con testo avorio usano il verde scuro del pulsante, e le sigle chiare diventano piene. */
-.th--roots[data-tone='scuro'] .cc .who, .th--roots[data-tone='scuro'] .th-ctx-opts label.on, .th--roots[data-tone='scuro'] .cc .acc-role { background: var(--a-btn-b); color: #fbf7ee; }
+.th.th--roots[data-tone='scuro'] .cc .who, .th.th--roots[data-tone='scuro'] .th-ctx-opts label.on, .th.th--roots[data-tone='scuro'] .cc .acc-role { background: var(--a-btn-b); color: #fbf7ee; }
+/* il nome della lingua sulla foglia ha un fondino avorio: di sera e di notte il testo resta scuro */
+.th.th--roots[data-tone='scuro'] .rs-leaf:hover .rs-leaf-name, .th.th--roots[data-tone='scuro'] .rs-leaf:focus-visible .rs-leaf-name { color: #1d2a18; }
 .th--roots .cc .pop button.on small { color: inherit; opacity: 0.92; }
 .th--roots .cc .pop-wrap--lang > .tool[aria-expanded='true'] { background: #f3ecdd; color: #1d2a18; }
 .th--roots .th-demo-short { color: rgba(29, 42, 24, 0.82); }
@@ -817,12 +819,18 @@ html[data-puntatore="nascosto"], html[data-puntatore="nascosto"] * { cursor: non
    Dichiarazioni in fondo, nomi sotto i tasti, etichette: da 9-11 px a 11,5-12 px. Le altezze delle dichiarazioni
    sono misurate in pagina (footHeight.ts), quindi la colonna sopra si adatta da sola. */
 @media (max-aspect-ratio: 3/2), (max-width: 760px) and (min-height: 501px) {
-  .th--roots .th-ai, .th--roots .cc-foot { font-size: 12px; line-height: 1.4; }
-  .th--roots .th-demo { font-size: 12px; }
-  .th--roots .cc .tool-label { font-size: 12px; }
+  .th--roots .cc-foot { font-size: 12px; line-height: 1.4; }
+  .th.th--roots .cc .tool-label { font-size: 12px; }
   .th--roots .turn-who { font-size: 11px; }
   .th--roots .acc-role, .th--roots .pop-title { font-size: 11.5px; }
   .rs-sprig-code { font-size: 11.5px; }
+}
+
+/* nella pagina di accesso le dichiarazioni salgono a 12 px solo dove lo schermo è abbastanza alto: sui telefoni
+   piccoli (320×568, 375×553, 393×659) toglievano spazio a Claudia e spingevano l'avviso «Demo» sotto la sfumatura */
+@media (max-aspect-ratio: 3/2) and (min-width: 360px) and (min-height: 700px) {
+  .th--roots .th-ai { font-size: 12px; line-height: 1.4; }
+  .th--roots .th-demo { font-size: 12px; }
 }
 
 /* chi salta l'entrata con il Tab trova il modulo già al suo posto (entrance/Entrance.tsx) */
