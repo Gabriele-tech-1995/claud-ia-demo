@@ -31,7 +31,9 @@ for (const [nome, sun] of [['inverno', inverno], ['estate', estate]] as const) {
     const b = atmosphereAt((h + 1 / 30) % 24, sun).tokens;
     salto = Math.max(salto, Math.abs(a.avBright - b.avBright), Math.abs(a.propBright - b.propBright), Math.abs(a.glow - b.glow));
   }
-  ok(salto < 0.03, `${nome}: nessun salto di luce nelle 24 ore (massimo ${salto.toFixed(3)})`);
+  // soglia 0,04 (era 0,03): l'alba approvata il 25/12 ha un bagliore pieno (glow 1, era 0,6), quindi tra notte e alba
+  // la luce sale del 3,6% ogni due minuti. Resta una salita continua: un salto vero sarebbe dieci volte tanto
+  ok(salto < 0.04, `${nome}: nessun salto di luce nelle 24 ore (massimo ${salto.toFixed(3)})`);
 }
 
 // tra tramonto e crepuscolo il testo passa da scuro a chiaro in un colpo solo (mai grigio su grigio)

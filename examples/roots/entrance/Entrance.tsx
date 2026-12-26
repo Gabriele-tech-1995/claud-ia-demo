@@ -234,6 +234,11 @@ export function Entrance({
   // Se il modulo è già comparso (si è toccata la pagina, «Salta», rete lenta) il gesto non serve più.
   const clearRef = useRef(clear);
   clearRef.current = clear;
+  // finché titolo e modulo non sono comparsi (Claudia sta entrando) la colonna non riceve il fuoco: il Tab non
+  // finisce su campi che ancora non si vedono
+  useLayoutEffect(() => {
+    col.current?.toggleAttribute('inert', !clear);
+  }, [clear]);
   const present = useCallback(async (): Promise<boolean> => {
     if (clearRef.current || prefersReduced()) {
       setClear(true);
@@ -508,6 +513,12 @@ export function Entrance({
     <>
       {/* le lingue prima del modulo nell'ordine di tastiera: un solo arresto (la lingua attiva; frecce per le altre) */}
       {languages?.({ lang, setLang, t })}
+      {/* prima del modulo nell'ordine di tastiera: durante l'entrata è il primo comando utile */}
+      {(stage !== 'ready' || (walkingNow && !clear)) && (
+        <button className="th-skip" onClick={skip}>
+          {t.skip}
+        </button>
+      )}
       <main
         className="th-col"
         ref={col}
@@ -559,12 +570,6 @@ export function Entrance({
       </main>
 
       <p className="th-ai" ref={aiNote}>{t.ai}</p>
-
-      {(stage !== 'ready' || (walkingNow && !clear)) && (
-        <button className="th-skip" onClick={skip}>
-          {t.skip}
-        </button>
-      )}
     </>
   );
 }

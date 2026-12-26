@@ -52,6 +52,14 @@ export function AuthPanel({
   const [picked, setPicked] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<false | 'missing' | 'email'>(false);
+  // quando compare un errore su uno schermo basso (telefono in orizzontale) l'avviso e il tasto di invio vengono
+  // portati dentro la vista: prima restavano sotto il bordo e bisognava scoprire che la colonna scorreva
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const el = errorRef.current;
+    (el?.parentElement?.querySelector<HTMLElement>('.th-go') ?? el)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [error]);
   const first = useRef<HTMLInputElement>(null);
   const pw = useRef<HTMLInputElement>(null);
 
@@ -148,7 +156,7 @@ export function AuthPanel({
         <small>{t.contextNote}</small>
       </fieldset>
 
-      <p className="th-error" role="alert">
+      <p className="th-error" role="alert" ref={errorRef}>
         {error === 'email' ? t.badEmail : error ? t.missing : ''}
       </p>
 

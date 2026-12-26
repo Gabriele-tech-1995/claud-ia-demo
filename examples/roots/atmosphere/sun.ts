@@ -64,7 +64,9 @@ export function sunTimes(date: Date, place: Place = PLACE): SunTimes {
   const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
   const lat = place.lat * RAD;
   const hourAngle = (elev: number) => (Math.sin(elev * RAD) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
-  const noon = (720 - 4 * place.lon - eq) / 60 + offsetOn(date, place);
+  // vicino alla linea del cambio di data (isole Chatham, Tonga, Samoa, Kiribati) longitudine e fuso stanno ai due
+  // lati della linea: il mezzogiorno va riportato dentro la giornata, altrimenti lì era notte a metà giornata
+  const noon = ((((720 - 4 * place.lon - eq) / 60 + offsetOn(date, place)) % 24) + 24) % 24;
   const cosH = hourAngle(-0.833);
   if (cosH > 1) {
     // notte polare: il sole non sorge. «Tramonto» a mezzogiorno, così la sera (e il saluto) cominciano presto

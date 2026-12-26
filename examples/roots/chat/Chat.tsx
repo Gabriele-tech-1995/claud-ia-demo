@@ -256,7 +256,7 @@ export function Chat({
             <Icon name="globe" size={16} /> {lang.toUpperCase()}
           </button>
           {menu === 'lang' && (
-            <div className="pop" role="menu">
+            <div className="pop" role="menu" aria-label={tx.language}>
               <p className="pop-title">{tx.language}</p>
               {LANGS.map((l) => (
                 <button
@@ -286,7 +286,7 @@ export function Chat({
             <span className="tool-label">{session.name || tx.guest}</span>
           </button>
           {menu === 'account' && (
-            <div className="pop pop--account" role="menu">
+            <div className="pop pop--account" role="menu" aria-label={tx.account}>
               <div className="acc">
                 <strong>{session.name || tx.guest}</strong>
                 <small>{session.email || tx.guestAccess}</small>

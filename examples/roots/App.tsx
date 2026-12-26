@@ -20,7 +20,7 @@ import { Entrance } from './entrance/Entrance';
 import { Scene } from './Scene';
 import { Lettering } from './Lettering';
 import { LivingBranch } from './LivingBranch';
-import { GREETINGS, periodOf } from './greeting';
+import { GREETINGS, morningStart, periodOf } from './greeting';
 import { useClock } from './atmosphere/clock';
 import { useAtmosphere } from './atmosphere/useAtmosphere';
 import { sunsetPhaseStart } from './atmosphere/phases';
@@ -74,7 +74,7 @@ export function App() {
   const [pres] = useState(presentazioneAttiva); // modalità presentazione per l'evento (?presentazione=1)
   const clock = useClock(); // l'ora del dispositivo (o simulata per le prove): governa saluto e atmosfera
   // Buongiorno / Buon pomeriggio / Buonasera: la sera comincia con la fase del tramonto della scena, non a un'ora fissa
-  const period = periodOf(clock.hour, sunsetPhaseStart(clock.sun));
+  const period = periodOf(clock.hour, sunsetPhaseStart(clock.sun), morningStart(clock.sun));
   const atm = useAtmosphere(world, clock); // la luce dell'uliveto e i colori dell'interfaccia, dall'ingresso in poi
   useAmbientPause(world); // nuvole, stelle e lucciole si fermano quando la pagina non si vede
   // la luce dell'ora sul colore di Claudia (nel video, solo sui suoi pixel): di sera e di notte più fredda, non più scura

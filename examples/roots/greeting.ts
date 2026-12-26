@@ -16,11 +16,18 @@ export type Period = 'morning' | 'afternoon' | 'evening';
  * l'orologio. È l'inizio della fase del tramonto della scena (atmosphere/phases.ts, `sunsetPhaseStart`): d'inverno
  * a Roma verso le 16:25, d'estate verso le 20:35. Solo un limite di sicurezza per latitudini estreme (12:30–22:00).
  */
-export function periodOf(hour: number, evening = 18): Period {
-  if (hour >= 5 && hour < 12) return 'morning';
+export function periodOf(hour: number, evening = 18, morning = 5): Period {
+  if (hour >= morning && hour < 12) return 'morning';
   if (hour >= 12 && hour < Math.min(22, Math.max(12.5, evening))) return 'afternoon';
   return 'evening';
 }
+
+/**
+ * L'ora da cui si dice «buongiorno»: le 5, oppure l'alba quando d'estate arriva prima (a Riga in giugno il cielo
+ * schiarisce verso le 3:40: «buonasera» sotto l'alba stonerebbe). Segue il momento in cui la scena è più alba che
+ * notte (atmosphere/phases.ts). Mai prima delle 2.
+ */
+export const morningStart = (sun: { sunrise: number; polar?: unknown }): number => (sun.polar ? 5 : Math.min(5, Math.max(2, sun.sunrise - 0.8)));
 
 export const GREETINGS: Record<Lang, Record<Period, string>> = {
   it: { morning: 'Buongiorno,', afternoon: 'Buon pomeriggio,', evening: 'Buonasera,' },
