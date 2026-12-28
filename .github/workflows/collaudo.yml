@@ -1,0 +1,55 @@
+# Versione di collaudo accanto alla pagina pubblicata (autorizzata da Gabriele il 28/12).
+# La pagina pubblicata resta quella del ramo principale, ricostruita tale e quale; il ramo di lavoro
+# finisce nella sottocartella /collaudo/, da aprire su iPhone e Mac prima di autorizzare il rilascio.
+# Un rilascio dal ramo principale (pages.yml) toglie di nuovo la sottocartella.
+name: Versione di collaudo
+
+on:
+  push:
+    branches: ['claude/project-thread-b9a58k']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}collaudo/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: pubblicata
+      - uses: actions/checkout@v4
+        with:
+          path: collaudo
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pubblicata/.nvmrc
+      - name: Pagina pubblicata (ramo principale, invariata)
+        working-directory: pubblicata
+        run: |
+          npm ci
+          npm run build:demo
+          printf 'User-agent: *\nDisallow: /\n' > dist-demo/robots.txt
+          touch dist-demo/.nojekyll
+      - name: Versione di collaudo (ramo di lavoro)
+        working-directory: collaudo
+        run: |
+          npm ci
+          npm run build:demo
+          cp -r dist-demo ../pubblicata/dist-demo/collaudo
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pubblicata/dist-demo
+      - id: deployment
+        uses: actions/deploy-pages@v4
