@@ -33,6 +33,18 @@ jobs:
       - run: |
           printf 'User-agent: *\nDisallow: /\n' > dist-demo/robots.txt
           touch dist-demo/.nojekyll
+      # Versione di collaudo (autorizzata da Gabriele il 28/12): il ramo di lavoro finisce in /collaudo/, accanto
+      # alla pagina pubblicata, che resta quella di questo ramo. Da togliere al rilascio.
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-b9a58k
+          path: ramo-collaudo
+      - name: Versione di collaudo in /collaudo/
+        working-directory: ramo-collaudo
+        run: |
+          npm ci
+          npm run build:demo
+          cp -r dist-demo ../dist-demo/collaudo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
