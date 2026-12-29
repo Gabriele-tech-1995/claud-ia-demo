@@ -99,7 +99,7 @@ export function Entrance({
 }: {
   avatar: AvatarController;
   /** l'elemento radice del mondo (per le variabili CSS misurate) */
-  world: RefObject<HTMLDivElement>;
+  world: RefObject<HTMLDivElement | null>;
   /** stato della vista → attributi data-* sulla radice: è così che la scena reagisce */
   setScene: (attrs: Record<string, string | number>) => void;
   onEnter: (s: Session) => void;

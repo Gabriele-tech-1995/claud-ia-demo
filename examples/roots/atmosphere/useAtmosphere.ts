@@ -8,7 +8,7 @@ import type { Clock } from './clock';
 import { atmosphereAt, cssVars, type Atmosphere } from './phases';
 import { seasonMood, seasonOf } from './season';
 
-export function useAtmosphere(root: RefObject<HTMLElement>, clock: Clock): Atmosphere {
+export function useAtmosphere(root: RefObject<HTMLElement | null>, clock: Clock): Atmosphere {
   // un passo ogni due minuti circa: abbastanza fine da non vedersi, abbastanza raro da non pesare
   const step = Math.round(clock.hour * 30) / 30;
   const atm = useMemo(() => atmosphereAt(step, clock.sun), [step, clock.sun]);

@@ -284,7 +284,7 @@ export function LivingBranch({ lang, setLang, t, regia, chipLabel }: { lang: Lan
                 onClick={() => pickLeaf(k)}
                 style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, ['--ox' as string]: `${ox}%`, ['--oy' as string]: `${oy}%`, ['--tx' as string]: `${tx}%`, ['--ty' as string]: `${ty}%`, ['--n' as string]: k } as CSSProperties}
               >
-                <img ref={(el) => (leafRefs.current[k] = el)} src={SRC[k]} alt="" draggable={false} />
+                <img ref={(el) => { leafRefs.current[k] = el; }} src={SRC[k]} alt="" draggable={false} />
                 <span className="rs-leaf-tag" aria-hidden>
                   <span className="rs-leaf-code">{l.code}</span>
                   <span className="rs-leaf-name">{l.name}</span>

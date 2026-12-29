@@ -17,7 +17,7 @@ const KEY = 'roots-qualita';
 
 type Mode = 'piena' | 'leggera';
 
-export function useLightMode(root: RefObject<HTMLElement>) {
+export function useLightMode(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;

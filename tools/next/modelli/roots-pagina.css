@@ -1,0 +1,2 @@
+/* la pagina che ospita Roots: stessa base della demo (demo/roots/index.html) */
+html:has(.th--roots), html:has(.th--roots) body, html:has(.th--roots) #root { margin: 0; height: 100%; background: #f3ecdd; }
