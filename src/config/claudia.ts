@@ -5,9 +5,9 @@
  * Tutte, tranne l'entrata, partono e finiscono sulla stessa posa di riposo: si possono concatenare in
  * qualunque ordine senza scatti. L'entrata finisce sulla posa di riposo.
  *
- * In Roots: ENTRATA all'apertura, GESTO che presenta il modulo, SALUTO, poi a riposo si alternano per sempre
- * RIPOSO 2 (guarda di lato e sorride) e CENNO DEL CAPO, anche durante la chat (decisione di Gabriele, 23/12:
- * il riposo col respiro profondo non si usa più). Le altre (spiegazione, sorriso, errore) sono pronte
+ * In Roots: ENTRATA all'apertura, GESTO che presenta il modulo, SALUTO, poi a riposo resta nella posa e fa un
+ * CENNO DEL CAPO ogni 22-40 secondi, anche durante la chat (decisioni di Gabriele: 23/12 il riposo col respiro
+ * profondo non si usa più; 28/12 niente più sguardi di lato a riposo, movimenti molto più radi). Le altre (spiegazione, sorriso, errore) sono pronte
  * per la chat vera: si richiamano con gli eventi di `CLAUDIA_CUE_RULES` (vedi docs/CONSEGNE.md).
  *
  * Nessun import di file: gli URL vengono costruiti da una cartella base, così il pacchetto funziona con
@@ -47,18 +47,20 @@ export function claudiaClipsFromBase(baseUrl: string): ClipConfig[] {
 export const CLAUDIA_CHOREOGRAPHY: Choreography = {
   intro: 'entrata',
   greet: 'saluto',
-  idle: 'riposo2',
-  // attesa viva, senza pause: lo sguardo di lato col sorriso e il cenno del capo, alternati (mai due volte di fila)
-  life: ['riposo2', 'ascolto'],
+  idle: 'ascolto',
+  // attesa calma (decisione di Gabriele, 28/12): niente più sguardi di lato a riposo, davano fastidio; resta ferma
+  // nella posa e ogni tanto, tra 22 e 40 secondi, fa un solo cenno del capo, quanto basta a far vedere che è viva.
+  // Lo sguardo di lato (riposo2) resta soltanto nel cambio lingua, dove segue la foglia (evento «sguardo»).
+  life: ['ascolto'],
   lifeSpacingMs: {},
-  lifeMinMs: 0,
-  lifeMaxMs: 0,
+  lifeMinMs: 22000,
+  lifeMaxMs: 40000,
   listen: 'ascolto',
-  think: 'riposo2',
-  talk: ['riposo2', 'ascolto'],
+  think: 'ascolto',
+  talk: ['ascolto'],
   uncertain: 'ascolto',
   error: 'ascolto',
-  goodbye: 'riposo2',
+  goodbye: 'ascolto',
   signature: undefined,
   uncertainRate: 1,
   crossfade: { idle: 260, listen: 240, think: 240, talk: 220, uncertain: 240, goodbye: 240 },

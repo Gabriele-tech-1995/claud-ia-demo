@@ -112,11 +112,12 @@ const conRete = async (ctx, dir) => {
   await ctx.setOffline(false);
   await server(dir);
 };
-// Il pannello del personaggio del 23/12: sei pulsanti. «Riposo» è il riposo vivo, che dal 23/12 alterna lo sguardo
-// di lato e il cenno del capo (la clip col respiro profondo non si usa più): vale una qualsiasi delle due.
+// Il pannello del personaggio del 23/12: sei pulsanti. Dal 28/12 «Riposo» è il riposo calmo: Claudia torna nella
+// posa e resta ferma (il cenno del capo arriva dopo 22-40 secondi), quindi qui si verifica che torni a riposo
+// senza nessuna clip in corso, non che parta un movimento.
 const ANIM = [
   ['Saluto', 'saluto'],
-  ['Riposo', ['riposo2', 'ascolto']],
+  ['Riposo', null],
   ['Riposo 2 (sguardo)', 'riposo2'],
   ['Cenno del capo', 'ascolto'],
   ['Spiegazione', 'spiegazione'],
@@ -126,7 +127,11 @@ async function tutteLeAnimazioni(p, etichetta) {
   const fatte = [];
   for (const [bottone, clip] of ANIM) {
     await p.getByRole('button', { name: bottone, exact: true }).click();
-    if (await suona(p, clip)) fatte.push([].concat(clip)[0]);
+    if (clip === null) {
+      const calma = await p.waitForFunction(() => { const c = window.__claudia(); return c.state === 'IDLE' && (c.progress >= 0.999 || c.progress === 0 || c.clip === 'ascolto'); }, null, { timeout: 12000 }).then(() => true, () => false);
+      if (calma) { fatte.push('riposo'); continue; }
+    }
+    if (clip !== null && (await suona(p, clip))) fatte.push([].concat(clip)[0]);
     else ok(false, `${etichetta}: «${bottone}» non parte (${JSON.stringify(await claudia(p))}, ${JSON.stringify(await look(p))}, «${await p.locator('.pres-status').first().innerText()}», contesto perso: ${await p.evaluate(() => { const c = document.querySelector('[data-claudia-avatar] canvas'); const g = c && (c.getContext('webgl2') || c.getContext('webgl')); return g ? g.isContextLost() : 'n/d'; })})`);
     await p.waitForFunction(() => /completata|riposo/i.test(document.querySelector('.pres-status')?.textContent || ''), null, { timeout: 15000 }).catch(() => undefined);
   }
