@@ -15,6 +15,9 @@ node /tmp/claud-ia-demo/tools/next/porta-in-next.mjs . --esegui   # lo fa
 npm run build   # oppure npm run dev, poi aprire /roots
 ```
 
+Con `--esegui --home` Roots diventa la pagina principale `/` e la pagina di prima resta raggiungibile su
+`/chat-precedente` (nessun file cancellato). Si può aggiungere `--home` anche in un secondo momento.
+
 ## Che cosa cambia nel progetto
 
 | Dove | Che cosa |
@@ -47,4 +50,5 @@ Passando da `/` a `/roots` la pagina si ricarica per intero: è il comportamento
 - La chat risponde ancora con i testi dimostrativi: il collegamento alla conversazione vera è un passo successivo.
 - Non provato qui: Safari su iPhone e Mac, Node 24 (qui Node 22), i pacchetti locali `file:../` del progetto reale.
 
-Per tornare indietro: `git checkout . && git clean -fd src/app src/features/roots public/claudia-roots`.
+Per tornare indietro, SOLO se prima dello strumento git era pulito: `git checkout . && git clean -fd src/app src/features/roots public/claudia-roots`.
+Se c'erano modifiche non salvate, quel comando annulla anche quelle.

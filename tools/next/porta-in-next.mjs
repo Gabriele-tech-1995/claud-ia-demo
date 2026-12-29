@@ -4,6 +4,7 @@
  *
  *   node tools/next/porta-in-next.mjs /percorso/del/progetto-next            → dice che cosa farebbe, non tocca nulla
  *   node tools/next/porta-in-next.mjs /percorso/del/progetto-next --esegui   → lo fa
+ *   … --esegui --home   → in più Roots diventa la pagina principale e la pagina di prima va su /chat-precedente
  *
  * Che cosa fa:
  *  1. copia il motore dell'avatar (src/) e la scena (examples/roots/) in  src/features/roots/
@@ -75,7 +76,7 @@ if (esegui) {
 
 // 3. pagina /roots con il suo layout
 const gRoots = join(APP, '(roots)');
-if (!existsSync(join(gRoots, 'layout.tsx'))) {
+if (!existsSync(join(gRoots, 'layout.tsx'))) { // la prima volta soltanto
   dico('src/app/(roots)/layout.tsx e src/app/(roots)/roots/page.tsx  ← pagina nuova /roots, senza Bootstrap');
   if (esegui) { mkdirSync(join(gRoots, 'roots'), { recursive: true }); cpSync(join(QUI, 'modelli', 'layout.tsx'), join(gRoots, 'layout.tsx')); cpSync(join(QUI, 'modelli', 'page.tsx'), join(gRoots, 'roots', 'page.tsx')); }
 }
@@ -93,6 +94,27 @@ for (const f of ['layout.tsx', 'page.tsx']) {
     writeFileSync(join(gBack, f), testo);
   }
 }
+// 5. (solo con --home) Roots diventa la pagina principale; la pagina di prima resta, all'indirizzo /chat-precedente
+if (process.argv.includes('--home')) {
+  const rootsVecchia = join(gRoots, 'roots', 'page.tsx');
+  const rootsHome = join(gRoots, 'page.tsx');
+  const backHome = join(gBack, 'page.tsx');
+  const backNuova = join(gBack, 'chat-precedente', 'page.tsx');
+  if (existsSync(rootsHome)) console.log('· Roots è già la pagina principale');
+  else {
+    dico('src/app/(backoffice)/page.tsx  →  src/app/(backoffice)/chat-precedente/page.tsx  (la chat di prima resta visibile su /chat-precedente)');
+    dico('src/app/(roots)/roots/page.tsx  →  src/app/(roots)/page.tsx  (Roots risponde su /; /roots non esiste più)');
+    if (esegui) {
+      if (existsSync(backHome)) {
+        mkdirSync(dirname(backNuova), { recursive: true });
+        const testo = readFileSync(backHome, 'utf8').replace(/((?:from|import)\s*\(?\s*['"])(\.\.?\/)/g, (_, a, b) => a + (b === './' ? '../' : '../../'));
+        renameSync(backHome, backNuova); writeFileSync(backNuova, testo);
+      }
+      const testo = readFileSync(rootsVecchia, 'utf8').replace("'../../../features/roots/RootsPagina'", "'../../features/roots/RootsPagina'");
+      renameSync(rootsVecchia, rootsHome); writeFileSync(rootsHome, testo); rmSync(join(gRoots, 'roots'), { recursive: true, force: true });
+    }
+  }
+}
 console.log(esegui
-  ? '\nFatto. Ora: npm run build (o npm run dev) e apri /roots. Per tornare indietro: git checkout . && git clean -fd src/app src/features/roots public/claudia-roots'
+  ? '\nFatto. Ora: npm run build (o npm run dev) e apri la pagina. Per tornare indietro vedi LEGGIMI.md (attenzione se c\'erano modifiche non salvate).'
   : '\nNon ho toccato nulla. Per farlo davvero aggiungi --esegui (meglio su un ramo nuovo e con git pulito).');
