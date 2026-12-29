@@ -76,7 +76,7 @@ const REGROW_MS = 1700;
  * oscillando, spinta dal vento verso Claudia. Il percorso evita i riquadri indicati (titolo, testi, campi, marchi):
  * se li incontrerebbe, il vento la porta di lato prima di arrivarci. Finisce dietro il bordo del banco.
  */
-function fall(from: HTMLElement, src: string, dir: 1 | -1, avoid: DOMRect[]) {
+function fall(from: HTMLElement, src: string, dir: 1 | -1, avoid: DOMRect[], verso?: number) {
   const layer = document.querySelector<HTMLElement>('.rs-fall');
   if (!layer || layer.childElementCount > 8) return;
   const box = from.getBoundingClientRect();
@@ -92,7 +92,9 @@ function fall(from: HTMLElement, src: string, dir: 1 | -1, avoid: DOMRect[]) {
 
   const N = 30;
   const drop = Math.max(120, floor - box.top + box.height * 0.2);
-  const wind = dir * (36 + Math.random() * 44);
+  const box0 = from.getBoundingClientRect();
+  // `verso` (frazione della larghezza dello schermo): il vento porta la foglia fin lì, dalla parte in cui Claudia guarda
+  const wind = verso === undefined ? dir * (36 + Math.random() * 44) : window.innerWidth * verso - (box0.left + box0.width / 2) + (Math.random() - 0.5) * 24;
   const spin = dir * (150 + Math.random() * 150);
   const phase = Math.random() * Math.PI * 2;
   const r = Math.max(box.width, box.height) / 2 + 8;
@@ -218,8 +220,9 @@ export function LivingBranch({ lang, setLang, t, regia, chipLabel }: { lang: Lan
     chip.current?.focus({ preventScroll: true });
     scene(
       l,
-      // la foglia si stacca dal ramo in alto a destra (dove Claudia si volta) e scende lungo il bordo, dietro di lei
-      () => !reduced() && branchImg.current && fall(branchImg.current, SRC[k], -1, []),
+      // la foglia si stacca dal ramo in alto a destra e il vento la porta a sinistra, passando dietro Claudia: lei si
+      // volta da quella parte e la segue con lo sguardo (prima scendeva a destra mentre lei guardava a sinistra)
+      () => !reduced() && branchImg.current && fall(branchImg.current, SRC[k], -1, [], 0.16),
     );
   };
 
