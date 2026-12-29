@@ -7,6 +7,7 @@
  */
 import { useLightMode } from './perf';
 import { useGrandeSchermo } from './grandeSchermo';
+import { usePizzicoFermoSuComputer } from './pizzico';
 import { useAvatarLabel } from './entrance/locales';
 import './grande-schermo.css';
 import { creaRegiaRiposo, regiaRiposoAttiva } from './direction/riposoAttivo';
@@ -51,6 +52,7 @@ if (regiaRiposoAttiva()) claudiaConfig.choreography = { ...claudiaConfig.choreog
 
 export function App() {
   useGrandeSchermo();
+  usePizzicoFermoSuComputer(); // su computer il pizzico del trackpad non ingrandisce la scena (pizzico.ts)
   const avatarLabel = useAvatarLabel();
   const avatar = useAvatarController(claudiaConfig, { lazyStrategy: 'idle' });
   useEffect(() => avatar.on('clipend', (e) => void (e.name === 'spiegazione' && (fineRisposta = performance.now()))), [avatar]);
